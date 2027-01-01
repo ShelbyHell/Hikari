@@ -1,0 +1,50 @@
+---
+title: Node monitoring
+description: How to read CPU, RAM and availability charts, cascade latency and user counts by protocol.
+---
+
+Open **Monitoring** and select a server. You can also open monitoring for a specific server from the “⋯” menu on its card under **Nodes**.
+
+## Load and availability history
+
+The period at the top applies to the two charts. The other cards show current observations. Hover over a chart, tap it or use the arrow keys to inspect an interval.
+
+| Period | Chart interval |
+| --- | --- |
+| 24 hours | 10 minutes |
+| 7 days | 1 hour |
+| 30 days | 6 hours |
+
+Every 30 seconds the panel records the most recent fresh check for each enabled node. History starts after the panel upgrade. The PostgreSQL migration runs automatically. The panel removes samples older than 31 days. Deleting a node removes its history.
+
+**Availability** shows whether the node answered the panel. Green means all recorded checks passed, yellow indicates a mix of successes and failures, and red means every check failed. Grey marks intervals with no observations.
+
+**Uptime** is the percentage of successful checks over the selected period. For example, 95 responses and 5 failures give 95% uptime even if the panel was offline for another 20 intervals. Missing samples are counted separately. A dash means there were no checks. Individual protocols may still fail at 100% uptime.
+
+**Server load** shows average CPU and RAM usage across the whole server, including other processes. Only valid measurements contribute to the averages. An interval with no measurements leaves a gap in the line.
+
+## Latency between nodes
+
+When a [cascade](/Hikari/en/nodes/cascades/) is configured, the source node measures the time in milliseconds to open a TCP connection to each next hop's relay. This includes DNS lookup for hostnames. It excludes subsequent hops and any request to a website.
+
+Measurements run when you view the page. Results are cached for one minute. The node takes the relay addresses from its applied cascade configuration. The panel reports connection failures. If the source node lacks support for latency measurements, update it under **Nodes**.
+
+## Active users by protocol
+
+The table groups enabled connections of the same protocol on the selected node. Activity includes all open TCP streams, plus new TCP streams and UDP packets over the last five minutes.
+
+- **Users** counts distinct accounts. A user active on two protocols appears in both rows and counts once in the total.
+- **Devices** counts individual keys assigned to bound devices. Multiple devices may share an IP address.
+- **Open TCP** counts open streams. With a shared key only this count is available because users and devices cannot be identified.
+
+Older nodes may only report recent activity. A dash indicates a metric the node cannot provide. Update the node for the full set of metrics.
+
+## Settings and API
+
+[Load alerts and the public status page](/Hikari/en/operations/alerts/) are enabled separately. Monitoring data is available through the admin [API](/Hikari/en/api/) with read access.
+
+| Request | Data |
+| --- | --- |
+| `GET /api/v1/nodes/{id}/history?range=24h` | Load and availability for `24h`, `7d` or `30d`. Defaults to `7d` |
+| `GET /api/v1/nodes/{id}/relay-latencies` | Latency to the next hops |
+| `GET /api/v1/nodes/{id}/protocol-stats` | Protocol totals without usernames or client addresses |

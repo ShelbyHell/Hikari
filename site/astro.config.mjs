@@ -76,7 +76,7 @@ export default defineConfig({
 				{
 					label: 'Ноды',
 					translations: { en: 'Nodes' },
-					items: [{ slug: 'nodes/nodes' }, { slug: 'nodes/cascades' }, { slug: 'nodes/warp' }],
+					items: [{ slug: 'nodes/nodes' }, { slug: 'nodes/monitoring' }, { slug: 'nodes/cascades' }, { slug: 'nodes/warp' }],
 				},
 				{
 					label: 'Протоколы',

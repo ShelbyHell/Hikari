@@ -5,7 +5,7 @@ description: Admin alerts in Telegram, a public status in a channel, and Prometh
 
 ## Alerts for the admin
 
-**Telegram → Infrastructure → Private alerts**: the "Connect chat" button gives a one-time link, open it in the bot. After that, pick the events:
+Go to **Addons → Telegram → Alerts to me** and enable **Private alerts**. Click “Connect chat”, open the one-time link in the bot and select the events you want to receive.
 
 - a node is unavailable or recovered;
 - WARP stopped working or recovered, with the reason;
@@ -18,6 +18,24 @@ description: Admin alerts in Telegram, a public status in a channel, and Prometh
 
 For failure events a recovery message arrives too. You can also receive [daily database backups](/Hikari/en/operations/backups/#backups-to-telegram) here.
 
+## CPU and RAM thresholds
+
+Under **Server load alerts**, enter a whole percentage from 1 to 100 for CPU and RAM and save your changes. Leave a field empty or enter 0 to disable that threshold. Both are off by default. Each threshold applies to all servers, with a separate alert for each enabled node.
+
+For example, with an 85% CPU threshold the panel sends one alert after seven consecutive readings at or above 85%. This normally takes about 30 seconds. Two consecutive readings below 85% trigger a recovery message. Losing contact with the node does not count as recovery.
+
+Alerts go to your connected private chat and any configured Telegram group and Discord channel. Server load does not affect public status. See [Node monitoring](/Hikari/en/nodes/monitoring/) for 24-hour, 7-day and 30-day history.
+
+## Public status page
+
+1. Under **Nodes**, set a **Public name** such as “Berlin” for each server you want to show. Only use names suitable for public display. The page skips names that look like addresses, links or long keys.
+2. Under **Settings → General**, enable **Public status page**. It is off by default.
+3. Copy the link from the card. Anyone can visit `/status` on the subscription host and port without signing in. A Telegram bot is optional.
+
+The page and its data at `/status/nodes.json` contain only the public name and state of each enabled node with a public name. Server addresses, load metrics and client details stay private.
+
+The page refreshes every 30 seconds. A partial outage means that some client listeners failed to start. If none work or the node fails to respond, the node is unavailable. After a minute without a fresh check the page shows “No data”.
+
 ## Public status in a channel
 
 **Public status channel** shows subscribers which servers are working.
@@ -26,7 +44,7 @@ For failure events a recovery message arrives too. You can also receive [daily d
 2. Enter the channel: a public `@username` or a numeric ID.
 3. Choose "Pinned summary" (one message the bot keeps updating) and/or separate messages about changes.
 
-The status shows only nodes that have **Name in status channel** filled in their settings. Subscribers see this name, and server addresses are not published.
+The status shows only nodes that have **Public name** filled in their settings. Subscribers see this name, and server addresses are not published.
 
 ## Prometheus
 

@@ -7,6 +7,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 A node accepts client connections, and mihomo runs inside it. One node always runs on the panel's server ("Own node"), and the others are installed on other servers and connect to the panel with a key. In a subscription, each node looks like a separate group of servers.
 
+Use [Monitoring](/Hikari/en/nodes/monitoring/) to view historical load and availability, latency to the next hop in a cascade and active users by protocol.
+
 ## Add a node
 
 <Steps>
@@ -16,7 +18,7 @@ A node accepts client connections, and mihomo runs inside it. One node always ru
    - **Server IP**.
    - **Domain**, optional: used instead of the IP in Hysteria2 and TUIC links, and the panel orders the node's certificate for it. Without a domain, the certificate is issued for the IP.
    - **API port**, random by default.
-   - **Name in status channel**, optional: see [Notifications](/Hikari/en/operations/alerts/).
+   - **Public name** for the channel and [status page](/Hikari/en/operations/alerts/). Leave it blank to hide the node.
 
 2. Click "Add and get the key". The panel shows a command with the connection key:
 
