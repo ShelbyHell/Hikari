@@ -367,18 +367,24 @@ struct StateRelay {
 }
 
 impl StateInbound {
-    /// UDP for the QUIC protocols, TCP for the ones known to run over it; None when the file
-    /// does not say (then any rule for the port will do).
-    fn proto(&self) -> Option<Proto> {
+    /// Each bound transport needs a firewall rule. None accepts either for older, unknown inbounds.
+    fn protocols(&self) -> &'static [Option<Proto>] {
+        const TCP: &[Option<Proto>] = &[Some(Proto::Tcp)];
+        const UDP: &[Option<Proto>] = &[Some(Proto::Udp)];
         let kind = self.config.as_ref().and_then(|c| c.get("type")).and_then(|t| t.as_str()).or(self.preset.as_deref());
-        match kind? {
-            "hysteria2" | "tuic" | "tuic_v5" | "shadowquic" => Some(Proto::Udp),
+        match kind.unwrap_or_default() {
+            "hysteria2" | "tuic" | "tuic_v5" | "shadowquic" => UDP,
             "naive" => match self.config.as_ref().and_then(|c| c.get("network")) {
-                Some(n) if n.get(0).and_then(|v| v.as_str()) == Some("udp") => Some(Proto::Udp),
-                _ => Some(Proto::Tcp),
+                Some(n) if n.get(0).and_then(|v| v.as_str()) == Some("udp") => UDP,
+                _ => TCP,
             },
-            "vless" | "vmess" | "trojan" | "anytls" | "trusttunnel" | "vless_reality_vision" | "vless_reality_xhttp" => Some(Proto::Tcp),
-            _ => None,
+            "sudoku-v2" | "sudoku_v2" => match self.config.as_ref().and_then(|c| c.get("udp-mode")).and_then(|v| v.as_str()) {
+                Some("off") => TCP,
+                Some("force") => UDP,
+                _ => &[Some(Proto::Tcp), Some(Proto::Udp)],
+            },
+            "vless" | "vmess" | "trojan" | "anytls" | "trusttunnel" | "vless_reality_vision" | "vless_reality_xhttp" | "sudoku" => TCP,
+            _ => &[None],
         }
     }
 
@@ -419,7 +425,9 @@ fn wants(api: Option<u16>, panel: Option<u16>, state: Option<&NodeState>) -> Vec
     if let Some(state) = state {
         for i in state.inbounds.iter().filter(|i| !i.local()) {
             if let Some(range) = parse_ports(&i.port) {
-                add(format!("inbound {}", i.name), range, i.proto(), true, Level::Warn);
+                for &proto in i.protocols() {
+                    add(format!("inbound {}", i.name), range, proto, true, Level::Warn);
+                }
             }
         }
         if let Some(range) = state.relay.as_ref().and_then(|r| parse_ports(&r.port)) {
@@ -704,6 +712,24 @@ Anywhere                   ALLOW       10.0.0.0/8
         .unwrap();
         let rules: Vec<String> = wants(None, None, Some(&state)).iter().map(Want::rule).collect();
         assert_eq!(rules, ["10443/tcp", "10443/udp"]);
+    }
+
+    #[test]
+    fn sudoku_v2_needs_each_bound_transport() {
+        let state: NodeState = serde_json::from_str(
+            r#"{"inbounds":[
+                {"name":"both","port":"7443","config":{"type":"sudoku-v2"}},
+                {"name":"on","port":"7444","config":{"type":"sudoku-v2","udp-mode":"on"}},
+                {"name":"tcp","port":"7445","config":{"type":"sudoku-v2","udp-mode":"off"}},
+                {"name":"udp","port":"7446","config":{"type":"sudoku-v2","udp-mode":"force"}}
+            ]}"#,
+        )
+        .unwrap();
+        let w = wants(None, None, Some(&state));
+        let rules: Vec<String> = w.iter().map(Want::rule).collect();
+        assert_eq!(rules, ["7443/tcp", "7443/udp", "7444/tcp", "7444/udp", "7445/tcp", "7446/udp"]);
+        let missing = firewall_items("7443/tcp ALLOW Anywhere\n", &w[..2]);
+        assert_eq!(missing[0].fix.as_deref(), Some("ufw allow 7443/udp"));
     }
 
     #[test]

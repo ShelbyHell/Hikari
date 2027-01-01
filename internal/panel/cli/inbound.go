@@ -133,24 +133,27 @@ func portHolder(h domain.PortHolder) string {
 	return "the port is taken by inbound " + h.Name
 }
 
-// openPort prints "port/network" on stdout for the server script, which opens it in ufw.
+// openPort prints one "port/network" line per transport for the host to open in ufw.
 // A remote node's port is opened on that node's server, so only a hint goes out then.
 func openPort(ctx context.Context, st *store.Store, in db.Inbound, stdout, stderr io.Writer) error {
 	n, err := st.Q.GetNode(ctx, in.NodeID)
 	if err != nil {
 		return err
 	}
-	rule := in.Port + "/" + domain.InboundNetwork(in)
+	network := domain.InboundNetwork(in)
 	if domain.ListenPinsPort(in.Listen) {
 		// Behind a proxy on the server: only the proxy's port is open to clients.
-		fmt.Fprintf(stderr, "The inbound listens on %s only: point the proxy in front at port %s.\n", in.Listen, rule)
+		fmt.Fprintf(stderr, "The inbound listens on %s only: point the proxy in front at port %s/%s.\n", in.Listen, in.Port, network)
 		return nil
 	}
-	if n.Address != "" {
-		fmt.Fprintf(stderr, "Open the port on the node's server %s: ufw allow %s\n", n.PublicHost, strings.Replace(rule, "-", ":", 1))
-		return nil
+	for transport := range strings.SplitSeq(network, "+") {
+		rule := in.Port + "/" + transport
+		if n.Address != "" {
+			fmt.Fprintf(stderr, "Open the port on the node's server %s: ufw allow %s\n", n.PublicHost, strings.Replace(rule, "-", ":", 1))
+		} else {
+			fmt.Fprintln(stdout, rule)
+		}
 	}
-	fmt.Fprintln(stdout, rule)
 	return nil
 }
 

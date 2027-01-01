@@ -624,7 +624,7 @@ func ListenPinsPort(listen string) bool { return listen != "" }
 // HAProxy), and the panel cannot tell, so a new site would lose the inbound's clients.
 func ListenPinsSNI(listen string) bool { return listen != "" }
 
-// InboundNetwork is the network the inbound's port is bound on: "tcp" or "udp".
+// InboundNetwork returns "tcp", "udp" or "tcp+udp" for the inbound's port.
 func InboundNetwork(in db.Inbound) string {
 	if t, err := proto.Parse(in.Config); err == nil {
 		return t.Network()

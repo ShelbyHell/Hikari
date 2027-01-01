@@ -17,6 +17,7 @@ import (
 	"mikan/internal/panel/presets"
 	"mikan/internal/panel/settings"
 	"mikan/internal/panel/store/db"
+	"mikan/internal/proto"
 )
 
 // The node cannot open ports in the host's firewall: the installer opens the pool ahead.
@@ -61,6 +62,8 @@ func TestPortMapBusy(t *testing.T) {
 	}{
 		{"same port and network", "443", "tcp", PortHolder{}, "vless-xhttp"},
 		{"same port, other network", "443", "udp", PortHolder{}, ""},
+		{"dual needs TCP", "443", "tcp+udp", PortHolder{}, "vless-xhttp"},
+		{"dual needs the UDP range free", "21000", "tcp+udp", PortHolder{}, "hysteria2"},
 		{"its own port", "443", "tcp", PortHolder{Kind: PortInbound, ID: 1}, ""},
 		{"another inbound with the same id is not it", "2053", "tcp", PortHolder{Kind: PortInbound, ID: 0}, PortRelay},
 		{"the relay", "2053", "tcp", PortHolder{}, PortRelay},
@@ -105,6 +108,8 @@ func TestPortMapFree(t *testing.T) {
 		{2053, "tcp", false}, // the relay
 		{2087, "tcp", false}, // a disabled inbound may come back on
 		{2087, "udp", true},
+		{2087, "tcp+udp", false},
+		{25000, "tcp+udp", false},
 		{25000, "udp", false}, // inside the hopping range
 		{25000, "tcp", true},
 		{22, "tcp", false}, // SSH is never picked
@@ -113,6 +118,55 @@ func TestPortMapFree(t *testing.T) {
 		if got := m.Free(c.port, c.network); got != c.want {
 			t.Errorf("%d/%s free: %v, want %v", c.port, c.network, got, c.want)
 		}
+	}
+}
+
+func TestDualPortBindings(t *testing.T) {
+	var ports PortMap
+	owner := PortHolder{Kind: PortInbound, Name: "sudoku-v2", ID: 1}
+	ports.add(owner, "7443", "tcp+udp", false)
+	for _, n := range []string{"tcp", "udp", "tcp+udp"} {
+		if h, busy := ports.Busy("7443", n, PortHolder{}); !busy || h != owner || ports.Free(7443, n) {
+			t.Errorf("missing reservation for %s", n)
+		}
+		if _, busy := ports.Busy("7443", n, owner); busy {
+			t.Errorf("cannot edit own binding on %s", n)
+		}
+	}
+}
+
+func TestSudokuV2PortSelection(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	_, s := inbounds(t, &now, nil)
+	ctx := t.Context()
+	if _, err := s.Create(ctx, NewInbound{Preset: "hysteria2", Port: "7443"}); err != nil {
+		t.Fatal(err)
+	}
+	row, err := s.Create(ctx, NewInbound{Preset: "sudoku_v2"})
+	if err != nil || row.Port == "7443" || InboundNetwork(row) != "tcp+udp" {
+		t.Fatalf("default port must avoid the UDP listener: port=%q, err=%v", row.Port, err)
+	}
+	var busy *PortInUseError
+	for _, preset := range []string{"anytls", "tuic_v5"} {
+		if _, err := s.Create(ctx, NewInbound{Preset: preset, Port: row.Port}); !errors.As(err, &busy) || busy.ID != row.ID {
+			t.Fatalf("%s must see both reservations: %v", preset, err)
+		}
+	}
+	// Switching to TCP-only releases UDP, then switching back must check it again.
+	tpl, err := proto.Parse(row.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tpl["udp-mode"] = "off"
+	tcp := proto.Marshal(tpl)
+	if _, _, err := s.Update(ctx, row.ID, InboundPatch{Config: &tcp}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(ctx, NewInbound{Preset: "tuic_v5", Port: row.Port}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Update(ctx, row.ID, InboundPatch{Config: &row.Config}); !errors.As(err, &busy) {
+		t.Fatalf("adding UDP must check the port again: %v", err)
 	}
 }
 
@@ -229,6 +283,9 @@ func TestPortMapFreeSkipsWhatTheServerHolds(t *testing.T) {
 		{2083, "udp", true},
 		{2096, "udp", false},
 		{2096, "tcp", true},
+		{2083, "tcp+udp", false},
+		{2096, "tcp+udp", false},
+		{4443, "tcp+udp", true},
 		{8443, "tcp", false},
 		{2087, "tcp", false}, // a disabled inbound's, as before
 		{4443, "tcp", true},
@@ -260,7 +317,7 @@ func TestPortMapFreeSkipsWhatTheServerHolds(t *testing.T) {
 func TestPresetsLeaveThePoolAPort(t *testing.T) {
 	taken := map[string]bool{}
 	for _, p := range presets.All {
-		if p.Network == "tcp" && p.Port != "" {
+		if nodeapi.NetworksOverlap(p.Network, "tcp") && p.Port != "" {
 			taken[p.Port] = true
 		}
 	}

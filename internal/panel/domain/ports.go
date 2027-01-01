@@ -176,7 +176,7 @@ func (m PortMap) Busy(spec, network string, self PortHolder) (PortHolder, bool) 
 		return PortHolder{}, false
 	}
 	for _, u := range m.uses {
-		if !u.off && u.network == network && !(u.holder.Kind == self.Kind && u.holder.ID == self.ID) && lo <= u.hi && u.lo <= hi {
+		if !u.off && nodeapi.NetworksOverlap(u.network, network) && !(u.holder.Kind == self.Kind && u.holder.ID == self.ID) && lo <= u.hi && u.lo <= hi {
 			return u.holder, true
 		}
 	}
@@ -191,7 +191,7 @@ func (m PortMap) Free(port int, network string) bool {
 		return false
 	}
 	for _, u := range m.uses {
-		if u.network == network && u.lo <= port && port <= u.hi {
+		if nodeapi.NetworksOverlap(u.network, network) && u.lo <= port && port <= u.hi {
 			return false
 		}
 	}

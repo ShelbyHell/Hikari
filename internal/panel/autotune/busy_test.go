@@ -19,6 +19,27 @@ import (
 
 const inUse = "listen tcp :443: bind: address already in use"
 
+func TestDualPortMoves(t *testing.T) {
+	now := time.Now()
+	events := []db.InboundEvent{
+		{NodeID: 1, Kind: "port", OldValue: "2053", Network: "tcp", CreatedAt: now.Unix()},
+		{NodeID: 1, Kind: "port", OldValue: "2083", Network: "udp", CreatedAt: now.Unix()},
+		{NodeID: 1, Kind: "port", OldValue: "2087", Network: "tcp+udp", CreatedAt: now.Unix()},
+	}
+	tn := Tuner{o: DefaultOptions()}
+	for _, network := range []string{"tcp", "udp", "tcp+udp"} {
+		left := tn.leftPorts(events, 1, network, now)
+		if !left["2087"] || left["2053"] != (network != "udp") || left["2083"] != (network != "tcp") {
+			t.Errorf("%s skips %v", network, left)
+		}
+	}
+	ports := domain.PortMap{}.WithHost(&nodeapi.HostPorts{UDP: []int{2096}, TCP: []int{2443}})
+	in := db.Inbound{Enabled: 1, AutoPort: 1, Config: "type: sudoku-v2\n", Port: "7443"}
+	if got, why := BusyMove(ports, in, in.Port, true, false, tn.leftPorts(events, 1, "tcp+udp", now)); got != "3443" {
+		t.Fatalf("expected first port free for both transports, got %q (%s)", got, why)
+	}
+}
+
 // runs: the node runs the inbounds of node at their ports now, and these listeners failed.
 func (e *env) runs(t *testing.T, node int64, failed ...nodeapi.ListenerStatus) {
 	t.Helper()

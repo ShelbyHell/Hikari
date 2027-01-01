@@ -213,24 +213,18 @@ pub fn inbound(args: &[String]) -> Result<()> {
     install.panel_only()?;
     let mut full = vec!["exec", "-T", "panel", "hikari", "admin", "inbound"];
     full.extend_from_slice(&args);
-    // stdout is "port/network" when the port is on this server; messages are on stderr.
+    // The panel prints one port/network per line for this server. Messages go to stderr.
     let out = docker::compose(&full).stderr(Stdio::inherit()).output()?;
     if !out.status.success() {
         std::process::exit(out.status.code().unwrap_or(1));
     }
-    let rule = String::from_utf8_lossy(&out.stdout).trim().replacen('-', ":", 1);
-    if rule.is_empty() {
+    let output = String::from_utf8_lossy(&out.stdout);
+    let Some(rules) = host::inbound_rules(&output) else {
+        eprintln!("Hikari: invalid port rules {output:?}. The firewall was left unchanged.");
         return Ok(());
-    }
-    // What the panel printed is a port to open, nothing more: it is checked before it is
-    // handed to the firewall.
-    if !host::valid_rule(&rule) {
-        eprintln!("Hikari: the panel named {rule:?}, which is not a port to open: ufw is left alone");
-        return Ok(());
-    }
-    if install.ufw() && system::ufw_active() {
-        host::allow(&rule)?;
-        crate::out(&format!("Opened {rule} in ufw."));
+    };
+    if !rules.is_empty() && install.ufw() && host::open(&rules)? {
+        crate::out(&format!("Opened {} in ufw.", rules.join(", ")));
     }
     Ok(())
 }

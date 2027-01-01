@@ -71,7 +71,13 @@ func Detect(e Evidence) map[int64]Verdict {
 	}
 	network := make(map[string]string, len(e.Inbounds))
 	for _, in := range e.Inbounds {
-		network[in.Name] = domain.InboundNetwork(in)
+		n := domain.InboundNetwork(in)
+		if n == "tcp+udp" {
+			// Sudoku v2 sends URL tests over TCP in dual mode. Reaching it
+			// doesn't show that this device can reach a UDP-only inbound.
+			n = "tcp"
+		}
+		network[in.Name] = n
 	}
 	since := e.Since.Unix()
 	reachedFrom := map[string]map[string]bool{} // inbound name → networks it was reached from

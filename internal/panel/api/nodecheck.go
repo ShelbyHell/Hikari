@@ -321,7 +321,7 @@ func (h *handlers) tcpPorts(ctx context.Context, id int64) []tcpPort {
 		return nil
 	}
 	for _, in := range ins {
-		if in.Enabled == 0 || domain.InboundNetwork(in) != "tcp" {
+		if in.Enabled == 0 || !nodeapi.NetworksOverlap(domain.InboundNetwork(in), "tcp") {
 			continue
 		}
 		if p := firstPort(in.Port); p > 0 {

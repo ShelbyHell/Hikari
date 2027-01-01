@@ -261,17 +261,28 @@ type HostPorts struct {
 	UDP []int `json:"udp"`
 }
 
-// Listens says whether port is among the ones held over network (tcp or udp).
+// NetworksOverlap reports whether two bindings share a transport. A tcp+udp
+// listener needs the same port number on both transports.
+func NetworksOverlap(a, b string) bool {
+	return a == b || a == "tcp+udp" && (b == "tcp" || b == "udp") ||
+		b == "tcp+udp" && (a == "tcp" || a == "udp")
+}
+
+// Listens reports whether any of the requested transports already holds port.
 func (h *HostPorts) Listens(network string, port int) bool {
 	if h == nil {
 		return false
 	}
-	list := h.TCP
-	if network == "udp" {
-		list = h.UDP
+	if NetworksOverlap(network, "tcp") {
+		if _, found := slices.BinarySearch(h.TCP, port); found {
+			return true
+		}
 	}
-	_, found := slices.BinarySearch(list, port)
-	return found
+	if NetworksOverlap(network, "udp") {
+		_, found := slices.BinarySearch(h.UDP, port)
+		return found
+	}
+	return false
 }
 
 // The states of an update on the node's server.

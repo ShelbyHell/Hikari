@@ -92,7 +92,7 @@ func BusyRelayMove(ports domain.PortMap, relay, failed string, portOn bool, left
 func (t *Tuner) leftPorts(events []db.InboundEvent, node int64, network string, now time.Time) map[string]bool {
 	left := map[string]bool{}
 	for _, e := range events {
-		if e.NodeID == node && e.Kind == "port" && e.Network == network && now.Sub(time.Unix(e.CreatedAt, 0)) < t.o.Abandon {
+		if e.NodeID == node && e.Kind == "port" && nodeapi.NetworksOverlap(e.Network, network) && now.Sub(time.Unix(e.CreatedAt, 0)) < t.o.Abandon {
 			left[e.OldValue] = true
 		}
 	}

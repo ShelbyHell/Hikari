@@ -83,6 +83,20 @@ pub fn valid_rule(rule: &str) -> bool {
     }
 }
 
+/// The panel prints either one port rule, or TCP and UDP for the same port.
+/// Validate the whole response before changing the firewall.
+pub fn inbound_rules(output: &str) -> Option<Vec<String>> {
+    let rules: Vec<String> = output.trim().lines().map(|line| line.replacen('-', ":", 1)).collect();
+    if !rules.iter().all(|rule| valid_rule(rule)) {
+        return None;
+    }
+    match rules.as_slice() {
+        [] | [_] => Some(rules),
+        [tcp, udp] if tcp.ends_with("/tcp") && tcp.strip_suffix("/tcp") == udp.strip_suffix("/udp") => Some(rules),
+        _ => None,
+    }
+}
+
 pub fn allow(rule: &str) -> Result<()> {
     if !valid_rule(rule) {
         bail!("{rule:?} is not a firewall rule like 8443/tcp");
@@ -288,6 +302,16 @@ mod tests {
         let list = &go[start..start + go[start..].find('}').unwrap()];
         let pool: Vec<u16> = list.split(',').map(|p| p.trim().parse().unwrap()).collect();
         assert_eq!(pool, POOL);
+    }
+
+    #[test]
+    fn inbound_rules_accept_both_transports_on_one_port() {
+        assert!(inbound_rules("").unwrap().is_empty());
+        assert_eq!(inbound_rules("20000-20010/udp\n").unwrap(), ["20000:20010/udp"]);
+        assert_eq!(inbound_rules("7443/tcp\n7443/udp\n").unwrap(), ["7443/tcp", "7443/udp"]);
+        for bad in ["7443/tcp+udp", "7443/tcp\n9999/udp", "7443/tcp\n7443/tcp", "7443/tcp\n--help", "7443/tcp\n7443/udp\n443/tcp"] {
+            assert!(inbound_rules(bad).is_none(), "{bad:?}");
+        }
     }
 
     // What a container prints is not a command: only a port (range) and a protocol pass.

@@ -52,6 +52,10 @@ func TestInboundAddPrintsPortForHostScript(t *testing.T) {
 	if err := inboundCmd(ctx, st, []string{"list"}, &out, &errOut); err != nil || !strings.Contains(out.String(), "2083/tcp") {
 		t.Fatalf("list: %v %q", err, out.String())
 	}
+	out.Reset()
+	if err := inboundCmd(ctx, st, []string{"add", "sudoku_v2", "--port", "7443"}, &out, &errOut); err != nil || out.String() != "7443/tcp\n7443/udp\n" {
+		t.Fatalf("dual listener must open both transports: %v, %q", err, out.String())
+	}
 }
 
 // A moved inbound's port goes to stdout for ufw on this server only; a remote node's port
@@ -95,6 +99,14 @@ func TestInboundSetPrintsPortOnlyForOwnNode(t *testing.T) {
 	}
 	if err := inboundCmd(ctx, st, []string{"set", "nope", "--port", "3000"}, &out, &errOut); err == nil || !strings.Contains(err.Error(), "nope") {
 		t.Fatalf("unknown inbound: %v", err)
+	}
+	out.Reset()
+	errOut.Reset()
+	if err := inboundCmd(ctx, st, []string{"add", "sudoku_v2", "--node", node, "--port", "7443"}, &out, &errOut); err != nil {
+		t.Fatal(err)
+	}
+	if out.Len() != 0 || !strings.Contains(errOut.String(), "ufw allow 7443/tcp") || !strings.Contains(errOut.String(), "ufw allow 7443/udp") {
+		t.Fatalf("remote rules: stdout %q, stderr %q", out.String(), errOut.String())
 	}
 }
 

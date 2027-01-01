@@ -184,6 +184,27 @@ func TestDetect(t *testing.T) {
 	}
 }
 
+func TestDualURLTestsUseTCP(t *testing.T) {
+	ins := nodeInbounds()
+	ins[4].Name = "sudoku-v2"
+	ins[4].Config = "type: sudoku-v2\n"
+	e := Evidence{
+		Inbounds: ins,
+		Users:    map[string]User{"slot": {Fetched: 200}},
+		Reach:    map[string]map[int64]int64{"slot": {2: 100, 3: 100, 5: 100}},
+		Activity: nodeapi.Activity{Clients: []nodeapi.ClientActivity{{
+			Slot: "slot", IP: "203.0.113.1", Seen: map[string]int64{"vless-xhttp": 200, "vless-vision": 200, "sudoku-v2": 200},
+		}}},
+	}
+	if got := Detect(e); len(got) != 0 {
+		t.Errorf("the dual inbound is no evidence that UDP works: %v", got)
+	}
+	e.Activity.Clients[0].Seen = map[string]int64{"vless-xhttp": 200, "vless-vision": 200, "tuic": 200}
+	if got := Detect(e); got[5].Blocked != 1 {
+		t.Errorf("the dual inbound should be compared against TCP: %v", got)
+	}
+}
+
 func TestCutOff(t *testing.T) {
 	for _, c := range []struct {
 		v    Verdict
