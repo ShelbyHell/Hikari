@@ -533,6 +533,13 @@
           "admin_enabled": {
             "type": "boolean"
           },
+          "cpu_threshold": {
+            "description": "Порог загрузки CPU всего сервера ноды в процентах. 0 отключает уведомления о CPU",
+            "format": "int64",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
           "events": {
             "$ref": "#/components/schemas/Events"
           },
@@ -558,6 +565,13 @@
           },
           "public_summary": {
             "type": "boolean"
+          },
+          "ram_threshold": {
+            "description": "Порог использования RAM всего сервера ноды в процентах. 0 отключает уведомления о RAM",
+            "format": "int64",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -565,6 +579,8 @@
           "public_enabled",
           "public_summary",
           "public_changes",
+          "cpu_threshold",
+          "ram_threshold",
           "events"
         ],
         "type": "object"
@@ -574,6 +590,13 @@
         "properties": {
           "admin_enabled": {
             "type": "boolean"
+          },
+          "cpu_threshold": {
+            "description": "Порог загрузки CPU сервера в процентах. 0 отключает уведомления о CPU",
+            "format": "int64",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
           },
           "discord_webhook": {
             "description": "Адрес webhook канала Discord (https://discord.com/api/webhooks/…), куда тоже идут уведомления админу; пустая строка — удалить. В ответе не возвращается",
@@ -603,6 +626,13 @@
           },
           "public_summary": {
             "type": "boolean"
+          },
+          "ram_threshold": {
+            "description": "Порог использования RAM сервера в процентах. 0 отключает уведомления о RAM",
+            "format": "int64",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "type": "object"

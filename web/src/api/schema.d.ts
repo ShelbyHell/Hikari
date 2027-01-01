@@ -2961,6 +2961,11 @@ export interface components {
         };
         AlertsConfig: {
             admin_enabled: boolean;
+            /**
+             * Format: int64
+             * @description Порог загрузки CPU всего сервера ноды в процентах. 0 отключает уведомления о CPU
+             */
+            cpu_threshold: number;
             events: components["schemas"]["Events"];
             /** @description Группа Telegram, куда тоже идут уведомления админу: @username или числовой ID; пусто — нет */
             group_chat?: string;
@@ -2973,9 +2978,19 @@ export interface components {
             public_channel?: string;
             public_enabled: boolean;
             public_summary: boolean;
+            /**
+             * Format: int64
+             * @description Порог использования RAM всего сервера ноды в процентах. 0 отключает уведомления о RAM
+             */
+            ram_threshold: number;
         };
         AlertsConfigPatch: {
             admin_enabled?: boolean;
+            /**
+             * Format: int64
+             * @description Порог загрузки CPU сервера в процентах. 0 отключает уведомления о CPU
+             */
+            cpu_threshold?: number;
             /** @description Адрес webhook канала Discord (https://discord.com/api/webhooks/…), куда тоже идут уведомления админу; пустая строка — удалить. В ответе не возвращается */
             discord_webhook?: string;
             events?: components["schemas"]["EventsPatch"];
@@ -2986,6 +3001,11 @@ export interface components {
             public_channel?: string;
             public_enabled?: boolean;
             public_summary?: boolean;
+            /**
+             * Format: int64
+             * @description Порог использования RAM сервера в процентах. 0 отключает уведомления о RAM
+             */
+            ram_threshold?: number;
         };
         ApplyPoolsOutputBody: {
             /**

@@ -26,6 +26,11 @@ type MenuButton = Schemas["MenuButton"];
 type TextKey = keyof Schemas["Texts"];
 
 const TAB_ICONS = { connect: PlugZap, menu: LayoutList, notify: Bell, infra: Network, broadcast: Megaphone } as const;
+const loadFields = [["cpu_threshold", "cpuThreshold"], ["ram_threshold", "ramThreshold"]] as const;
+
+function validThreshold(percent: number) {
+  return Number.isInteger(percent) && percent >= 0 && percent <= 100;
+}
 
 function usePatchTelegram() {
   const qc = useQueryClient();
@@ -78,7 +83,12 @@ function TelegramBody({ v }: { v: View }) {
   const infrastructure = useDraft(v.infrastructure);
   const [infraError, setInfraError] = useState("");
   const changed = dirty || infrastructure.dirty;
-  const save = () =>
+  const save = () => {
+    if (loadFields.some(([key]) => !validThreshold(infrastructure.draft[key]))) {
+      go("infra");
+      toast.error(t("errors.api.infra_load_threshold"));
+      return;
+    }
     patch.mutate(
       { ...(dirty ? { config: draft } : {}), ...(infrastructure.dirty ? { infrastructure: infrastructure.draft } : {}) },
       {
@@ -96,6 +106,7 @@ function TelegramBody({ v }: { v: View }) {
         },
       },
     );
+  };
   const discard = () => {
     reset();
     infrastructure.reset();
@@ -325,7 +336,7 @@ function InfrastructureCard({ v, draft, setDraft, error }: { v: View; draft: Sch
               autoComplete="off"
             />
           </Field>
-          <Field label={t("telegram.infra.groupThread")} htmlFor="infra-thread" hint={t("telegram.infra.groupThreadHint")}>
+          <Field label={t("telegram.infra.groupThread")} htmlFor="infra-thread" hint={<span className="[overflow-wrap:anywhere]">{t("telegram.infra.groupThreadHint")}</span>}>
             <input
               id="infra-thread"
               className="input mono"
@@ -370,6 +381,36 @@ function InfrastructureCard({ v, draft, setDraft, error }: { v: View; draft: Sch
           </div>
         ))}
       </div>
+      <h3 className="mt-4 mb-1 text-[13px] font-semibold">{t("telegram.infra.load")}</h3>
+      <p className="mb-3 text-xs text-[var(--ink-500)]">{t("telegram.infra.loadHint")}</p>
+      <div className="grid gap-x-3 sm:grid-cols-2">
+        {loadFields.map(([key, label]) => {
+          const invalid = !validThreshold(draft[key]);
+          return (
+            <Field key={key} htmlFor={key} label={t(`telegram.infra.${label}`)} error={invalid ? t("errors.api.infra_load_threshold") : undefined}>
+              <input
+                id={key}
+                className="input mono"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100}
+                step={1}
+                value={draft[key] || ""}
+                placeholder={t("telegram.infra.loadOff")}
+                aria-invalid={invalid}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  setDraft((d) => ({ ...d, [key]: value }));
+                }}
+              />
+            </Field>
+          );
+        })}
+      </div>
+      {!draft.admin_enabled && (draft.cpu_threshold > 0 || draft.ram_threshold > 0) ? (
+        <p className="banner warn" role="status">{t("telegram.infra.loadAdminOff")}</p>
+      ) : null}
     </section>
   );
 }

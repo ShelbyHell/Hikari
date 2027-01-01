@@ -11,6 +11,7 @@ import (
 const KeyConfig = "infrastructure_alerts"
 
 var ErrConfig = errors.New("infra_alerts_config")
+var ErrLoadThreshold = errors.New("infra_load_threshold")
 
 type Events struct {
 	Node             bool `json:"node"`
@@ -32,9 +33,11 @@ type AlertsConfig struct {
 	PublicChanges bool   `json:"public_changes"`
 	// GroupChat is a Telegram group the admin's alerts and notices also go to, and GroupThread
 	// the topic in it when the group has topics: a team that shares one chat reads them there.
-	GroupChat   string `json:"group_chat,omitempty" maxLength:"40" doc:"Группа Telegram, куда тоже идут уведомления админу: @username или числовой ID; пусто — нет"`
-	GroupThread int64  `json:"group_thread,omitempty" minimum:"0" doc:"Тема группы (message_thread_id) для групп с темами; 0 — общий чат группы"`
-	Events      Events `json:"events"`
+	GroupChat    string `json:"group_chat,omitempty" maxLength:"40" doc:"Группа Telegram, куда тоже идут уведомления админу: @username или числовой ID; пусто — нет"`
+	GroupThread  int64  `json:"group_thread,omitempty" minimum:"0" doc:"Тема группы (message_thread_id) для групп с темами; 0 — общий чат группы"`
+	CPUThreshold int    `json:"cpu_threshold" minimum:"0" maximum:"100" doc:"Порог загрузки CPU всего сервера ноды в процентах. 0 отключает уведомления о CPU"`
+	RAMThreshold int    `json:"ram_threshold" minimum:"0" maximum:"100" doc:"Порог использования RAM всего сервера ноды в процентах. 0 отключает уведомления о RAM"`
+	Events       Events `json:"events"`
 }
 
 // AlertsConfigPatch preserves omitted switches when the admin UI or an API client sends
@@ -47,6 +50,8 @@ type AlertsConfigPatch struct {
 	PublicChanges *bool        `json:"public_changes,omitempty"`
 	GroupChat     *string      `json:"group_chat,omitempty" maxLength:"40"`
 	GroupThread   *int64       `json:"group_thread,omitempty" minimum:"0"`
+	CPUThreshold  *int         `json:"cpu_threshold,omitempty" minimum:"0" maximum:"100" doc:"Порог загрузки CPU сервера в процентах. 0 отключает уведомления о CPU"`
+	RAMThreshold  *int         `json:"ram_threshold,omitempty" minimum:"0" maximum:"100" doc:"Порог использования RAM сервера в процентах. 0 отключает уведомления о RAM"`
 	Events        *EventsPatch `json:"events,omitempty"`
 	// DiscordWebhook is not part of AlertsConfig: the address is a secret, kept under
 	// KeyDiscord and never shown back. The API checks and saves it; Merge leaves it.
@@ -86,6 +91,12 @@ func (p AlertsConfigPatch) Merge(c AlertsConfig) AlertsConfig {
 	}
 	if p.GroupThread != nil {
 		c.GroupThread = *p.GroupThread
+	}
+	if p.CPUThreshold != nil {
+		c.CPUThreshold = *p.CPUThreshold
+	}
+	if p.RAMThreshold != nil {
+		c.RAMThreshold = *p.RAMThreshold
 	}
 	if e := p.Events; e != nil {
 		if e.Node != nil {
@@ -128,6 +139,9 @@ func Default() AlertsConfig {
 // Telegram chat. Telegram accepts either a numeric chat ID or @username for them; a topic is
 // only of a group.
 func (c *AlertsConfig) Validate() error {
+	if c.CPUThreshold < 0 || c.CPUThreshold > 100 || c.RAMThreshold < 0 || c.RAMThreshold > 100 {
+		return ErrLoadThreshold
+	}
 	c.PublicChannel = strings.TrimSpace(c.PublicChannel)
 	c.GroupChat = strings.TrimSpace(c.GroupChat)
 	if c.PublicEnabled && c.PublicChannel == "" {

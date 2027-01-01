@@ -11,6 +11,9 @@ type texts struct {
 	stateDegraded    string
 	// relayLabel names the cascade relay in an alert, as the Nodes page does.
 	relayLabel string
+	// Host load messages take the node, metric, current percentage and threshold.
+	loadHigh      string
+	loadRecovered string
 
 	// The line that says why the WARP check failed (warpReason); the causes are the codes the
 	// node sends (nodeapi.WarpStatus). warpTimeout takes the endpoint.
@@ -59,6 +62,8 @@ var ruTexts = texts{
 	stateRecovered:   "Восстановлен",
 	stateDegraded:    "Есть проблемы",
 	relayLabel:       "служебный вход каскада",
+	loadHigh:         "🟡 <b>%s</b> — высокая нагрузка на сервер. %s %.1f%% при пороге %d%%.",
+	loadRecovered:    "🟢 <b>%s</b> — нагрузка снизилась. %s %.1f%% при пороге %d%%.",
 
 	warpReason:       "Причина: ",
 	warpTimeout:      "нет ответа от endpoint %s по UDP: возможно, хостер блокирует UDP, попробуйте другой endpoint",
@@ -96,6 +101,8 @@ var enTexts = texts{
 	stateRecovered:   "Recovered",
 	stateDegraded:    "Degraded",
 	relayLabel:       "cascade relay",
+	loadHigh:         "🟡 <b>%s</b> — high server load. %s at %.1f%%, threshold %d%%.",
+	loadRecovered:    "🟢 <b>%s</b> — server load has dropped. %s at %.1f%%, threshold %d%%.",
 
 	warpReason:       "Reason: ",
 	warpTimeout:      "no answer from the WARP endpoint %s over UDP: the host may block UDP, try another endpoint",

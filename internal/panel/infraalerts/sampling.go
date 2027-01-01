@@ -150,6 +150,7 @@ func (m *Monitor) round(ctx context.Context) {
 		}
 		relayMoves = on && err == nil
 	}
+	activeLoads := make(map[string]bool)
 	for _, n := range nodes {
 		if n.Enabled == 0 {
 			continue
@@ -158,7 +159,11 @@ func (m *Monitor) round(ctx context.Context) {
 		if m.runtime != nil {
 			hv, ok = m.runtime.Health(n.ID)
 		}
-		if !ok || hv.CheckedAt.IsZero() {
+		if !ok {
+			hv = nodesync.HealthView{}
+		}
+		m.checkLoad(ctx, &st, cfg, n, hv, activeLoads, t)
+		if hv.CheckedAt.IsZero() {
 			continue
 		}
 		nodeLevel := hysteresis.Healthy
@@ -221,6 +226,7 @@ func (m *Monitor) round(ctx context.Context) {
 	m.checkNodeUpdates(ctx, &st, cfg, nodeByID, lang)
 	m.publicStatus(ctx, &st, cfg, nodes, byNode, lang)
 	forgetRemoved(&st, nodes, byNode)
+	forgetInactiveLoads(&st, activeLoads)
 	enabled := m.bot != nil && m.bot.PolledInfrastructure(ctx) // read once per round
 	// What this round queued for the admin goes to the group and Discord too; without the bot
 	// only Discord's copy stays.
