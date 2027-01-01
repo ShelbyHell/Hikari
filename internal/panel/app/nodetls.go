@@ -67,6 +67,12 @@ func (x *NodeTLS) Host(ctx context.Context, n db.Node) string {
 }
 
 func (x *NodeTLS) Pick(n db.Node) (TLSChoice, error) {
+	return x.pick(n, true)
+}
+
+// Subscription diagnostics need the current leaf for Naive without creating
+// or renewing a node certificate as a side effect of the check.
+func (x *NodeTLS) pick(n db.Node, provision bool) (TLSChoice, error) {
 	host := x.Host(context.Background(), n)
 	c := TLSChoice{Host: host}
 	use := func(cert *tls.Certificate, kind, pin string) (TLSChoice, error) {
@@ -107,8 +113,10 @@ func (x *NodeTLS) Pick(n db.Node) (TLSChoice, error) {
 	dir := x.dir
 	if n.Address != "" {
 		dir = filepath.Join(x.dir, "nodes", strconv.FormatInt(n.ID, 10))
-		if _, err := tlscert.LoadOrCreateSelfSigned(dir, domain.NodeHost(n), x.now()); err != nil {
-			return c, err
+		if provision {
+			if _, err := tlscert.LoadOrCreateSelfSigned(dir, domain.NodeHost(n), x.now()); err != nil {
+				return c, err
+			}
 		}
 	}
 	certPEM, keyPEM, pin, err := tlscert.PEM(dir)

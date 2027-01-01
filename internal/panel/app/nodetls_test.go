@@ -89,8 +89,13 @@ func TestNodeCertificateOrder(t *testing.T) {
 		}
 		return c
 	}
+	if _, err := x.pick(remote, false); !os.IsNotExist(err) {
+		t.Fatalf("diagnostics must leave a missing remote certificate alone: %v", err)
+	}
 	if c := pick(remote); c.Kind != "self-signed" || c.Pin == "" {
 		t.Fatalf("nothing yet: %s pin %q", c.Kind, c.Pin)
+	} else if check, err := x.pick(remote, false); err != nil || check.Pin != c.Pin || check.Cert == nil || check.Cert.Leaf == nil {
+		t.Fatalf("diagnostics must have the same pinned leaf as the subscription: %v", err)
 	}
 	acmeDir := filepath.Join(data, "tls", "acme-nodes", "2")
 	pairFor(t, acmeDir, "nl.example.com", time.Now().Add(60*24*time.Hour))

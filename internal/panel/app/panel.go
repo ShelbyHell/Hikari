@@ -329,7 +329,7 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 		p.subPage, subPageHandler = sp, sp
 	}
 	pages := subpage.NewService(st.Q)
-	buildSubCfg := func(ctx context.Context, includePins bool) (subs.Config, error) {
+	buildSubCfg := func(ctx context.Context, provisionCertificates bool) (subs.Config, error) {
 		ep, err := set.Endpoint(ctx)
 		if err != nil {
 			return subs.Config{}, err
@@ -429,8 +429,8 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 				sn.SNIRouter = n.SniRouter != 0
 				cfg.Direct = append(cfg.Direct, n.PublicHost, n.Domain)
 			}
-			if includePins && o.TLS != nil {
-				if c, err := o.TLS.Pick(n); err == nil {
+			if o.TLS != nil {
+				if c, err := o.TLS.pick(n, provisionCertificates); err == nil {
 					sn.Endpoint.PinSHA256 = c.Pin
 					if c.Pin != "" && c.Cert != nil {
 						sn.Endpoint.PinnedLeaf = c.Cert.Leaf
@@ -473,8 +473,8 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 	subHandler.SetPromo(promos)
 	subHandler.SetPages(pages)
 	deps.CheckSubscription = func(ctx context.Context, u db.User, app subs.App) (subs.SubscriptionCheck, error) {
-		// Certificate pins do not affect profile membership. In particular, the check
-		// must not create a self-signed certificate while looking up a node's pin.
+		// Naive can be omitted when a pin has no matching trust anchor.
+		// Read the node's current certificate without provisioning a new one.
 		cfg, err := buildSubCfg(ctx, false)
 		if err != nil {
 			return subs.SubscriptionCheck{}, err
