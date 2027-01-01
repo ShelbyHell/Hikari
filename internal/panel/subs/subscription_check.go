@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"mikan/internal/panel/domain"
 	"mikan/internal/panel/store/db"
@@ -97,10 +98,15 @@ func checkProfile(prof Profile, ins profileInbounds, nodes []db.Node, state stri
 		if row.Reason == "" {
 			prof.Inbounds = append(prof.Inbounds, in)
 		}
-		byNode[in.NodeID] = append(byNode[in.NodeID], row)
 		byID[in.ID] = row
 	}
 	prof.Skip = func(in db.Inbound, err error) { byID[in.ID].Reason = renderReason(in, err) }
+	// Keep profile inputs in creation order so duplicate proxy names stay tied to the same IDs.
+	ordered := slices.Clone(ins.all)
+	domain.SortForSubscription(ordered, prof.InboundOrder, func(in db.Inbound) int64 { return in.ID })
+	for _, in := range ordered {
+		byNode[in.NodeID] = append(byNode[in.NodeID], byID[in.ID])
+	}
 	ps, err := build(prof)
 	if err != nil {
 		return out, err

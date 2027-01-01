@@ -344,6 +344,7 @@
       "folder_not_found": "There is no such folder: reload the page",
       "folder_order_mismatch": "The list of folders has changed: reload the page and try again",
       "node_order_mismatch": "The list of servers has changed: reload the page and try again",
+      "inbound_order_mismatch": "The list of connections has changed. Refresh it and try again.",
       "pool_name_taken": "A pool with this name already exists",
       "pool_not_found": "No such pool",
       "pool_duplicate": "The pool is listed twice",
@@ -1181,6 +1182,14 @@
       "maskHint": "Carry sessions over HTTP."
     },
     "subtitle": "Protocols clients use to reach the server. Keys and passwords are generated automatically.",
+    "order": {
+      "title": "Subscription order",
+      "hint": "Drag connections from any node or move them with the arrows. Each client gets only the connections they can access and their app supports. External subscriptions come last.",
+      "default": "By node order",
+      "custom": "Manual order. New connections go to the end of the list.",
+      "reset": "Restore node order",
+      "saved": "Connection order saved"
+    },
     "reconnectWarning": "After changing the port or camouflage, clients reconnect on their own within a few seconds. Hysteria2 and TUIC take longer, up to 30 seconds.",
     "emptyTitle": "No protocols",
     "emptyText": "Without them clients cannot connect. Start with VLESS REALITY XHTTP, it works best in Russia.",
@@ -2397,7 +2406,7 @@
   },
   "nodes": {
     "subtitle": "Servers that run the VPN. The subscription includes the protocols of every enabled node, each in its own group.",
-    "orderHint": "In clients' apps the servers appear in this same order. Use the arrows to move them.",
+    "orderHint": "Move servers with the arrows. Subscriptions follow this order unless you set a manual connection order under Protocols.",
     "orderEdit": "Reorder",
     "orderDone": "Done",
     "moreActions": "More actions: {name}",

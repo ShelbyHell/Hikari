@@ -15,6 +15,7 @@ import { hostPort, listenerError } from "./inbound/shared";
 import { AddDrawer } from "./inbound/add";
 import { EditDrawer } from "./inbound/edit";
 import { CloneInbound } from "./inbound/clone";
+import { InboundOrderButton } from "./inbound/order";
 
 export function InboundsPage() {
   const all = useInbounds();
@@ -52,10 +53,13 @@ export function InboundsPage() {
         title={t("nav.inbounds")}
         sub={t("inbounds.subtitle")}
         actions={
-          <Button variant="primary" onClick={() => setAdding(true)}>
-            <Plus size={18} aria-hidden />
-            <span className="max-[760px]:hidden">{t("common.add")}</span>
-          </Button>
+          <>
+            <InboundOrderButton inbounds={all.data ?? []} />
+            <Button variant="primary" onClick={() => setAdding(true)}>
+              <Plus size={18} aria-hidden />
+              <span className="max-[760px]:hidden">{t("common.add")}</span>
+            </Button>
+          </>
         }
       />
       {multi && nodes.data ? (

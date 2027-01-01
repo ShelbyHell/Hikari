@@ -46,13 +46,14 @@ type Config struct {
 	// address, and the request's own address is taken.
 	SubBase string
 	// Legacy checks the signed links of the panel users were imported from (Legacy).
-	Legacy  panelimport.Verifier
-	Nodes   []Node   // enabled nodes in display order
-	Direct  []string // the panel's and nodes' hosts: kept out of the tunnel
-	Groups  Groups
-	Routing Routing
-	Rules   []string // the admin's own Clash rules, checked (ServedRules)
-	Routes  Routes   // services, direct apps and DNS (settings.KeyRoutes)
+	Legacy       panelimport.Verifier
+	Nodes        []Node   // enabled nodes in display order
+	InboundOrder []int64  // explicit global order of the panel's inbounds, empty follows Nodes
+	Direct       []string // the panel's and nodes' hosts: kept out of the tunnel
+	Groups       Groups
+	Routing      Routing
+	Rules        []string // the admin's own Clash rules, checked (ServedRules)
+	Routes       Routes   // services, direct apps and DNS (settings.KeyRoutes)
 	// Template is the admin's own Clash profile (settings.KeyTemplate, see Template); it
 	// takes the place of Groups, Routing, Rules and Routes for mihomo apps. "": none.
 	Template string
@@ -475,7 +476,7 @@ func (p profileInbounds) exclusion(in db.Inbound) string {
 // profileInputs reads the data shared by actual profiles and the read-only subscription check.
 // Keys for the user's slot, device binding and fetch accounting are not part of it.
 func (h *Handler) profileInputs(ctx context.Context, u db.User, cfg Config, grants domain.GrantsLeft) (Profile, profileInbounds, error) {
-	prof := Profile{Nodes: cfg.Nodes, Direct: cfg.Direct, Fingerprint: cfg.Fingerprint}
+	prof := Profile{Nodes: cfg.Nodes, Direct: cfg.Direct, Fingerprint: cfg.Fingerprint, InboundOrder: cfg.InboundOrder}
 	var ins profileInbounds
 	all, err := h.st.Q.ListInbounds(ctx)
 	if err != nil {
@@ -716,6 +717,7 @@ func (h *Handler) info(ctx context.Context, w http.ResponseWriter, u db.User, pr
 		out.Speed = u.SpeedLimit.Int64
 	}
 	onNode := map[int64]bool{}
+	domain.SortForSubscription(prof.Inbounds, prof.InboundOrder, func(in db.Inbound) int64 { return in.ID })
 	for _, in := range prof.Inbounds {
 		onNode[in.NodeID] = true
 		if !slices.Contains(out.Protocols, in.Preset) {

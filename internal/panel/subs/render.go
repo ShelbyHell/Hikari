@@ -144,10 +144,11 @@ type Profile struct {
 	// Skip, when set, hears of an inbound that is left out because it cannot be rendered
 	// (a port that is no number, a template that no longer parses): one broken inbound must
 	// not empty or fail the subscription of everyone.
-	Skip     func(in db.Inbound, err error)
-	Slot     db.Slot
-	Inbounds []db.Inbound // enabled and allowed for this user, in display order
-	Nodes    []Node       // enabled nodes in display order; inbounds of other nodes are skipped
+	Skip         func(in db.Inbound, err error)
+	Slot         db.Slot
+	Inbounds     []db.Inbound // enabled and allowed for this user, in display order
+	InboundOrder []int64      // optional order across nodes, before the external feeds
+	Nodes        []Node       // enabled nodes in display order; inbounds of other nodes are skipped
 	// External are the servers of the external subscriptions of the user's tariff, after
 	// the panel's own; each carries the group (subscription) it belongs to.
 	External []ExternalServer
@@ -185,7 +186,7 @@ func NodePrefix(name string) string {
 
 func isRegional(r rune) bool { return r >= 0x1F1E6 && r <= 0x1F1FF }
 
-// build renders the user's proxies node by node, in the nodes' order.
+// build assigns names node by node, then applies the subscription order to the eligible proxies.
 func build(p Profile) ([]proxy, error) {
 	var out []proxy
 	used := map[string]bool{}
@@ -239,6 +240,7 @@ func build(p Profile) ([]proxy, error) {
 			out = append(out, proxy{name: name, node: n.ID, inbound: in.ID, uri: c.URI, yaml: c.Mihomo})
 		}
 	}
+	domain.SortForSubscription(out, p.InboundOrder, func(x proxy) int64 { return x.inbound })
 	// The external subscriptions of the tariff come after the panel's own, each in the
 	// group of its subscription.
 	for _, es := range p.External {
@@ -389,7 +391,7 @@ func mihomoConfigOf(p Profile, g Groups, r Routing, ps []proxy) map[string]any {
 	}
 	auto := urlTest(g.Auto, names)
 	if p.Routes.Servers.Auto == "fallback" {
-		auto["type"] = "fallback" // the first that works, in the order of the nodes
+		auto["type"] = "fallback" // the first that works in subscription order
 		delete(auto, "tolerance")
 	}
 	groups := []map[string]any{

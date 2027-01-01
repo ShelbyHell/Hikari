@@ -2960,6 +2960,37 @@
         ],
         "type": "object"
       },
+      "InboundOrderOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "custom": {
+            "description": "Включён ручной порядок подключений",
+            "type": "boolean"
+          },
+          "default_ids": {
+            "description": "Порядок по нодам и времени создания подключений",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "ids": {
+            "description": "Все подключения в порядке выдачи до применения ограничений пользователя и приложения",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids",
+          "default_ids",
+          "custom"
+        ],
+        "type": "object"
+      },
       "InboundView": {
         "additionalProperties": false,
         "properties": {
@@ -4454,6 +4485,24 @@
               "type": "integer"
             },
             "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
+      },
+      "OrderInboundsInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "description": "Все подключения всех нод, включая отключённые, каждое ровно один раз",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
             "minItems": 1,
             "type": "array"
           }
@@ -13177,6 +13226,91 @@
           }
         },
         "summary": "Проверить сайт как цель REALITY",
+        "tags": [
+          "inbounds"
+        ]
+      }
+    },
+    "/api/v1/inbounds/order": {
+      "delete": {
+        "operationId": "reset-inbound-order",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Вернуть порядок подключений по нодам",
+        "tags": [
+          "inbounds"
+        ]
+      },
+      "get": {
+        "operationId": "get-inbound-order",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundOrderOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Порядок подключений в подписках",
+        "tags": [
+          "inbounds"
+        ]
+      },
+      "put": {
+        "operationId": "order-inbounds",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInboundsInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Изменить порядок подключений в подписках",
         "tags": [
           "inbounds"
         ]

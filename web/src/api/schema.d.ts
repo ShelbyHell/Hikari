@@ -865,6 +865,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inbounds/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Порядок подключений в подписках */
+        get: operations["get-inbound-order"];
+        /** Изменить порядок подключений в подписках */
+        put: operations["order-inbounds"];
+        post?: never;
+        /** Вернуть порядок подключений по нодам */
+        delete: operations["reset-inbound-order"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inbounds/scan-targets": {
         parameters: {
             query?: never;
@@ -3756,6 +3775,14 @@ export interface components {
             /** @description Marzban, PasarGuard: логин администратора */
             username?: string;
         };
+        InboundOrderOutputBody: {
+            /** @description Включён ручной порядок подключений */
+            custom: boolean;
+            /** @description Порядок по нодам и времени создания подключений */
+            default_ids: number[];
+            /** @description Все подключения в порядке выдачи до применения ограничений пользователя и приложения */
+            ids: number[];
+        };
         InboundView: {
             /** @description Приложения, которым подключение попадает в подписку: mihomo, xray, singbox, stash, other */
             apps: string[];
@@ -4312,6 +4339,10 @@ export interface components {
         };
         OrderFoldersInputBody: {
             /** @description Все папки, каждая один раз, в том порядке, в каком их показывает список */
+            ids: number[];
+        };
+        OrderInboundsInputBody: {
+            /** @description Все подключения всех нод, включая отключённые, каждое ровно один раз */
             ids: number[];
         };
         OrderNodesInputBody: {
@@ -8532,6 +8563,93 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Result"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-inbound-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboundOrderOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "order-inbounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderInboundsInputBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "reset-inbound-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

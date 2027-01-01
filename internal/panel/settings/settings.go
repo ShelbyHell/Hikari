@@ -45,6 +45,8 @@ const (
 	KeyRules       = "sub_rules"    // the admin's own Clash rules, as typed (subs.ParseRules)
 	KeyRoutes      = "sub_routes"   // services, direct apps and DNS of the profiles (subs.Routes)
 	KeyTemplate    = "sub_template" // the admin's own Clash profile (subs.Template); empty: none
+	// KeyInboundOrder stores inbound IDs across nodes. Empty follows the nodes' order.
+	KeyInboundOrder = "sub_inbound_order"
 	// KeyFingerprint is the uTLS profile clients get where an inbound sets none
 	// (proto.Fingerprints); unset means proto.DefaultFingerprint.
 	KeyFingerprint = "client_fingerprint"

@@ -382,6 +382,9 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 		if cfg.Template, err = set.String(ctx, settings.KeyTemplate); err != nil {
 			return subs.Config{}, err
 		}
+		if cfg.InboundOrder, _, err = settings.Get[[]int64](ctx, set, settings.KeyInboundOrder); err != nil {
+			return subs.Config{}, err
+		}
 		if cfg.Binding, err = set.On(ctx, settings.DeviceBinding); err != nil {
 			return subs.Config{}, err
 		}

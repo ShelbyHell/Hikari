@@ -14,6 +14,7 @@ import (
 	"mikan/internal/nodeapi"
 	"mikan/internal/panel/domain"
 	"mikan/internal/panel/presets"
+	"mikan/internal/panel/settings"
 	"mikan/internal/panel/store/db"
 	"mikan/internal/panel/subs"
 	"mikan/internal/proto"
@@ -146,6 +147,7 @@ type validateInboundOutput struct {
 }
 
 func (h *handlers) registerInbounds() {
+	h.registerInboundOrder()
 	huma.Register(h.api, huma.Operation{OperationID: "list-presets", Method: http.MethodGet, Path: "/api/v1/presets", Summary: "Доступные пресеты подключений", Tags: []string{"inbounds"}}, h.listPresets)
 	huma.Register(h.api, huma.Operation{OperationID: "list-inbounds", Method: http.MethodGet, Path: "/api/v1/inbounds", Summary: "Подключения", Tags: []string{"inbounds"}}, h.listInbounds)
 	huma.Register(h.api, huma.Operation{OperationID: "create-inbound", Method: http.MethodPost, Path: "/api/v1/inbounds", Summary: "Добавить подключение", Tags: []string{"inbounds"}, DefaultStatus: http.StatusCreated}, h.createInbound)
@@ -250,6 +252,11 @@ func (h *handlers) listInbounds(ctx context.Context, _ *struct{}) (*inboundsOutp
 	if err != nil {
 		return nil, err
 	}
+	order, _, err := settings.Get[[]int64](ctx, h.d.Settings, settings.KeyInboundOrder)
+	if err != nil {
+		return nil, err
+	}
+	domain.SortForSubscription(rows, order, func(in db.Inbound) int64 { return in.ID })
 	last, err := h.lastAuto(ctx)
 	if err != nil {
 		return nil, err
