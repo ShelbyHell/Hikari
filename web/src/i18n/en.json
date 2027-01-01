@@ -1140,6 +1140,15 @@
     "custom": "Your own mihomo protocol settings in the editor: any supported type and parameters"
   },
   "inbounds": {
+    "snell": {
+      "version": "Snell version",
+      "shared": "All users share a single PSK. Per-user quotas and traffic accounting are unavailable.",
+      "mode": "Snell v6 mode",
+      "id": "Client ID (userkey)",
+      "idHint": "Optional, up to 255 bytes. Setting this requires mihomo 1.19.35 or later. Every profile for this connection receives the same ID.",
+      "udp": "Carry UDP over TCP",
+      "udpHint": "No separate UDP port is needed on the node."
+    },
     "tuningLocked": "You edited the YAML. Save or undo those edits before using the protocol form.",
     "tuningPending": "Save or discard your protocol settings before editing the YAML.",
     "resetTuning": "Discard protocol changes",

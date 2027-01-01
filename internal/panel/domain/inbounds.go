@@ -658,6 +658,11 @@ func ProxyName(in db.Inbound) string {
 	if in.DisplayName != "" {
 		return in.DisplayName
 	}
+	if in.Preset == "snell_v6" {
+		if t, err := proto.Parse(in.Config); err == nil && t.Type() == "snell" && proto.NeedsOf(t).SnellVersion != 6 {
+			return "Snell"
+		}
+	}
 	info, _ := presets.Get(in.Preset)
 	return info.SubName
 }

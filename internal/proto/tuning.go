@@ -8,7 +8,15 @@ import (
 // ProtocolTuning contains just the editable fields. Keys and unrelated settings
 // stay in the current template on the server.
 type ProtocolTuning struct {
+	Snell  *SnellTuning    `json:"snell,omitempty"`
 	Sudoku *SudokuV2Tuning `json:"sudoku,omitempty"`
+}
+
+type SnellTuning struct {
+	Version int    `json:"version"`
+	UDP     bool   `json:"udp"`
+	Mode    string `json:"mode"`
+	UserKey string `json:"userkey" doc:"Идентификатор клиента Snell v6, доступ по общему PSK"`
 }
 
 type SudokuV2Tuning struct {
@@ -21,6 +29,12 @@ type SudokuV2Tuning struct {
 
 func TuningOf(t Template) *ProtocolTuning {
 	switch t.Type() {
+	case "snell":
+		s := &SnellTuning{Version: snellVersionOf(t), UDP: t["udp"] == true, Mode: t.str("mode"), UserKey: t.Ext().Client.UserKey}
+		if s.Version == 6 && s.Mode == "" {
+			s.Mode = "default"
+		}
+		return &ProtocolTuning{Snell: s}
 	case "sudoku-v2":
 		h := t.section("httpmask")
 		s := &SudokuV2Tuning{UDPMode: t.str("udp-mode"), Conns: scalar(t["conns"]), TableType: t.str("table-type"), HTTPMask: h != nil && h["disable"] != true}
@@ -40,7 +54,16 @@ func TuningOf(t Template) *ProtocolTuning {
 // the YAML editor, with errors attached to the tuning form.
 func (p ProtocolTuning) Apply(t Template) error {
 	switch {
-	case p.Sudoku != nil && t.Type() == "sudoku-v2":
+	case p.Snell != nil && p.Sudoku == nil && t.Type() == "snell":
+		s := p.Snell
+		t["version"], t["udp"] = s.Version, s.UDP
+		if s.Mode == "" {
+			delete(t, "mode")
+		} else {
+			t["mode"] = s.Mode
+		}
+		setClient(t, "userkey", s.UserKey)
+	case p.Sudoku != nil && p.Snell == nil && t.Type() == "sudoku-v2":
 		if err := p.Sudoku.apply(t); err != nil {
 			return err
 		}

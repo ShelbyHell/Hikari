@@ -6659,6 +6659,9 @@
       "ProtocolTuning": {
         "additionalProperties": false,
         "properties": {
+          "snell": {
+            "$ref": "#/components/schemas/SnellTuning"
+          },
           "sudoku": {
             "$ref": "#/components/schemas/SudokuV2Tuning"
           }
@@ -7825,6 +7828,32 @@
           "happ_provider_id",
           "happ_hide_settings",
           "happ_crypt"
+        ],
+        "type": "object"
+      },
+      "SnellTuning": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "udp": {
+            "type": "boolean"
+          },
+          "userkey": {
+            "description": "Идентификатор клиента Snell v6, доступ по общему PSK",
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "udp",
+          "mode",
+          "userkey"
         ],
         "type": "object"
       },

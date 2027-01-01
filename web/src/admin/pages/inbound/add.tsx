@@ -100,6 +100,7 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
         </Field>
         {!custom && errors.config && <p className="banner bad" role="alert">{errors.config}</p>}
         {options && <TuningFields value={options} errors={errors} onChange={(v) => {
+          if (v.snell) setPreset(v.snell.version === 6 ? "snell_v6" : "snell");
           setTuning(v);
           setErrors({});
         }} />}

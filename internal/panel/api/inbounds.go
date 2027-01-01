@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -204,6 +205,9 @@ func (h *handlers) viewInbound(in db.Inbound, last map[int64]db.InboundEvent) In
 	if t, err := proto.Parse(in.Config); err == nil {
 		v.Type, v.Network = t.Type(), t.Network()
 		v.Tuning = proto.TuningOf(t)
+		if t.Type() == "snell" && in.Preset != presets.Custom {
+			v.Title = "Snell v" + strconv.Itoa(v.Tuning.Snell.Version)
+		}
 		v.Shared = proto.Shared(t.Type())
 		v.NodeCert = t.NodeCert()
 		for _, f := range subs.AppsFor(proto.NeedsOf(t)) {

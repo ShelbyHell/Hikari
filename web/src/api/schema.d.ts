@@ -5127,6 +5127,7 @@ export interface components {
             successful_activations: number;
         };
         ProtocolTuning: {
+            snell?: components["schemas"]["SnellTuning"];
             sudoku?: components["schemas"]["SudokuV2Tuning"];
         };
         PutSubImageInputBody: {
@@ -5515,6 +5516,14 @@ export interface components {
             support_url: string;
             /** @description Искать сайты маскировки REALITY не только в /24 ноды, но и в соседних /24 её /16, до 20 найденных сайтов или 2 минут. Много подключений: хостер может принять это за сканирование сети */
             wide_sni_scan: boolean;
+        };
+        SnellTuning: {
+            mode: string;
+            udp: boolean;
+            /** @description Идентификатор клиента Snell v6, доступ по общему PSK */
+            userkey: string;
+            /** Format: int64 */
+            version: number;
         };
         SourceSkipView: {
             /** @description Идентификатор записи, как его написал источник */

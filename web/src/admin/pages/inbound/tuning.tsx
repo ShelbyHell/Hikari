@@ -6,6 +6,10 @@ import { t } from "../../../i18n";
 export type Tuning = Schemas["ProtocolTuning"];
 
 export function initialTuning(preset: string): Tuning | undefined {
+  if (preset === "snell" || preset === "snell_v6") {
+    const v6 = preset === "snell_v6";
+    return { snell: { version: v6 ? 6 : 3, mode: v6 ? "default" : "", udp: false, userkey: "" } };
+  }
   if (preset === "sudoku_v2") return { sudoku: { udp_mode: "on", conns: "2", padding_rate: "0.07", table_type: "prefer_ascii", httpmask: false } };
 }
 
@@ -21,6 +25,7 @@ export function TuningFields({ value, onChange, errors }: {
   const error = Object.entries(errors).find(([k]) => k === "tuning" || k.startsWith("tuning."))?.[1];
   return (
     <div className="my-4 rounded-2xl border border-[var(--line)] p-4">
+      {value.snell && <SnellFields value={value.snell} onChange={(snell) => onChange({ snell })} />}
       {value.sudoku && <SudokuFields value={value.sudoku} onChange={(sudoku) => onChange({ sudoku })} />}
       {error && <p className="banner bad mt-2" role="alert">{error}</p>}
     </div>
@@ -54,6 +59,33 @@ function SudokuFields({ value: s, onChange }: { value: Schemas["SudokuV2Tuning"]
         </select>
       </Field>
       <SwitchRow label="HTTPMask" checked={s.httpmask} disabled={force} sub={t(force ? "inbounds.sudoku.maskOff" : "inbounds.sudoku.maskHint")} onChange={(httpmask) => onChange({ ...s, httpmask })} />
+    </>
+  );
+}
+
+function SnellFields({ value: s, onChange }: { value: Schemas["SnellTuning"]; onChange: (value: Schemas["SnellTuning"]) => void }) {
+  const v6 = s.version === 6;
+  return (
+    <>
+      <Field label={t("inbounds.snell.version")} htmlFor="sn-version" hint={t("inbounds.snell.shared")}>
+        <select id="sn-version" className="input" value={s.version} onChange={(e) => {
+          const version = Number(e.target.value);
+          onChange({ version, mode: version === 6 ? "default" : "", udp: version >= 3 && s.udp, userkey: "" });
+        }}>
+          {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>Snell v{n}</option>)}
+        </select>
+      </Field>
+      {v6 && <>
+        <Field label={t("inbounds.snell.mode")}>
+          <Segmented label={t("inbounds.snell.mode")} value={s.mode} options={[
+            { value: "default", label: "default" }, { value: "unshaped", label: "unshaped" },
+          ]} onChange={(mode) => onChange({ ...s, mode })} />
+        </Field>
+        <Field label={t("inbounds.snell.id")} htmlFor="sn-id" hint={t("inbounds.snell.idHint")}>
+          <input className="input mono" id="sn-id" value={s.userkey} autoComplete="off" maxLength={255} spellCheck={false} onChange={(e) => onChange({ ...s, userkey: e.target.value })} />
+        </Field>
+      </>}
+      {s.version >= 3 && <SwitchRow label={t("inbounds.snell.udp")} sub={t("inbounds.snell.udpHint")} checked={s.udp} onChange={(udp) => onChange({ ...s, udp })} />}
     </>
   );
 }

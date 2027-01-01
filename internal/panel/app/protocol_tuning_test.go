@@ -66,3 +66,37 @@ func TestSudokuTuningOverHTTP(t *testing.T) {
 		t.Fatal("edit lost the key or retained disabled fields")
 	}
 }
+
+func TestSnellTuningOverHTTP(t *testing.T) {
+	k := newKeyHarness(t)
+	path := k.api + "/inbounds"
+	s := &proto.SnellTuning{Version: 6, Mode: "unshaped", UserKey: "client", UDP: true}
+	body := map[string]any{"preset": "snell_v6", "tuning": proto.ProtocolTuning{Snell: s}}
+	r, b := k.do(http.MethodPost, path, body, k.csrf)
+	if r.StatusCode != 201 {
+		t.Fatalf("post: %d %s", r.StatusCode, b)
+	}
+	v := readTuned(t, b)
+	initial, _ := proto.Parse(v.Config)
+	if *v.Tuning.Snell != *s || initial.Ext().Client.UserKey != s.UserKey {
+		t.Fatal("lost Snell settings")
+	}
+	path += "/" + idOf(v.ID)
+	delete(body, "preset")
+	s.Version, s.Mode = 5, ""
+	r, b = k.do(http.MethodPatch, path, body, k.csrf)
+	if r.StatusCode != 422 || !strings.Contains(string(b), "snell_userkey") {
+		t.Fatalf("userkey on v5: %d", r.StatusCode)
+	}
+	s.UserKey = ""
+	body["client"] = map[string]any{"server": "proxy.example.org", "port": 443, "sni": ""}
+	r, b = k.do(http.MethodPatch, path, body, k.csrf)
+	if r.StatusCode != 200 {
+		t.Fatalf("patch: %d %s", r.StatusCode, b)
+	}
+	v = readTuned(t, b)
+	final, _ := proto.Parse(v.Config)
+	if v.Title != "Snell v5" || v.SubName == "Snell v6" || *v.Tuning.Snell != *s || initial["psk"] == nil || final["psk"] != initial["psk"] || final["mode"] != nil || final.Ext().Client.Port != 443 {
+		t.Fatal("incorrect Snell v5 conversion")
+	}
+}
