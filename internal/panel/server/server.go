@@ -11,9 +11,8 @@ import (
 	"mikan/internal/panel/settings"
 )
 
-// Server routes by the first path segment: the secret admin path, the subscription
-// path, or nothing. Everything else gets the same bare 404, so a scanner cannot tell
-// a panel from any other HTTPS endpoint.
+// Server routes the secret admin and subscription paths and an optional public
+// status page. Unrecognized requests go to the owner's site or get a bare 404.
 type Server struct {
 	paths     atomic.Pointer[settings.Paths]
 	domain    atomic.Pointer[string]
@@ -23,6 +22,7 @@ type Server struct {
 	sub       http.Handler
 	legacy    http.Handler // the old panel's links (settings.Paths.Legacy); nil: none
 	site      http.Handler // every other path (OwnSite); nil: NotFound
+	status    func(http.ResponseWriter, *http.Request) bool
 	hsts      atomic.Pointer[func() bool]
 	// hello answers a node's hello and says so; whatever it does not answer is served
 	// like any unknown path (see nodehello). nil: none.
@@ -37,6 +37,10 @@ func (s *Server) SetLegacy(h http.Handler) { s.legacy = h }
 
 // SetSite takes the handler of the paths the panel does not own (OwnSite).
 func (s *Server) SetSite(h http.Handler) { s.site = h }
+
+// SetStatus registers the optional public page. It declines requests while disabled,
+// leaving the owner's site and legacy subscription paths untouched.
+func (s *Server) SetStatus(h func(http.ResponseWriter, *http.Request) bool) { s.status = h }
 
 func New(admin, sub http.Handler) *Server {
 	s := &Server{admin: admin, sub: sub}
@@ -90,7 +94,7 @@ func (s *Server) SetHSTS(on func() bool) {
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.serve(w, r, true) }
 
-// SubOnly serves the subscription path alone, for the subscription port: the admin panel
+// SubOnly serves subscriptions and the optional public status page. The admin panel
 // is not there, and its path gets the same 404 as any other.
 func (s *Server) SubOnly() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { s.serve(w, r, false) })
@@ -136,6 +140,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, admin bool) {
 		s.forward(w, r, s.admin, seg, rest, p)
 	case subAllowed && seg != "" && paths.Sub != "" && secure.Equal(seg, paths.Sub):
 		s.forward(w, r, s.sub, seg, rest, p)
+	case subAllowed && seg == "status" && s.status != nil && s.status(w, r):
 	case s.legacy != nil && paths.Legacy != "" && strings.HasPrefix(p, "/"+paths.Legacy+"/"):
 		// The old panel's links: on every port, as the old panel had them on its own.
 		r2 := r.Clone(r.Context())

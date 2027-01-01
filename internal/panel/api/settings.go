@@ -40,6 +40,8 @@ type SettingsView struct {
 	QuietHourUTC int         `json:"quiet_hour_utc" doc:"Час (UTC), когда пополняется пул слотов: переподключение QUIC-клиентов"`
 	AdminURL     string      `json:"admin_url"`
 	SubBaseURL   string      `json:"sub_base_url"`
+	PublicStatus bool        `json:"public_status" doc:"Публиковать состояние включённых нод с публичным именем на странице /status"`
+	StatusURL    string      `json:"status_url" doc:"Адрес публичной страницы статуса, если она включена"`
 	SubGroupMain string      `json:"sub_group_main" doc:"Главная группа в Clash-приложениях"`
 	SubGroupAuto string      `json:"sub_group_auto" doc:"Группа автовыбора самого быстрого подключения"`
 	SubRules     string      `json:"sub_rules" doc:"Свои правила Clash: по строке TYPE,VALUE,TARGET[,no-resolve]; # — комментарий"`
@@ -93,6 +95,7 @@ type patchSettingsBody = struct {
 	Announce      *string              `json:"sub_announce,omitempty" maxLength:"1000" doc:"До 10 строк: страница подписки и Mini App показывают их с переносами, приложения получают одну строку до 200 символов"`
 	AnnounceURL   *string              `json:"sub_announce_url,omitempty" maxLength:"200" doc:"https://… или tg://…"`
 	AppBranding   *bool                `json:"app_branding,omitempty"`
+	PublicStatus  *bool                `json:"public_status,omitempty" doc:"Публиковать страницу статуса на домене подписки. Только из сессии администратора"`
 	BrandAccent   *string              `json:"brand_accent,omitempty" maxLength:"7" doc:"#RRGGBB или пусто"`
 	BrandLogoURL  *string              `json:"brand_logo_url,omitempty" maxLength:"500" doc:"https://… или пусто"`
 	HappRouting   *string              `json:"happ_routing,omitempty" maxLength:"65536" doc:"happ://routing/…, auto — собрать из маршрутизации; пусто — не отдавать"`
@@ -241,6 +244,9 @@ func (h *handlers) readSettings(ctx context.Context) (SettingsView, error) {
 	if v.AppBranding, err = h.d.Settings.On(ctx, settings.AppBranding); err != nil {
 		return v, err
 	}
+	if v.PublicStatus, err = h.d.Settings.On(ctx, settings.PublicStatus); err != nil {
+		return v, err
+	}
 	if v.HappHideSettings, err = h.d.Settings.On(ctx, settings.HappHide); err != nil {
 		return v, err
 	}
@@ -267,6 +273,9 @@ func (h *handlers) readSettings(ctx context.Context) (SettingsView, error) {
 		}
 		if u := sub.URL(); u != "" {
 			v.SubBaseURL = u + "/" + paths.Sub + "/"
+			if v.PublicStatus {
+				v.StatusURL = u + "/status"
+			}
 		}
 	}
 	v.Certificate = acme.Status{Kind: "self-signed", WantCA: acme.CALetsEncrypt}
@@ -575,6 +584,9 @@ func (h *handlers) updateSettings(ctx context.Context, in *patchSettingsInput) (
 		h.d.Changes.SlotsChanged()
 	}
 	auditDetails := map[string]any{}
+	if b.PublicStatus != nil {
+		auditDetails["public_status"] = *b.PublicStatus
+	}
 	if b.SubPort != nil {
 		auditDetails["sub_port"] = *b.SubPort
 	}

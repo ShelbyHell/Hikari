@@ -30,7 +30,7 @@ type NodeInfo struct {
 	Address    string `json:"address" doc:"host:port API ноды; пусто у своей ноды"`
 	Host       string `json:"host" doc:"Адрес для клиентов"`
 	Domain     string `json:"domain"`
-	PublicName string `json:"public_name" doc:"Публичное имя для канала состояния; пустое — нода скрыта из списка"`
+	PublicName string `json:"public_name" doc:"Имя в канале и на странице статуса. Пустое имя скрывает ноду."`
 	Enabled    bool   `json:"enabled"`
 	Inbounds   int    `json:"inbounds"`
 	Status     string `json:"status" enum:"ok,error,unknown"`
@@ -100,7 +100,7 @@ type patchNodeInput struct {
 	ID   int64 `path:"id" minimum:"1"`
 	Body struct {
 		Name       *string `json:"name,omitempty" maxLength:"200"`
-		PublicName *string `json:"public_name,omitempty" maxLength:"80" doc:"Публичное имя ноды; пустое — не публиковать её в канале"`
+		PublicName *string `json:"public_name,omitempty" maxLength:"80" doc:"Имя в канале и на странице статуса. Оставьте пустым, чтобы скрыть ноду."`
 		Host       *string `json:"host,omitempty" maxLength:"253"`
 		Domain     *string `json:"domain,omitempty" maxLength:"253"`
 		Enabled    *bool   `json:"enabled,omitempty"`

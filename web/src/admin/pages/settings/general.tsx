@@ -145,6 +145,24 @@ export function ServiceCard({ s }: { s: Schemas["SettingsView"] }) {
   );
 }
 
+export function PublicStatusCard({ s }: { s: Schemas["SettingsView"] }) {
+  const save = useSaveSettings();
+  const copyText = useCopy();
+  return (
+    <section className="card glass reveal">
+      <SwitchRow label={t("settings.statusTitle")} sub={t("settings.statusHint")} checked={s.public_status} disabled={save.isPending} onChange={(public_status) => save.mutate({ public_status })} />
+      {s.public_status ? (
+        <div className="link-field mt-3">
+          <a className="mono min-w-0 truncate" target="_blank" rel="noopener noreferrer" href={s.status_url || "/status"}>{s.status_url || "/status"}</a>
+          <button type="button" className="icon-btn" onClick={() => copyText(s.status_url || new URL("/status", location.origin).href, t("settings.statusCopied"))} aria-label={t("settings.copyStatus")}>
+            <Copy size={18} />
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 /** What visitors get until they pick a language; the header's switch is this browser's own. */
 export function LanguageCard({ s }: { s: Schemas["SettingsView"] }) {
   const save = useSaveSettings();

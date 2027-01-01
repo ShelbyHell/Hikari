@@ -506,6 +506,11 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 	adminMux.Handle(addonpages.Prefix, addonPages)
 	adminMux.Handle("/", p.spa)
 	p.server = server.New(adminMux, subHandler)
+	status := &publicStatus{settings: p.reload, q: st.Q, now: o.Now}
+	if p.Nodes != nil {
+		status.health = p.Nodes.Health
+	}
+	p.server.SetStatus(status.serve)
 	p.server.SetLegacy(subHandler.Legacy())
 	if o.DataDir != "" {
 		p.server.SetSite(server.OwnSite(filepath.Join(o.DataDir, "www")))
@@ -518,7 +523,7 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 	return p, nil
 }
 
-// SubOnly is what the subscription port serves: the subscription path alone.
+// SubOnly serves subscriptions and the optional public status page.
 func (p *Panel) SubOnly() http.Handler { return p.server.SubOnly() }
 
 // loopSettingsTTL is how long the loops that read settings every few seconds (Run's reload,

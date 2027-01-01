@@ -99,6 +99,8 @@ const (
 	KeyAppBranding = "app_branding"
 	KeyBrandAccent = "brand_accent"   // #RRGGBB, empty: the app's own
 	KeyBrandLogo   = "brand_logo_url" // https, empty: the app's own
+	// KeyPublicStatus publishes the standalone status page on the subscription host.
+	KeyPublicStatus = "public_status"
 	// Happ (subs.Happ): a routing profile link, the happ-proxy.com provider id and what
 	// needs it, and how the page's Happ button hides the address ("", "api", "local").
 	KeyHappRouting  = "happ_routing"
@@ -150,6 +152,7 @@ var (
 	NodesFollow   = Switch{KeyNodesFollow, true}
 	ShowGoals     = Switch{KeyShowGoals, true}
 	AppBranding         = Switch{KeyAppBranding, false}
+	PublicStatus        = Switch{KeyPublicStatus, false}
 	HappHide            = Switch{KeyHappHide, false}
 	AuthTelegramEnabled = Switch{KeyAuthTelegramEnabled, false}
 	AuthGitHubEnabled   = Switch{KeyAuthGitHubEnabled, false}

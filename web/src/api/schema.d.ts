@@ -4338,7 +4338,7 @@ export interface components {
              * @description Доля процессора самого процесса ноды (вся машина = 100); нет у нод до 0.5.0.4
              */
             proc_cpu_percent?: number;
-            /** @description Публичное имя для канала состояния; пустое — нода скрыта из списка */
+            /** @description Имя в канале и на странице статуса. Пустое имя скрывает ноду. */
             public_name: string;
             /** @enum {string} */
             status: "ok" | "error" | "unknown";
@@ -4858,7 +4858,7 @@ export interface components {
             /** @description Включить или выключить IPv6 на ноде */
             ipv6?: boolean;
             name?: string;
-            /** @description Публичное имя ноды; пустое — не публиковать её в канале */
+            /** @description Имя в канале и на странице статуса. Оставьте пустым, чтобы скрыть ноду. */
             public_name?: string;
             /** @description Enable or disable the shared TCP 443 SNI router */
             sni_router?: boolean;
@@ -4935,6 +4935,8 @@ export interface components {
             happ_routing?: string;
             link_reissue?: components["schemas"]["ReissueRules"];
             public_host?: string;
+            /** @description Публиковать страницу статуса на домене подписки. Только из сессии администратора */
+            public_status?: boolean;
             /** Format: int64 */
             quiet_hour_utc?: number;
             /** @description Свой домен или поддомен для SNI и подключений; пусто — сбросить */
@@ -5760,6 +5762,8 @@ export interface components {
             /** Format: int64 */
             panel_port: number;
             public_host: string;
+            /** @description Публиковать состояние включённых нод с публичным именем на странице /status */
+            public_status: boolean;
             /**
              * Format: int64
              * @description Час (UTC), когда пополняется пул слотов: переподключение QUIC-клиентов
@@ -5771,6 +5775,8 @@ export interface components {
             sni_certificate?: components["schemas"]["Status"];
             /** @description Свой домен или поддомен для SNI и подключений; пусто — домен или адрес панели */
             sni_domain: string;
+            /** @description Адрес публичной страницы статуса, если она включена */
+            status_url: string;
             /** @description Объявление над профилем в приложениях (заголовок announce): Happ и v2RayTun показывают его под названием подписки; пусто — нет. Те же переменные, что в sub_title */
             sub_announce: string;
             /** @description Куда ведёт нажатие на объявление */

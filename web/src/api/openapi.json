@@ -4227,7 +4227,7 @@
             "type": "number"
           },
           "public_name": {
-            "description": "Публичное имя для канала состояния; пустое — нода скрыта из списка",
+            "description": "Имя в канале и на странице статуса. Пустое имя скрывает ноду.",
             "type": "string"
           },
           "status": {
@@ -5672,7 +5672,7 @@
             "type": "string"
           },
           "public_name": {
-            "description": "Публичное имя ноды; пустое — не публиковать её в канале",
+            "description": "Имя в канале и на странице статуса. Оставьте пустым, чтобы скрыть ноду.",
             "maxLength": 80,
             "type": "string"
           },
@@ -5854,6 +5854,10 @@
           "public_host": {
             "maxLength": 253,
             "type": "string"
+          },
+          "public_status": {
+            "description": "Публиковать страницу статуса на домене подписки. Только из сессии администратора",
+            "type": "boolean"
           },
           "quiet_hour_utc": {
             "format": "int64",
@@ -8128,6 +8132,10 @@
           "public_host": {
             "type": "string"
           },
+          "public_status": {
+            "description": "Публиковать состояние включённых нод с публичным именем на странице /status",
+            "type": "boolean"
+          },
           "quiet_hour_utc": {
             "description": "Час (UTC), когда пополняется пул слотов: переподключение QUIC-клиентов",
             "format": "int64",
@@ -8146,6 +8154,10 @@
           },
           "sni_domain": {
             "description": "Свой домен или поддомен для SNI и подключений; пусто — домен или адрес панели",
+            "type": "string"
+          },
+          "status_url": {
+            "description": "Адрес публичной страницы статуса, если она включена",
             "type": "string"
           },
           "sub_announce": {
@@ -8235,6 +8247,8 @@
           "quiet_hour_utc",
           "admin_url",
           "sub_base_url",
+          "public_status",
+          "status_url",
           "sub_group_main",
           "sub_group_auto",
           "sub_rules",

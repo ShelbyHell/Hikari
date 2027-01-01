@@ -70,6 +70,7 @@ var settingFields = []settingField{
 	text("sub_announce", settings.KeyAnnounce, true, func(b *patchSettingsBody) *string { return b.Announce }),
 	text("sub_announce_url", settings.KeyAnnounceURL, true, func(b *patchSettingsBody) *string { return b.AnnounceURL }),
 	value("app_branding", settings.KeyAppBranding, true, func(b *patchSettingsBody) *bool { return b.AppBranding }),
+	value("public_status", settings.KeyPublicStatus, true, func(b *patchSettingsBody) *bool { return b.PublicStatus }),
 	text("brand_accent", settings.KeyBrandAccent, true, func(b *patchSettingsBody) *string { return b.BrandAccent }),
 	text("brand_logo_url", settings.KeyBrandLogo, true, func(b *patchSettingsBody) *string { return b.BrandLogoURL }),
 	// Which apps get a subscription at all: requiring an ID turns away every app without one.
