@@ -3,6 +3,22 @@
 Each release has a section in English and in Russian; the release workflow puts them in
 the signed manifest, and the panel shows the one in its language.
 
+## 0.5.1.5-rc.3
+### en
+- **Node monitoring** shows server CPU and RAM usage over 24 hours, 7 days or 30 days. The panel starts recording samples after the upgrade and keeps them for 31 days.
+- **Availability history** shows when the node answered the panel. Uptime counts successful checks as a percentage of recorded checks. Gaps are shown separately.
+- **Cascade latency** shows how long the source node takes to open a TCP connection to each next hop, including DNS lookup. Update the source node to enable measurements.
+- **Active users by protocol** shows unique accounts, bound devices and open TCP streams. It includes activity over the last five minutes and all open TCP streams. Shared keys provide only a stream count.
+- **CPU and RAM alerts** are off by default. Set thresholds under Telegram → Alerts to me. The panel sends an alert after about 30 seconds at or above the threshold and a recovery message after two readings below it.
+- **Public status page** is available at `/status` on the subscription host. Enable it under Settings → General. It shows only the public name and availability of each enabled node. Nodes without a public name stay hidden.
+### ru
+- **Мониторинг нод** показывает загрузку CPU и использование RAM всего сервера за 24 часа, 7 или 30 дней. Панель начинает собирать данные после обновления и хранит их 31 день.
+- **История доступности** показывает, когда нода отвечала панели. Uptime рассчитывается как доля успешных проверок среди записанных. Периоды без наблюдений отмечены отдельно.
+- **Задержка в каскаде** показывает, сколько времени исходная нода устанавливает TCP-соединение с каждой соседней нодой выхода, включая поиск адреса в DNS. Для замеров обновите исходную ноду.
+- **Статистика по протоколам** показывает число уникальных аккаунтов, привязанных устройств и открытых TCP-потоков. В неё входят пользователи с активностью за последние пять минут или с открытыми TCP-потоками. Для общих ключей доступно только число потоков.
+- **Оповещения о нагрузке CPU и RAM** по умолчанию выключены. Задайте пороги в разделе «Telegram → Оповещения мне». Если нагрузка держится на уровне порога или выше около 30 секунд, панель пришлёт предупреждение. После двух замеров ниже порога придёт сообщение о восстановлении.
+- **Публичная страница статуса** доступна по пути `/status` на домене подписки. Включите её в разделе «Настройки → Основное». Для каждой включённой ноды видны только публичное имя и состояние. Ноды без публичного имени скрыты.
+
 ## 0.5.1.5-rc.2
 ### en
 - **Copy connections between nodes** from the Protocols page. Hikari generates fresh protocol keys and passwords and can pick a free port. The copy uses the destination node’s certificate, direct routing and the main traffic pool. You can leave it disabled while you adjust the settings.
