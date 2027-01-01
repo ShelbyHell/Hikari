@@ -435,6 +435,8 @@ func NewPanel(st *store.Store, o Options) (*Panel, error) {
 					if c.Pin != "" && c.Cert != nil {
 						sn.Endpoint.PinnedLeaf = c.Cert.Leaf
 					}
+				} else {
+					sn.Endpoint.CertUnavailable = true
 				}
 				// What the node serves, as of the last state it took: a certificate picked now
 				// reaches it with the next state, and the links follow once it has.

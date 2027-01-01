@@ -7,6 +7,7 @@ import (
 
 	"mikan/internal/panel/domain"
 	"mikan/internal/panel/store/db"
+	"mikan/internal/proto"
 )
 
 const (
@@ -19,6 +20,11 @@ const (
 	reasonCoreTooOld        = "core_too_old"
 	reasonSharedNeedsAccess = "shared_needs_access"
 	reasonRenderFailed      = "render_failed"
+	reasonBadPort           = "invalid_port"
+	reasonCertMissing       = "naive_cert_missing"
+	reasonCertPin           = "naive_cert_pin"
+	reasonCertTrust         = "naive_cert_trust"
+	reasonCertName          = "naive_cert_name"
 	reasonNoShareLink       = "no_share_link"
 	reasonTemplateName      = "template_name_conflict"
 )
@@ -43,7 +49,7 @@ type SubscriptionCheckInbound struct {
 	Name          string `json:"name"`
 	Protocol      string `json:"protocol,omitempty"`
 	ProfileName   string `json:"profile_name,omitempty" doc:"Название подключения в приложении, если оно попало в профиль"`
-	Reason        string `json:"reason,omitempty" enum:"node_disabled,node_excluded,inbound_disabled,not_allowed,pool_excluded,pool_exhausted,invalid_config,unsupported_app,core_unknown,core_too_old,shared_needs_access,render_failed,no_share_link,template_name_conflict"`
+	Reason        string `json:"reason,omitempty" enum:"node_disabled,node_excluded,inbound_disabled,not_allowed,pool_excluded,pool_exhausted,invalid_config,unsupported_app,core_unknown,core_too_old,shared_needs_access,render_failed,invalid_port,naive_cert_missing,naive_cert_pin,naive_cert_trust,naive_cert_name,no_share_link,template_name_conflict"`
 	MinimumMihomo string `json:"minimum_mihomo,omitempty" doc:"Минимальная версия mihomo для этого подключения, если причина исключения — версия ядра"`
 }
 
@@ -94,7 +100,7 @@ func checkProfile(prof Profile, ins profileInbounds, nodes []db.Node, state stri
 		byNode[in.NodeID] = append(byNode[in.NodeID], row)
 		byID[in.ID] = row
 	}
-	prof.Skip = func(in db.Inbound, _ error) { byID[in.ID].Reason = reasonRenderFailed }
+	prof.Skip = func(in db.Inbound, err error) { byID[in.ID].Reason = renderReason(in, err) }
 	ps, err := build(prof)
 	if err != nil {
 		return out, err
@@ -157,4 +163,25 @@ func checkProfile(prof Profile, ins profileInbounds, nodes []db.Node, state stri
 		out.Nodes = append(out.Nodes, v)
 	}
 	return out, nil
+}
+
+// Only return known reason codes. Parser errors can contain private template fields.
+func renderReason(in db.Inbound, err error) string {
+	if _, err := firstPort(in.Port); err != nil {
+		return reasonBadPort
+	}
+	var pe *proto.Error
+	if errors.As(err, &pe) && pe.Code == "naive_certificate" {
+		switch pe.Field {
+		case "certificate":
+			return reasonCertMissing
+		case "pin":
+			return reasonCertPin
+		case "ca":
+			return reasonCertTrust
+		case "sni":
+			return reasonCertName
+		}
+	}
+	return reasonRenderFailed
 }

@@ -5678,7 +5678,7 @@ export interface components {
             profile_name?: string;
             protocol?: string;
             /** @enum {string} */
-            reason?: "node_disabled" | "node_excluded" | "inbound_disabled" | "not_allowed" | "pool_excluded" | "pool_exhausted" | "invalid_config" | "unsupported_app" | "core_unknown" | "core_too_old" | "shared_needs_access" | "render_failed" | "no_share_link" | "template_name_conflict";
+            reason?: "node_disabled" | "node_excluded" | "inbound_disabled" | "not_allowed" | "pool_excluded" | "pool_exhausted" | "invalid_config" | "unsupported_app" | "core_unknown" | "core_too_old" | "shared_needs_access" | "render_failed" | "invalid_port" | "naive_cert_missing" | "naive_cert_pin" | "naive_cert_trust" | "naive_cert_name" | "no_share_link" | "template_name_conflict";
         };
         SubscriptionCheckNode: {
             /** Format: int64 */

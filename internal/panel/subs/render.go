@@ -22,10 +22,11 @@ import (
 
 // Endpoint describes how clients reach one node.
 type Endpoint struct {
-	Host       string            // IP or domain the client connects to
-	SNI        string            // TLS server name, empty for IP-only nodes
-	PinSHA256  string            // hex SHA-256 of the node's self-signed certificate
-	PinnedLeaf *x509.Certificate // public certificate for Naive's trust store
+	Host            string            // IP or domain the client connects to
+	SNI             string            // TLS server name, empty for IP-only nodes
+	PinSHA256       string            // hex SHA-256 of the node's self-signed certificate
+	PinnedLeaf      *x509.Certificate // public certificate for Naive's trust store
+	CertUnavailable bool              // TLS lookup failed, distinct from a trusted certificate with no pin
 }
 
 // Node is one server in the subscription.
@@ -205,6 +206,10 @@ func build(p Profile) ([]proxy, error) {
 			if err != nil {
 				// Saved configs are validated; one broken inbound must not empty the subscription.
 				p.skip(in, err)
+				continue
+			}
+			if t.Type() == "naive" && n.Endpoint.CertUnavailable {
+				p.skip(in, &proto.Error{Code: "naive_certificate", Field: "certificate"})
 				continue
 			}
 			if n.SNIRouter && proto.SNI443(t) && proto.CanSNI443(t) {

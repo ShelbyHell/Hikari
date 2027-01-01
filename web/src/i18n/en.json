@@ -846,6 +846,11 @@
       "core_unknown": "The app did not report a core version. mihomo {version} or newer is required.",
       "core_too_old": "mihomo {version} or newer is required.",
       "shared_needs_access": "Connections with a shared key are only issued to users with active access.",
+      "invalid_port": "Invalid port. Use a port from 1 to 65535 or a valid Hysteria2 range.",
+      "naive_cert_missing": "The NaiveProxy certificate is unavailable. Check the node certificate and try again after the node syncs.",
+      "naive_cert_pin": "The certificate fingerprint on the node differs from the panel’s copy. Wait for the node to sync.",
+      "naive_cert_trust": "NaiveProxy cannot verify this private CA certificate. Use a publicly trusted certificate or Hikari’s self-signed certificate.",
+      "naive_cert_name": "The server name does not match the NaiveProxy certificate. Check the node domain and the client SNI.",
       "render_failed": "The configuration could not be built. Check the port and protocol settings.",
       "no_share_link": "This connection cannot be built as a link Happ can import.",
       "template_name_conflict": "The Clash template has a connection with the same name, which takes precedence."

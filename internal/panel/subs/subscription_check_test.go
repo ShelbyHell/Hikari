@@ -76,7 +76,7 @@ func TestSubscriptionCheckReasons(t *testing.T) {
 			want := map[int64]string{
 				1: "", 2: tc.tuic, 3: tc.trust, 4: reasonInboundDisabled, 5: domain.PoolBlockedTraffic,
 				6: domain.PoolBlockedPlan, 7: reasonNotAllowed, 8: "node_disabled", 9: reasonInvalidConfig,
-				10: reasonRenderFailed, 11: tc.shared, 12: tc.xhttp,
+				10: reasonBadPort, 11: tc.shared, 12: tc.xhttp,
 			}
 			for _, n := range r.Nodes {
 				for _, row := range n.Inbounds {

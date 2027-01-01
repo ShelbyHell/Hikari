@@ -281,8 +281,13 @@ func (c *clientBuilder) security() error {
 // since the panel can have a renewal before the node has applied it.
 func (c *clientBuilder) naiveCA(sni string) error {
 	leaf := c.in.PinnedLeaf
-	if leaf == nil || !nodetls.SamePin(nodetls.PinOfDER(leaf.Raw), c.in.PinSHA256) ||
-		!bytes.Equal(leaf.RawIssuer, leaf.RawSubject) || leaf.CheckSignature(leaf.SignatureAlgorithm, leaf.RawTBSCertificate, leaf.Signature) != nil {
+	if leaf == nil {
+		return fail("naive_certificate", "certificate")
+	}
+	if !nodetls.SamePin(nodetls.PinOfDER(leaf.Raw), c.in.PinSHA256) {
+		return fail("naive_certificate", "pin")
+	}
+	if !bytes.Equal(leaf.RawIssuer, leaf.RawSubject) || leaf.CheckSignature(leaf.SignatureAlgorithm, leaf.RawTBSCertificate, leaf.Signature) != nil {
 		return fail("naive_certificate", "ca")
 	}
 	if sni == "" {
