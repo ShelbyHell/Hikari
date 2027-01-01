@@ -1026,4 +1026,4 @@ func (h *Handler) sample(ctx context.Context) (Profile, Config, error) {
 var previewSlot = db.Slot{Name: "preview", Uuid: "00000000-0000-0000-0000-000000000000", Secret: "preview"}
 
 // previewCore is the mihomo the nodes run (go.mod), the newest an app may have.
-var previewCore = Version{1, 19, 32}
+var previewCore = Version{1, 19, 36}
