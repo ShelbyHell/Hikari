@@ -23,6 +23,7 @@ export const XHTTP_DEFAULT: XHTTP = {
   xmux_h_max_request_times: "",
   xmux_h_max_reusable_secs: "",
   sc_min_posts_interval_ms: "",
+  max_receive_buffer_per_stream: "",
   session_placement: "",
   session_key: "",
   seq_placement: "",
@@ -262,6 +263,7 @@ export function XhttpTuning({ value, onChange, error }: { value: XHTTP; onChange
         {input("xmux_h_max_reusable_secs", "1800-3000", t("inbounds.xhttp.reusableSecs"))}
         {input("sc_min_posts_interval_ms", "30", t("inbounds.xhttp.postInterval"))}
       </div>
+      {input("max_receive_buffer_per_stream", "0", t("inbounds.xhttp.receiveWindow"), t("inbounds.xhttp.receiveWindowHint"))}
     </div>
   );
 }

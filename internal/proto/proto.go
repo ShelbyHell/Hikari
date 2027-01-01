@@ -259,6 +259,9 @@ func Validate(t Template, o Options) error {
 		}
 	}
 	if x := t.section("xhttp-config"); x != nil {
+		if _, err := xhttpWindowBytes(xhttpClient(t)[xhttpWindowKey]); err != nil {
+			return err
+		}
 		if mode, _ := x["mode"].(string); mode != "" && mode != "stream-one" && mode != "stream-up" && mode != "packet-up" {
 			// "auto" hangs with mihomo v1.19.31 on both ends (S-01a).
 			return fail("config_xhttp_mode", "xhttp-config.mode")

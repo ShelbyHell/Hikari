@@ -231,6 +231,33 @@ func TestMihomoProfile(t *testing.T) {
 	}
 }
 
+func TestXHTTPReceiveWindowByCore(t *testing.T) {
+	p := profile(t, "")
+	in := &p.Inbounds[0]
+	tpl, err := proto.Parse(in.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := proto.SetXHTTP(tpl, proto.XHTTPTuning{MaxReceiveBufferPerStream: "8388608"}); err != nil {
+		t.Fatal(err)
+	}
+	in.Config = proto.Marshal(tpl)
+	for ua, want := range map[string]any{
+		"mihomo/1.19.34": nil, "Clash-Verge/v2.2.3": nil, "Stash/3": nil,
+		"mihomo/1.19.35": 8388608, "clash.meta/v1.19.36": 8388608,
+	} {
+		p.App = DetectApp(ua)
+		ps, err := build(p)
+		if err != nil || len(ps) == 0 {
+			t.Fatalf("%s: no proxies, err=%v", ua, err)
+		}
+		opts, _ := ps[0].yaml["xhttp-opts"].(map[string]any)
+		if opts["reuse-settings"] == nil || opts["max-receive-buffer-per-stream"] != want {
+			t.Errorf("%s: XHTTP options %v, want window %v", ua, opts, want)
+		}
+	}
+}
+
 func TestCustomNames(t *testing.T) {
 	prof := profile(t, "")
 	prof.Inbounds[0].DisplayName = "🇳🇱 Нидерланды"

@@ -32,6 +32,7 @@ func TestSetXHTTPRoundTrip(t *testing.T) {
 	x.UplinkDataPlacement, x.UplinkDataKey = "header", "X-Payload"
 	x.StreamUpServerSecs, x.MaxBufferedPosts, x.NoSSEHeader = "10-30", "64", true
 	x.SessionTable, x.SessionLength = "Base62", "20-24"
+	x.MaxReceiveBufferPerStream = "8388608"
 	if err := SetXHTTP(tpl, x); err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +41,7 @@ func TestSetXHTTPRoundTrip(t *testing.T) {
 		sec0["sc-max-buffered-posts"] != "64" || sec0["no-sse-header"] != true {
 		t.Fatalf("server keys: %v", sec0)
 	}
-	if cl := xhttpClient(tpl); cl["session-table"] != "Base62" || cl["session-length"] != "20-24" {
+	if cl := xhttpClient(tpl); cl["session-table"] != "Base62" || cl["session-length"] != "20-24" || cl[xhttpWindowKey] != 8388608 {
 		t.Fatalf("client keys: %v", cl)
 	}
 	if err := Validate(tpl, Options{AnyDest: true}); err != nil {
@@ -61,6 +62,41 @@ func TestSetXHTTPRoundTrip(t *testing.T) {
 	if _, has := sec["x-padding-bytes"]; has || sec["x-padding-obfs-mode"] != nil || sec["no-sse-header"] != nil || sec["session-placement"] != nil ||
 		sec["sc-max-buffered-posts"] != nil || tpl[extKey] != nil {
 		t.Fatalf("defaults again: %v %v", sec, tpl[extKey])
+	}
+}
+
+func TestXHTTPReceiveWindow(t *testing.T) {
+	tpl := xhttpTemplate(t, "")
+	in := ClientInput{Name: "X", Host: "203.0.113.7", Port: 443, Slot: slots[0]}
+	plain, err := ClientConfig(tpl, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"-1", "1-2", "2147483648", "1.5", "true"} {
+		err := SetXHTTP(tpl, XHTTPTuning{MaxReceiveBufferPerStream: value})
+		var pe *Error
+		if !errors.As(err, &pe) || pe.Code != "xhttp_window" || pe.Field != "mikan.client.xhttp.max-receive-buffer-per-stream" {
+			t.Errorf("form accepted %q or returned the wrong error: %v", value, err)
+		}
+		raw := mustParse(t, Marshal(tpl)+"mikan: {client: {xhttp: {max-receive-buffer-per-stream: "+value+"}}}\n")
+		if err := Validate(raw, Options{AnyDest: true}); !errors.As(err, &pe) || pe.Code != "xhttp_window" {
+			t.Errorf("YAML %q: %v", value, err)
+		}
+	}
+	for value, want := range map[string]any{"": nil, "0": nil, "1": 1, "8388608": 8388608, "2147483647": 2147483647} {
+		if err := SetXHTTP(tpl, XHTTPTuning{MaxReceiveBufferPerStream: value}); err != nil {
+			t.Fatal(err)
+		}
+		c, err := ClientConfig(tpl, in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := c.Mihomo["xhttp-opts"].(map[string]any)[xhttpWindowKey]; got != want {
+			t.Errorf("window %q: got %v, want %v", value, got, want)
+		}
+		if c.URI != plain.URI || tpl.section("xhttp-config")[xhttpWindowKey] != nil {
+			t.Errorf("window %q changed the link or server config", value)
+		}
 	}
 }
 

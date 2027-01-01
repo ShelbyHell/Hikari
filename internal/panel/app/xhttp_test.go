@@ -47,13 +47,14 @@ func TestXHTTPTuningOverHTTP(t *testing.T) {
 	}
 
 	tune := map[string]any{"x_padding_bytes": "500-3000", "x_padding_obfs_mode": true, "x_padding_placement": "cookie", "x_padding_key": "sid",
-		"uplink_http_method": "PUT", "xmux_max_connections": "2-4"}
+		"uplink_http_method": "PUT", "xmux_max_connections": "2-4", "max_receive_buffer_per_stream": "8388608"}
 	resp, raw := k.do(http.MethodPatch, k.api+"/inbounds/"+idOf(ids["vless-xhttp"]), map[string]any{"xhttp": tune}, k.csrf)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("save: %d %s", resp.StatusCode, raw)
 	}
 	v := get("vless-xhttp")
 	if v.XHTTP["x_padding_bytes"] != "500-3000" || v.XHTTP["uplink_http_method"] != "PUT" || v.XHTTP["xmux_max_connections"] != "2-4" ||
+		v.XHTTP["max_receive_buffer_per_stream"] != "8388608" || !strings.Contains(v.Config, "max-receive-buffer-per-stream: 8388608") ||
 		!strings.Contains(v.Config, "x-padding-obfs-mode: true") || !strings.Contains(v.Config, "max-connections: 2-4") {
 		t.Fatalf("saved: %+v\n%s", v.XHTTP, v.Config)
 	}
@@ -64,11 +65,12 @@ func TestXHTTPTuningOverHTTP(t *testing.T) {
 	}
 	// The new settings name themselves: GET is not an upload method of the node.
 	for key, bad := range map[string]map[string]any{
-		"uplink_http_method":    {"uplink_http_method": "GET"},
-		"session_placement":     {"session_placement": "body"},
-		"uplink-data-key":       {"mode": "packet-up", "uplink_data_placement": "header"},
-		"sc-max-buffered-posts": {"sc_max_buffered_posts": "0"},
-		"session-table":         {"session_table": "абвгд"},
+		"uplink_http_method":            {"uplink_http_method": "GET"},
+		"session_placement":             {"session_placement": "body"},
+		"uplink-data-key":               {"mode": "packet-up", "uplink_data_placement": "header"},
+		"sc-max-buffered-posts":         {"sc_max_buffered_posts": "0"},
+		"max-receive-buffer-per-stream": {"max_receive_buffer_per_stream": "2147483648"},
+		"session-table":                 {"session_table": "абвгд"},
 	} {
 		resp, raw = k.do(http.MethodPatch, k.api+"/inbounds/"+idOf(ids["vless-xhttp"]), map[string]any{"xhttp": bad}, k.csrf)
 		if resp.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(string(raw), key) {
@@ -88,7 +90,7 @@ func TestXHTTPTuningOverHTTP(t *testing.T) {
 
 	// Empty fields go back to the defaults: the template is as before.
 	resp, raw = k.do(http.MethodPatch, k.api+"/inbounds/"+idOf(ids["vless-xhttp"]), map[string]any{"xhttp": map[string]any{}}, k.csrf)
-	if v := get("vless-xhttp"); resp.StatusCode != http.StatusOK || strings.Contains(v.Config, "x-padding") || strings.Contains(v.Config, "max-connections") {
+	if v := get("vless-xhttp"); resp.StatusCode != http.StatusOK || strings.Contains(v.Config, "x-padding") || strings.Contains(v.Config, "max-connections") || strings.Contains(v.Config, "max-receive-buffer-per-stream") {
 		t.Fatalf("defaults again: %d %s\n%s", resp.StatusCode, raw, v.Config)
 	}
 }

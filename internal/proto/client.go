@@ -294,6 +294,9 @@ func (c *clientBuilder) transport() {
 		// The admin's own reuse settings replace the panel's: they are one setting, and
 		// max-connections cannot go with the default max-concurrency.
 		if cl := xhttpClient(c.t); cl != nil {
+			if window, _ := xhttpWindowBytes(cl[xhttpWindowKey]); window > 0 {
+				opts[xhttpWindowKey] = window
+			}
 			if own, _ := cl["xmux"].(map[string]any); len(own) > 0 {
 				reuse, link := map[string]any{}, map[string]any{}
 				for _, k := range xmuxKeys {

@@ -9,7 +9,7 @@ import (
 
 // XHTTPTuning is what an XHTTP inbound may change past its defaults, as the inbound form
 // shows it: the server's xhttp-config keys both ends read (they reach the apps, see
-// xhttpShared) and the client's own connection reuse, which the node cannot tell them.
+// xhttpShared) and the client's own transport settings.
 // "" or false: the default of the core.
 type XHTTPTuning struct {
 	Mode string `json:"mode" required:"false" enum:",stream-one,stream-up,packet-up" doc:"Режим XHTTP; пусто — по умолчанию"`
@@ -42,6 +42,8 @@ type XHTTPTuning struct {
 	MaxRequestTimes    string `json:"xmux_h_max_request_times" required:"false" doc:"Запросов на соединение HTTP/2"`
 	MaxReusableSecs    string `json:"xmux_h_max_reusable_secs" required:"false" doc:"Сколько секунд соединение живёт"`
 	MinPostsIntervalMs string `json:"sc_min_posts_interval_ms" required:"false" doc:"Пауза между запросами отправки (packet-up), мс"`
+	// Only mihomo 1.19.35+ can set a per-stream HTTP/2 receive window.
+	MaxReceiveBufferPerStream string `json:"max_receive_buffer_per_stream" required:"false" doc:"Окно приёма потока HTTP/2 в байтах для mihomo 1.19.35+. Укажите от 1 до 2147483647 или оставьте 0 либо пустое поле для настройки по умолчанию"`
 	// What the app draws its session id from; the node takes any id.
 	SessionTable  string `json:"session_table" required:"false" doc:"Из каких ASCII-символов приложение составляет номер сессии: свой набор или имя hex, base36, Base62, number, alphabet, Alphabet"`
 	SessionLength string `json:"session_length" required:"false" doc:"Длина номера сессии: число или диапазон; с набором по умолчанию 16-32"`
@@ -114,6 +116,7 @@ func XHTTPOf(t Template) (x XHTTPTuning, ok bool) {
 		}
 	}
 	x.MinPostsIntervalMs = scalar(c["sc-min-posts-interval-ms"])
+	x.MaxReceiveBufferPerStream = scalar(c[xhttpWindowKey])
 	x.SessionTable, x.SessionLength = scalar(c["session-table"]), scalar(c["session-length"])
 	return x, true
 }
@@ -145,6 +148,21 @@ func xhttpClient(t Template) map[string]any {
 	return x
 }
 
+const xhttpWindowKey = "max-receive-buffer-per-stream"
+
+// HTTP/2 windows are 31-bit unsigned values. Parse the raw value so that
+// a fraction or a boolean in hand-written YAML cannot pass as an empty field.
+func xhttpWindowBytes(v any) (int, error) {
+	if v == nil || v == "" {
+		return 0, nil
+	}
+	n, err := strconv.ParseUint(strings.TrimSpace(scalar(v)), 10, 31)
+	if err != nil {
+		return 0, fail("xhttp_window", extKey+".client.xhttp."+xhttpWindowKey)
+	}
+	return int(n), nil
+}
+
 // SetXHTTP writes x over the template's XHTTP settings: every field, so an empty one goes
 // back to the core's default.
 func SetXHTTP(t Template, x XHTTPTuning) error {
@@ -153,6 +171,10 @@ func SetXHTTP(t Template, x XHTTPTuning) error {
 		return fail("xhttp_no_xhttp", "xhttp-config")
 	}
 	if err := x.check(); err != nil {
+		return err
+	}
+	window, err := xhttpWindowBytes(strings.TrimSpace(x.MaxReceiveBufferPerStream))
+	if err != nil {
 		return err
 	}
 	for _, k := range xhttpServerKeys {
@@ -173,6 +195,9 @@ func SetXHTTP(t Template, x XHTTPTuning) error {
 		delete(sec, "no-sse-header")
 	}
 	client := map[string]any{}
+	if window > 0 {
+		client[xhttpWindowKey] = window
+	}
 	xm := map[string]any{}
 	for _, k := range xmuxKeys {
 		if v := strings.TrimSpace(*k.get(&x)); v != "" {

@@ -188,6 +188,7 @@ func build(p Profile) ([]proxy, error) {
 	used := map[string]bool{}
 	slot := proto.Slot{Name: p.Slot.Name, UUID: p.Slot.Uuid, Secret: p.Slot.Secret}
 	multi := len(p.Nodes) > 1
+	windowSupported := p.App.Family == FamilyMihomo && p.App.Core.AtLeast(Version{1, 19, 35})
 	for _, n := range p.Nodes {
 		for _, in := range p.Inbounds {
 			if in.NodeID != n.ID {
@@ -222,6 +223,10 @@ func build(p Profile) ([]proxy, error) {
 			if err != nil {
 				p.skip(in, err)
 				continue
+			}
+			// The receive window is optional. Older apps can still use the same inbound.
+			if opts, ok := c.Mihomo["xhttp-opts"].(map[string]any); ok && !windowSupported {
+				delete(opts, "max-receive-buffer-per-stream")
 			}
 			used[name] = true
 			out = append(out, proxy{name: name, node: n.ID, inbound: in.ID, uri: c.URI, yaml: c.Mihomo})

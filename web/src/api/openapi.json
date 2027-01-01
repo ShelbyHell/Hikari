@@ -10187,6 +10187,10 @@
       "XHTTPTuning": {
         "additionalProperties": false,
         "properties": {
+          "max_receive_buffer_per_stream": {
+            "description": "Окно приёма потока HTTP/2 в байтах для mihomo 1.19.35+. Укажите от 1 до 2147483647 или оставьте 0 либо пустое поле для настройки по умолчанию",
+            "type": "string"
+          },
           "mode": {
             "description": "Режим XHTTP; пусто — по умолчанию",
             "enum": [

@@ -6402,6 +6402,8 @@ export interface components {
             status?: components["schemas"]["WarpCheck"];
         };
         XHTTPTuning: {
+            /** @description Окно приёма потока HTTP/2 в байтах для mihomo 1.19.35+. Укажите от 1 до 2147483647 или оставьте 0 либо пустое поле для настройки по умолчанию */
+            max_receive_buffer_per_stream?: string;
             /**
              * @description Режим XHTTP; пусто — по умолчанию
              * @enum {string}
