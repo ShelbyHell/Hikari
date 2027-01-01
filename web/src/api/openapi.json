@@ -3084,59 +3084,6 @@
         ],
         "type": "object"
       },
-      "Info": {
-        "additionalProperties": false,
-        "properties": {
-          "apps": {
-            "type": "string"
-          },
-          "default": {
-            "type": "boolean"
-          },
-          "default_name": {
-            "type": "string"
-          },
-          "default_port": {
-            "type": "string"
-          },
-          "domain_cert": {
-            "type": "boolean"
-          },
-          "id": {
-            "type": "string"
-          },
-          "network": {
-            "type": "string"
-          },
-          "shared": {
-            "type": "boolean"
-          },
-          "sub_name": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "summary",
-          "type",
-          "network",
-          "default_port",
-          "default_name",
-          "sub_name",
-          "default"
-        ],
-        "type": "object"
-      },
       "InfrastructureConnectOutputBody": {
         "additionalProperties": false,
         "properties": {
@@ -6215,6 +6162,89 @@
         ],
         "type": "object"
       },
+      "PresetView": {
+        "additionalProperties": false,
+        "properties": {
+          "apps": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "default_name": {
+            "type": "string"
+          },
+          "default_port": {
+            "type": "string"
+          },
+          "domain_cert": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "minimum_client_mihomo": {
+            "description": "Минимальная версия mihomo в клиентском приложении",
+            "type": "string"
+          },
+          "minimum_node_mihomo": {
+            "description": "Минимальная версия mihomo на ноде",
+            "type": "string"
+          },
+          "network": {
+            "type": "string"
+          },
+          "node_core_status": {
+            "description": "Проверка совместимости по версии ядра ноды",
+            "enum": [
+              "ok",
+              "too_old",
+              "unknown",
+              "offline"
+            ],
+            "type": "string"
+          },
+          "node_mihomo": {
+            "description": "Версия mihomo из последнего ответа ноды",
+            "type": "string"
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "snell_variants": {
+            "description": "Требования при изменении версии Snell и включении userkey",
+            "items": {
+              "$ref": "#/components/schemas/SnellCompatibility"
+            },
+            "type": "array"
+          },
+          "sub_name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "type",
+          "network",
+          "default_port",
+          "default_name",
+          "sub_name",
+          "default",
+          "node_core_status"
+        ],
+        "type": "object"
+      },
       "Preview": {
         "additionalProperties": false,
         "properties": {
@@ -7857,6 +7887,46 @@
           "happ_provider_id",
           "happ_hide_settings",
           "happ_crypt"
+        ],
+        "type": "object"
+      },
+      "SnellCompatibility": {
+        "additionalProperties": false,
+        "properties": {
+          "minimum_client_mihomo": {
+            "description": "Минимальная версия mihomo в клиентском приложении",
+            "type": "string"
+          },
+          "minimum_node_mihomo": {
+            "description": "Минимальная версия mihomo на ноде",
+            "type": "string"
+          },
+          "node_core_status": {
+            "description": "Проверка совместимости по версии ядра ноды",
+            "enum": [
+              "ok",
+              "too_old",
+              "unknown",
+              "offline"
+            ],
+            "type": "string"
+          },
+          "node_mihomo": {
+            "description": "Версия mihomo из последнего ответа ноды",
+            "type": "string"
+          },
+          "userkey": {
+            "type": "boolean"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "userkey",
+          "node_core_status"
         ],
         "type": "object"
       },
@@ -10143,7 +10213,29 @@
       "ValidateInboundOutputBody": {
         "additionalProperties": false,
         "properties": {
+          "minimum_client_mihomo": {
+            "description": "Минимальная версия mihomo в клиентском приложении",
+            "type": "string"
+          },
+          "minimum_node_mihomo": {
+            "description": "Минимальная версия mihomo на ноде",
+            "type": "string"
+          },
           "network": {
+            "type": "string"
+          },
+          "node_core_status": {
+            "description": "Проверка совместимости по версии ядра ноды",
+            "enum": [
+              "ok",
+              "too_old",
+              "unknown",
+              "offline"
+            ],
+            "type": "string"
+          },
+          "node_mihomo": {
+            "description": "Версия mihomo из последнего ответа ноды",
             "type": "string"
           },
           "type": {
@@ -10152,7 +10244,8 @@
         },
         "required": [
           "type",
-          "network"
+          "network",
+          "node_core_status"
         ],
         "type": "object"
       },
@@ -15386,13 +15479,27 @@
     "/api/v1/presets": {
       "get": {
         "operationId": "list-presets",
+        "parameters": [
+          {
+            "description": "Нода для проверки совместимости. По умолчанию своя нода панели",
+            "explode": false,
+            "in": "query",
+            "name": "node_id",
+            "schema": {
+              "description": "Нода для проверки совместимости. По умолчанию своя нода панели",
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Info"
+                    "$ref": "#/components/schemas/PresetView"
                   },
                   "type": "array"
                 }

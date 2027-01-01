@@ -3791,20 +3791,6 @@ export interface components {
             /** @description Параметры протокола без ключей доступа */
             tuning?: components["schemas"]["ProtocolTuning"];
         };
-        Info: {
-            apps?: string;
-            default: boolean;
-            default_name: string;
-            default_port: string;
-            domain_cert?: boolean;
-            id: string;
-            network: string;
-            shared?: boolean;
-            sub_name: string;
-            summary: string;
-            title: string;
-            type: string;
-        };
         InfrastructureConnectOutputBody: {
             url: string;
         };
@@ -4956,6 +4942,33 @@ export interface components {
             inbounds: string[];
             name: string;
         };
+        PresetView: {
+            apps?: string;
+            default: boolean;
+            default_name: string;
+            default_port: string;
+            domain_cert?: boolean;
+            id: string;
+            /** @description Минимальная версия mihomo в клиентском приложении */
+            minimum_client_mihomo?: string;
+            /** @description Минимальная версия mihomo на ноде */
+            minimum_node_mihomo?: string;
+            network: string;
+            /**
+             * @description Проверка совместимости по версии ядра ноды
+             * @enum {string}
+             */
+            node_core_status: "ok" | "too_old" | "unknown" | "offline";
+            /** @description Версия mihomo из последнего ответа ноды */
+            node_mihomo?: string;
+            shared?: boolean;
+            /** @description Требования при изменении версии Snell и включении userkey */
+            snell_variants?: components["schemas"]["SnellCompatibility"][];
+            sub_name: string;
+            summary: string;
+            title: string;
+            type: string;
+        };
         Preview: {
             /** @description Пользователи, которых Hikari не примет, с причиной */
             invalid: components["schemas"]["List"];
@@ -5525,6 +5538,22 @@ export interface components {
             support_url: string;
             /** @description Искать сайты маскировки REALITY не только в /24 ноды, но и в соседних /24 её /16, до 20 найденных сайтов или 2 минут. Много подключений: хостер может принять это за сканирование сети */
             wide_sni_scan: boolean;
+        };
+        SnellCompatibility: {
+            /** @description Минимальная версия mihomo в клиентском приложении */
+            minimum_client_mihomo?: string;
+            /** @description Минимальная версия mihomo на ноде */
+            minimum_node_mihomo?: string;
+            /**
+             * @description Проверка совместимости по версии ядра ноды
+             * @enum {string}
+             */
+            node_core_status: "ok" | "too_old" | "unknown" | "offline";
+            /** @description Версия mihomo из последнего ответа ноды */
+            node_mihomo?: string;
+            userkey: boolean;
+            /** Format: int64 */
+            version: number;
         };
         SnellTuning: {
             mode: string;
@@ -6386,7 +6415,18 @@ export interface components {
             port?: string;
         };
         ValidateInboundOutputBody: {
+            /** @description Минимальная версия mihomo в клиентском приложении */
+            minimum_client_mihomo?: string;
+            /** @description Минимальная версия mihomo на ноде */
+            minimum_node_mihomo?: string;
             network: string;
+            /**
+             * @description Проверка совместимости по версии ядра ноды
+             * @enum {string}
+             */
+            node_core_status: "ok" | "too_old" | "unknown" | "offline";
+            /** @description Версия mihomo из последнего ответа ноды */
+            node_mihomo?: string;
             type: string;
         };
         WarpCheck: {
@@ -10136,7 +10176,10 @@ export interface operations {
     };
     "list-presets": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Нода для проверки совместимости. По умолчанию своя нода панели */
+                node_id?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -10149,7 +10192,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Info"][];
+                    "application/json": components["schemas"]["PresetView"][];
                 };
             };
             /** @description Error */

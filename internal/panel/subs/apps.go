@@ -36,19 +36,7 @@ type App struct {
 	Whole bool
 }
 
-// Version is major.minor.patch; zero when unknown.
-type Version [3]int
-
-func (v Version) Known() bool { return v != Version{} }
-
-func (v Version) AtLeast(o Version) bool {
-	for i := range v {
-		if v[i] != o[i] {
-			return v[i] > o[i]
-		}
-	}
-	return true
-}
+type Version = proto.Version
 
 var (
 	mihomoVersion = regexp.MustCompile(`(?:mihomo|clash[.-]?meta)/v?(\d+)\.(\d+)\.(\d+)`)
@@ -125,51 +113,8 @@ func DetectApp(userAgent string) App {
 	return App{Family: FamilyOther}
 }
 
-// mihomoSince is the first mihomo release with a proxy type. The ones not in the core
-// of 2024 go only to a core known to have them: an unknown type fails the profile.
-var mihomoSince = map[string]Version{
-	"anytls": {1, 19, 3}, "mieru": {1, 19, 0}, "sudoku": {1, 19, 17}, "trusttunnel": {1, 19, 21}, "shadowquic": {1, 19, 29},
-	"naive": {1, 19, 36}, "sudoku-v2": {1, 19, 36},
-}
-
-// geckoSince is the first mihomo with Hysteria2's Gecko obfuscation. Xray and sing-box
-// got it later than the apps on them can be told apart, so only mihomo apps that name
-// their core get a Gecko inbound.
-var geckoSince = Version{1, 19, 26}
-
-// mihomoMinimum is the required release for this request. Unknown cores get the
-// compatibility defaults except for the features that require a known version.
 func (a App) mihomoMinimum(n proto.Needs) Version {
-	known := a.Core.Known()
-	var need Version
-	// Only AnyTLS predates the compatibility baseline for apps without a version.
-	if known || n.Type != "anytls" {
-		need = mihomoSince[n.Type]
-	}
-	require := func(v Version) {
-		if v.AtLeast(need) {
-			need = v
-		}
-	}
-	if known && n.Transport == "xhttp" {
-		require(Version{1, 19, 22})
-	}
-	if known && n.Encryption {
-		require(Version{1, 19, 13})
-	}
-	switch n.SnellVersion {
-	case 4, 5:
-		require(Version{1, 19, 26})
-	case 6:
-		require(Version{1, 19, 34})
-		if n.SnellUserKey {
-			require(Version{1, 19, 35})
-		}
-	}
-	if n.Gecko {
-		require(geckoSince)
-	}
-	return need
+	return n.MihomoClient(a.Core.Known())
 }
 
 // Supports says whether the app can use an inbound.

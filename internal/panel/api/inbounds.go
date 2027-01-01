@@ -141,10 +141,9 @@ type validateInboundOutput struct {
 	Body struct {
 		Type    string `json:"type"`
 		Network string `json:"network"`
+		CoreCompatibility
 	}
 }
-
-type presetsOutput struct{ Body []presets.Info }
 
 func (h *handlers) registerInbounds() {
 	huma.Register(h.api, huma.Operation{OperationID: "list-presets", Method: http.MethodGet, Path: "/api/v1/presets", Summary: "Доступные пресеты подключений", Tags: []string{"inbounds"}}, h.listPresets)
@@ -153,10 +152,6 @@ func (h *handlers) registerInbounds() {
 	huma.Register(h.api, huma.Operation{OperationID: "validate-inbound", Method: http.MethodPost, Path: "/api/v1/inbounds/validate", Summary: "Проверить шаблон листенера без сохранения", Tags: []string{"inbounds"}}, h.validateInbound)
 	huma.Register(h.api, huma.Operation{OperationID: "update-inbound", Method: http.MethodPatch, Path: "/api/v1/inbounds/{id}", Summary: "Изменить подключение", Tags: []string{"inbounds"}}, h.updateInbound)
 	huma.Register(h.api, huma.Operation{OperationID: "delete-inbound", Method: http.MethodDelete, Path: "/api/v1/inbounds/{id}", Summary: "Удалить подключение", Tags: []string{"inbounds"}, DefaultStatus: http.StatusNoContent}, h.deleteInbound)
-}
-
-func (h *handlers) listPresets(context.Context, *struct{}) (*presetsOutput, error) {
-	return &presetsOutput{Body: presets.All}, nil
 }
 
 // lastAuto maps inbound ids to their latest automatic change.
@@ -280,6 +275,7 @@ func (h *handlers) validateInbound(ctx context.Context, in *validateInboundInput
 	}
 	out := &validateInboundOutput{}
 	out.Body.Type, out.Body.Network = t.Type(), t.Network()
+	out.Body.CoreCompatibility = compatibility(h.d.Inbounds.NodeCore(node.ID), proto.NeedsOf(t))
 	return out, nil
 }
 
@@ -400,6 +396,10 @@ func inboundError(err error, dest bool) error {
 // configError maps a template's refusal, Hikari's own or the node's mihomo's, to the
 // API's code; other errors pass through.
 func configError(err error) error {
+	var old *domain.NodeCoreError
+	if errors.As(err, &old) {
+		return huma.Error422UnprocessableEntity("node_core_old", &huma.ErrorDetail{Location: "body.node_id", Message: "node_core_old", Value: old.Have.Release() + " → " + old.Need.Release() + "+"})
+	}
 	var pe *proto.Error
 	if errors.As(err, &pe) {
 		value := pe.Field

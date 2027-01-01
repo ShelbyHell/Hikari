@@ -76,9 +76,14 @@ export function useValidate() {
 export function ValidateResult({ v }: { v: ReturnType<typeof useValidate> }) {
   if (v.isSuccess) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--leaf-700)]" role="status">
-        <CircleCheck size={16} aria-hidden /> {t("inbounds.validOk", { type: v.data.type, network: v.data.network })}
-      </span>
+      <div className="text-[13px]" role="status">
+        <span className="inline-flex items-center gap-1.5 text-[var(--leaf-700)]">
+          <CircleCheck size={16} aria-hidden /> {t("inbounds.validOk", { type: v.data.type, network: v.data.network })}
+        </span>
+        {v.data.minimum_client_mihomo && <p>{t("inbounds.clientCoreRequired", { version: v.data.minimum_client_mihomo })}</p>}
+        {v.data.node_core_status === "offline" && <p>{t("inbounds.nodeCoreOffline")}</p>}
+        {v.data.node_core_status === "unknown" && <p>{t("inbounds.nodeCoreUnknown")}</p>}
+      </div>
     );
   }
   if (v.isError) {

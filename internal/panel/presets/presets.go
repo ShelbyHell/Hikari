@@ -98,6 +98,29 @@ func Get(id string) (Info, bool) {
 	return Info{}, false
 }
 
+// Needs describes the preset without generating fresh keys for each catalog
+// request. Custom templates are checked after parsing the editor's contents.
+func (p Info) Needs() proto.Needs {
+	n := proto.Needs{Type: p.Type}
+	switch p.ID {
+	case "vless_reality_xhttp", PresetTLSXHTTP, PresetPQ:
+		n.Transport, n.Encryption = "xhttp", p.ID == PresetPQ
+	case "vless_reality_grpc":
+		n.Transport = "grpc"
+	case PresetTLSWS:
+		n.Transport = "ws"
+	case "vless_reality_vision", PresetTLSVision, "trojan_reality":
+		n.Transport = "tcp"
+	case PresetGecko:
+		n.Gecko = true
+	case "snell":
+		n.SnellVersion = 3
+	case "snell_v6":
+		n.SnellVersion = 6
+	}
+	return n
+}
+
 // DefaultDest is the REALITY target used until the admin picks one.
 const DefaultDest = "www.microsoft.com:443"
 

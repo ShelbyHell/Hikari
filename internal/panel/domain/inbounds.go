@@ -68,6 +68,7 @@ type DryRun interface {
 type Inbounds struct {
 	st      *store.Store
 	dry     DryRun
+	core    func(int64) NodeCore
 	now     func() time.Time
 	resolve func(ctx context.Context, host string) ([]netip.Addr, error) // nil: names are not looked up
 	host    HostLookup                                                   // nil: what listens on the servers is not known
@@ -490,6 +491,10 @@ func (s *Inbounds) CheckTemplate(ctx context.Context, node db.Node, config, port
 	// client would do plain TLS to the masking site.
 	if t["ws-path"] != nil && t["reality-config"] != nil {
 		return nil, &proto.Error{Code: "config_ws_reality", Field: "ws-path"}
+	}
+	core, need := s.NodeCore(node.ID), proto.NeedsOf(t).MihomoNode()
+	if core.TooOld(need) {
+		return nil, &NodeCoreError{Have: core.Version, Need: need}
 	}
 	if err := s.checkDestResolves(ctx, t); err != nil {
 		return nil, err

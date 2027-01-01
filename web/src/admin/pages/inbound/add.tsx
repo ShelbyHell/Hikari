@@ -1,17 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { api, unwrap, type Schemas } from "../../../api/client";
+import { api, errorText, unwrap, type Preset, type Schemas } from "../../../api/client";
 import { onFormError } from "../../../lib/fields";
 import { qk, usePresets } from "../../../api/hooks";
 import { Drawer, DrawerFooter } from "../../../components/overlay";
 import { useToast } from "../../../components/toast";
-import { Button, Field } from "../../../components/ui";
+import { Button, Field, Pill } from "../../../components/ui";
 import { t } from "../../../i18n";
 import { Editor, LimitBadges, LimitNotes, ValidateResult, preloadEditor, presetSummary, presetTitle, useValidate } from "./shared";
 import { initialTuning, tuningNetwork, TuningFields, type Tuning } from "./tuning";
 
+function presetCompatibility(p?: Preset, snell?: { version: number; userkey?: string }) {
+  if (!snell) return p;
+  const userkey = snell.version === 6 && !!snell.userkey;
+  return p?.snell_variants?.find((v) => v.version === snell.version && v.userkey === userkey) ?? p;
+}
+
 export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: boolean; onOpenChange: (v: boolean) => void; nodeId: number; nodeName?: string }) {
-  const presets = usePresets();
+  const presets = usePresets(nodeId, open);
   const qc = useQueryClient();
   const toast = useToast();
   const validate = useValidate();
@@ -29,11 +35,11 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
       setConfig(t("inbounds.customSkeleton"));
       validate.reset();
     }
-    // `validate` changes identity on every render; reset only when the drawer opens.
-  }, [open]);
+    // A validation belongs to the template and node that were checked.
+  }, [open, nodeId]);
   const editConfig = (v: string) => {
     setConfig(v);
-    setErrors(({ config: _, ...rest }) => rest);
+    setErrors(({ config: _, node_id: _node, ...rest }) => rest);
     validate.reset();
   };
   const create = useMutation({
@@ -53,8 +59,11 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
     if (custom && open) preloadEditor();
   }, [custom, open]);
   const chosen = presets.data?.find((p) => p.id === preset);
+  const current = presetCompatibility(chosen, options?.snell);
+  const blocked = current?.node_core_status === "too_old";
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (!current || blocked) return;
     if (custom && !port.trim()) {
       setErrors({ port: t("inbounds.portRequired") });
       return;
@@ -68,26 +77,40 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
       title={t("inbounds.newTitle")}
       meta={nodeName ? t("inbounds.newOn", { name: nodeName }) : custom ? t("inbounds.customMeta") : t("inbounds.newMeta")}
       footer={
-        <DrawerFooter form="add-inbound" onCancel={() => onOpenChange(false)} loading={create.isPending}>
+        <DrawerFooter form="add-inbound" onCancel={() => onOpenChange(false)} loading={create.isPending} disabled={!current || blocked}>
           {t("common.add")}
         </DrawerFooter>
       }
     >
       <form id="add-inbound" onSubmit={submit} className="pt-5" noValidate>
+        {presets.isError ? <div className="banner bad mb-3" role="alert">{errorText(presets.error)}</div> : null}
+        {current?.node_mihomo && <p className="mb-3 text-xs text-[var(--ink-600)]">{t("inbounds.nodeCoreCurrent", { version: current.node_mihomo })}</p>}
+        {current && !current.node_mihomo && !(custom && validate.isSuccess) ? (
+          <div className="banner warn mb-3" role="status">
+            {t(current.node_core_status === "offline" ? "inbounds.nodeCoreOffline" : "inbounds.nodeCoreUnknown")}
+          </div>
+        ) : null}
         <Field label={t("inbounds.protocol")}>
           <div className="grid gap-2" role="radiogroup" aria-label={t("inbounds.protocol")}>
-            {(presets.data ?? []).map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="opt" onClick={() => {
-                if (preset === p.id) return;
-                setPreset(p.id);
-                setTuning(undefined);
-                setErrors({});
-              }}>
-                <span className="font-semibold">{presetTitle(p)}</span>
-                <span className="text-xs text-[var(--ink-500)]">{presetSummary(p)}</span>
-                <LimitBadges clashOnly={p.apps === "mihomo"} shared={!!p.shared} />
-              </button>
-            ))}
+            {(presets.data ?? []).map((p) => {
+              const core = preset === p.id ? current : p;
+              return (
+                <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="opt" onClick={() => {
+                  if (preset === p.id) return;
+                  setPreset(p.id);
+                  setTuning(undefined);
+                  setErrors({});
+                  validate.reset();
+                }}>
+                  <span className="font-semibold">{presetTitle(p)}</span>
+                  <span className="text-xs text-[var(--ink-500)]">{presetSummary(p)}</span>
+                  <LimitBadges clashOnly={p.apps === "mihomo"} shared={!!p.shared} />
+                  {core?.node_core_status === "too_old" && core.minimum_node_mihomo ? (
+                    <Pill tone="warn">{t("inbounds.nodeCoreRequired", { version: core.minimum_node_mihomo })}</Pill>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </Field>
         <Field
@@ -105,6 +128,12 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
           setTuning(v);
           setErrors({});
         }} />}
+        {current?.minimum_client_mihomo && <p className="mb-3 text-[13px]">{t("inbounds.clientCoreRequired", { version: current.minimum_client_mihomo })}</p>}
+        {blocked ? (
+          <div className="banner bad mb-3" role="alert">
+            {t("errors.api.node_core_old", { value: `${current.node_mihomo} → ${current.minimum_node_mihomo}+` })}
+          </div>
+        ) : errors.node_id ? <div className="banner bad mb-3" role="alert">{errors.node_id}</div> : null}
         {chosen && !custom ? <LimitNotes clashOnly={chosen.apps === "mihomo"} shared={!!chosen.shared} domainCert={!!chosen.domain_cert} /> : null}
         {custom ? (
           <Field label={t("inbounds.configLabel")} hint={t("inbounds.configHint")} error={errors.config}>

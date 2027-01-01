@@ -143,8 +143,14 @@ export function useInbounds() {
   return useQuery({ queryKey: qk.inbounds, queryFn: ({ signal }) => unwrap(api.GET("/api/v1/inbounds", { signal })), refetchInterval: 30_000 });
 }
 
-export function usePresets() {
-  return useQuery({ queryKey: qk.presets, queryFn: ({ signal }) => unwrap(api.GET("/api/v1/presets", { signal })), staleTime: Infinity });
+export function usePresets(nodeId?: number, enabled = true) {
+  return useQuery({
+    queryKey: [...qk.presets, nodeId],
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/presets", { signal, params: { query: { node_id: nodeId } } })),
+    enabled,
+    staleTime: nodeId ? 0 : Infinity,
+    refetchInterval: nodeId ? 30_000 : false,
+  });
 }
 
 /**

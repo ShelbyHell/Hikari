@@ -87,7 +87,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
   const defaultName = presets.data?.find((p) => p.id === inbound?.preset)?.sub_name ?? "";
   const editConfig = (v: string) => {
     setConfig(v);
-    setErrors(({ config: _, ...rest }) => rest);
+    setErrors(({ config: _, node_id: _node, ...rest }) => rest);
     validate.reset();
   };
   const save = useMutation({
@@ -200,6 +200,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
       }
     >
       <form id="edit-inbound" onSubmit={submit} className="pt-5" noValidate>
+        {errors.node_id ? <div className="banner bad mb-3" role="alert">{errors.node_id}</div> : null}
         <Segmented
           block
           label={t("inbounds.tabs")}
@@ -227,6 +228,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
                 <TuningFields nodeId={inbound.node_id} value={tuning ?? inbound.tuning} errors={errors} onChange={(v) => {
                   setTuning(v);
                   clearError("tuning");
+                  clearError("node_id");
                 }} />
               ))}
               {inbound?.dest !== undefined ? (
