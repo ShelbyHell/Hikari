@@ -32,7 +32,7 @@ export function TuningFields({ value, onChange, errors, nodeId }: {
 }) {
   const error = Object.entries(errors).find(([k]) => k === "tuning" || k.startsWith("tuning."))?.[1];
   return (
-    <div className="my-4 rounded-2xl border border-[var(--line)] p-4">
+    <div className="my-4 rounded-2xl border border-[var(--hairline)] p-4">
       {value.naive && <NaiveFields nodeId={nodeId} value={value.naive} onChange={(naive) => onChange({ naive })} />}
       {value.snell && <SnellFields value={value.snell} onChange={(snell) => onChange({ snell })} />}
       {value.sudoku && <SudokuFields value={value.sudoku} onChange={(sudoku) => onChange({ sudoku })} />}

@@ -55,7 +55,7 @@ export function InboundsPage() {
         actions={
           <>
             <InboundOrderButton inbounds={all.data ?? []} />
-            <Button variant="primary" onClick={() => setAdding(true)}>
+            <Button variant="primary" aria-label={t("common.add")} onClick={() => setAdding(true)}>
               <Plus size={18} aria-hidden />
               <span className="max-[760px]:hidden">{t("common.add")}</span>
             </Button>

@@ -1184,6 +1184,7 @@
     "subtitle": "Protocols clients use to reach the server. Keys and passwords are generated automatically.",
     "order": {
       "title": "Subscription order",
+      "heading": "Order",
       "hint": "Drag connections from any node or move them with the arrows. Each client gets only the connections they can access and their app supports. External subscriptions come last.",
       "default": "By node order",
       "custom": "Manual order. New connections go to the end of the list.",

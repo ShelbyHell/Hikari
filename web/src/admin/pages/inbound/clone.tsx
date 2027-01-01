@@ -49,8 +49,8 @@ export function CloneInbound({ source, nodes, onCreated }: { source: Inbound; no
       <Drawer
         open={nodeId !== null}
         onOpenChange={(v) => !v && close()}
-        title={t("inbounds.cloneTitle", { name: source.sub_name })}
-        meta={t("inbounds.cloneKeys")}
+        title={t("inbounds.clone")}
+        meta={<span className="break-words">{source.sub_name} · {source.port}/{source.network}</span>}
         footer={
           <DrawerFooter form="clone-inbound" onCancel={close} loading={clone.isPending} disabled={!target}>
             {t("inbounds.clone")}
@@ -61,6 +61,7 @@ export function CloneInbound({ source, nodes, onCreated }: { source: Inbound; no
           e.preventDefault();
           if (target && !clone.isPending) clone.mutate(target.id);
         }}>
+          <p className="mb-4 text-[13px] text-[var(--ink-600)]">{t("inbounds.cloneKeys")}</p>
           <Field label={t("inbounds.cloneNode")} htmlFor="clone-node" error={errors.node_id}>
             <select id="clone-node" className="input" value={nodeId ?? ""} disabled={clone.isPending} onChange={(e) => { setNodeId(Number(e.target.value)); clone.reset(); }}>
               {!target ? <option value="" disabled>{t("inbounds.cloneNode")}</option> : null}

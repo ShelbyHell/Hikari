@@ -40,7 +40,6 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
       toast.ok(t("inbounds.order.saved"));
     },
     onError: (e) => {
-      toast.error(errorText(e));
       if (e instanceof ApiError && e.status === 422) refresh();
     },
   });
@@ -52,6 +51,7 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
   const move = (id: number, to: number) => {
     const from = ids.indexOf(id);
     if (save.isPending || from < 0 || from === to || to < 0 || to >= ids.length) return;
+    save.reset();
     const next = [...ids];
     next.splice(from, 1);
     next.splice(to, 0, id);
@@ -59,14 +59,14 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
   };
   return (
     <>
-      <Button aria-label={t("inbounds.order.title")} disabled={!inbounds.length} onClick={() => { setDraft(null); setOpen(true); }}>
+      <Button aria-label={t("inbounds.order.title")} disabled={!inbounds.length} onClick={() => { save.reset(); setDraft(null); setOpen(true); }}>
         <ArrowUpDown size={18} aria-hidden />
         <span className="max-[760px]:hidden">{t("inbounds.order.title")}</span>
       </Button>
       <Drawer
         open={open}
         onOpenChange={(v) => !save.isPending && setOpen(v)}
-        title={t("inbounds.order.title")}
+        title={t("inbounds.order.heading")}
         footer={
           <>
             <Button variant="ghost" disabled={save.isPending} onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
@@ -74,6 +74,7 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
           </>
         }
       >
+        {save.error && <p role="alert" className="banner bad mb-3">{errorText(save.error)}</p>}
         <QueryBoundary query={order} pending={<Skeleton style={{ height: 180 }} />}>
           {(data) => stale ? (
             <div className="banner warn" role="alert">
@@ -86,7 +87,7 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
               <div className="my-4 flex flex-wrap items-center gap-2 text-[13px] text-[var(--ink-500)]">
                 <span>{custom ? t("inbounds.order.custom") : t("inbounds.order.default")}</span>
                 {custom ? (
-                  <Button size="sm" onClick={() => setDraft(data.custom ? [] : null)} disabled={save.isPending}>
+                  <Button size="sm" onClick={() => { save.reset(); setDraft(data.custom ? [] : null); }} disabled={save.isPending}>
                     <RotateCcw size={15} aria-hidden /> {t("inbounds.order.reset")}
                   </Button>
                 ) : null}
@@ -117,8 +118,8 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
                       <GripVertical size={16} className="shrink-0 text-[var(--ink-500)]" aria-hidden />
                       <span className="mono text-xs">{idx + 1}</span>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium" title={name}>{i.sub_name}</div>
-                        <div className="truncate text-xs text-[var(--ink-500)]">{node} · {i.type} · {i.port}/{i.network}</div>
+                        <div className="break-words text-sm font-medium" title={name}>{i.sub_name}</div>
+                        <div className="break-words text-xs text-[var(--ink-500)]">{node} · {i.type} · <span className="inline-block">{i.port}/{i.network}</span></div>
                         {!i.enabled ? <Pill tone="off">{t("inbounds.off")}</Pill> : null}
                       </div>
                       <button type="button" className="icon-btn" disabled={save.isPending || idx === 0} aria-label={t("nodes.moveUp", { name })} onClick={() => move(id, idx - 1)}>
