@@ -93,8 +93,28 @@ func validateExtra(t Template, o Options) error {
 			return fail("snell_psk", "psk")
 		}
 		if v, set := t["version"]; set {
-			if n, ok := toInt(v); !ok || n < 1 || n > 4 {
+			if n, ok := toInt(v); !ok || n < 1 || n > 6 {
 				return fail("snell_version", "version")
+			}
+		}
+		version := snellVersionOf(t)
+		if version == 6 {
+			if n := len(t.str("psk")); n < 12 || n > 255 {
+				return fail("snell_v6_psk", "psk")
+			}
+			if _, set := t["obfs-opts"]; set {
+				return fail("snell_v6_obfs", "obfs-opts")
+			}
+		}
+		if mode, set := t["mode"]; set {
+			// The remaining upstream mode, unsafe-raw, sends traffic in cleartext.
+			if version != 6 || (mode != "default" && mode != "unshaped") {
+				return fail("snell_mode", "mode")
+			}
+		}
+		if raw, set := t["udp"]; set {
+			if udp, ok := raw.(bool); !ok || (udp && version < 3) {
+				return fail("snell_udp", "udp")
 			}
 		}
 		if raw, set := t["obfs-opts"]; set {
@@ -218,7 +238,14 @@ func (c *clientBuilder) finishExtra() (Client, bool) {
 		c.y["udp"] = false
 		return Client{Mihomo: c.y}, true
 	case "snell":
-		c.y["psk"], c.y["version"], c.y["udp"] = c.t.str("psk"), snellVersionOf(c.t), false
+		udp, _ := c.t["udp"].(bool)
+		c.y["psk"], c.y["version"], c.y["udp"] = c.t.str("psk"), snellVersionOf(c.t), udp
+		if mode := c.t.str("mode"); mode != "" {
+			c.y["mode"] = mode
+		}
+		if key := c.ext.Client.UserKey; key != "" {
+			c.y["userkey"] = key
+		}
 		if o := c.t.section("obfs-opts"); o != nil {
 			c.y["obfs-opts"] = clone(o)
 		}
@@ -229,16 +256,21 @@ func (c *clientBuilder) finishExtra() (Client, bool) {
 
 // Needs is what a client app must support to use an inbound.
 type Needs struct {
-	Type       string // listener type
-	Transport  string // vless, vmess, trojan: tcp, xhttp, grpc or ws
-	Encryption bool   // VLESS Encryption (post-quantum)
-	Gecko      bool   // Hysteria2 with Gecko obfuscation
+	Type         string // listener type
+	Transport    string // vless, vmess, trojan: tcp, xhttp, grpc or ws
+	Encryption   bool   // VLESS Encryption (post-quantum)
+	Gecko        bool   // Hysteria2 with Gecko obfuscation
+	SnellVersion int    // the listener version, 3 by default
+	SnellUserKey bool   // optional client ID added after v6
 }
 
 // NeedsOf describes a template for choosing which apps get it.
 func NeedsOf(t Template) Needs {
 	n := Needs{Type: t.Type()}
 	switch n.Type {
+	case "snell":
+		n.SnellVersion = snellVersionOf(t)
+		n.SnellUserKey = t.Ext().Client.UserKey != ""
 	case "vless", "vmess", "trojan":
 		n.Transport = transport(t)
 	}

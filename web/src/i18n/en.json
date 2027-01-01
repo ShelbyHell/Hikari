@@ -226,7 +226,12 @@
       "sudoku_padding": "Use padding-rate from 0 to 1 or the legacy padding-min and padding-max percentages from 0 to 100 in ascending order",
       "sudoku_aead": "aead-method: chacha20-poly1305 or aes-128-gcm",
       "snell_psk": "A psk is required",
-      "snell_version": "Snell version is 1 to 4",
+      "snell_version": "Choose a Snell version from 1 to 6",
+      "snell_v6_psk": "The Snell v6 PSK must be 12 to 255 bytes long",
+      "snell_v6_obfs": "Snell v6 does not support obfs-opts. Choose a mode in the mode field",
+      "snell_mode": "Only Snell v6 supports mode. Choose default or unshaped",
+      "snell_udp": "Set udp to true or false. UDP requires Snell v3 or later",
+      "snell_userkey": "Only Snell v6 supports mikan.client.userkey. Enter a string of up to 255 bytes",
       "config_mihomo": "mihomo rejected the config: {value}",
       "scan_busy": "A search is already running. Wait for it",
       "check_busy": "A check is already running. Wait for it",
@@ -1119,6 +1124,7 @@
     "shadowsocks_2022": "The classic: fast and understood by every app. One key for all clients",
     "sudoku": "Hides traffic as HTTP and text. One key for all clients",
     "snell": "The Surge app's protocol. One key for all clients",
+    "snell_v6": "One key for all clients. Requires mihomo 1.19.34+ or 1.19.35+ with the optional mikan.client.userkey identifier",
     "custom": "Your own mihomo protocol settings in the editor: any supported type and parameters"
   },
   "inbounds": {

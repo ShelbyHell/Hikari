@@ -1849,6 +1849,7 @@
               "shadowsocks_2022",
               "sudoku",
               "snell",
+              "snell_v6",
               "custom"
             ],
             "type": "string"

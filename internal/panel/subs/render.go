@@ -235,8 +235,7 @@ func build(p Profile) ([]proxy, error) {
 		}
 	}
 	// The external subscriptions of the tariff come after the panel's own, each in the
-	// group of its subscription. A server the core cannot run was dropped when it was
-	// stored; here only the name it takes in the profile matters.
+	// group of its subscription.
 	for _, es := range p.External {
 		if es.Mihomo == nil {
 			continue
@@ -249,6 +248,15 @@ func build(p Profile) ([]proxy, error) {
 		}
 		if (typ == "naive" || typ == "sudoku-v2") && !p.App.Supports(proto.Needs{Type: typ}) {
 			continue
+		}
+		// External Snell proxies already use the outbound format. A YAML version
+		// may arrive as a string or as a JSON number from the store.
+		if es.Mihomo["type"] == "snell" && p.App.Family != "" {
+			v, _ := strconv.Atoi(fmt.Sprint(es.Mihomo["version"]))
+			key, _ := es.Mihomo["userkey"].(string)
+			if !p.App.Supports(proto.Needs{Type: "snell", SnellVersion: v, SnellUserKey: key != ""}) {
+				continue
+			}
 		}
 		base := strings.TrimSpace(es.Name)
 		if base == "" {

@@ -157,6 +157,15 @@ func (a App) mihomoMinimum(n proto.Needs) Version {
 	if known && n.Encryption {
 		require(Version{1, 19, 13})
 	}
+	switch n.SnellVersion {
+	case 4, 5:
+		require(Version{1, 19, 26})
+	case 6:
+		require(Version{1, 19, 34})
+		if n.SnellUserKey {
+			require(Version{1, 19, 35})
+		}
+	}
 	if n.Gecko {
 		require(geckoSince)
 	}
@@ -187,7 +196,7 @@ func (a App) Supports(n proto.Needs) bool {
 			return !a.Legacy
 		}
 	case FamilyStash:
-		if n.Gecko {
+		if n.Gecko || n.SnellVersion >= 6 {
 			return false
 		}
 		switch n.Type {

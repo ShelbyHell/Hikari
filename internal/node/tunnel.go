@@ -98,7 +98,7 @@ func (t *Tunnel) HandleUDPPacket(p C.UDPPacket, m *C.Metadata) {
 		return
 	}
 	ip := m.SrcIP.Unmap().String()
-	s, b := t.reg.admitIn(m.InUser, m.InName, ip, false)
+	s, b := t.reg.admitIn(userOf(nil, m), m.InName, ip, false)
 	if s == nil {
 		p.Drop()
 		return
@@ -125,6 +125,11 @@ func (t *Tunnel) NatTable() C.NatTable { return t.inner.NatTable() }
 // userOf is who opened the connection. mihomo 1.19.31 leaves metadata.InUser empty for
 // Mieru (fixed upstream later); the Mieru connection itself still knows the user.
 func userOf(conn net.Conn, m *C.Metadata) string {
+	// Snell authenticates only the shared PSK. A client can pick any userkey,
+	// so never use its ID as a subscriber or pass it on to routing rules.
+	if m.Type == C.SNELL {
+		m.InUser = ""
+	}
 	if m.InUser == "" && m.Type == C.MIERU {
 		if u, ok := conn.(interface{ UserName() string }); ok {
 			return u.UserName()

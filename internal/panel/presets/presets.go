@@ -83,7 +83,8 @@ var All = []Info{
 	{ID: "mieru", Title: "Mieru", Summary: "Своё шифрование и случайный рисунок трафика. Только TCP", Type: "mieru", Network: "tcp", Port: "5443", Name: "mieru", SubName: "Mieru", Apps: "mihomo"},
 	{ID: "shadowsocks_2022", Title: "Shadowsocks-2022", Summary: "Классика, быстрый. Один ключ на всех пользователей", Type: "shadowsocks", Network: "tcp", Port: "6443", Name: "shadowsocks", SubName: "Shadowsocks", Shared: true},
 	{ID: "sudoku", Title: "Sudoku", Summary: "Прячет трафик под HTTP и текст. Один ключ на всех пользователей", Type: "sudoku", Network: "tcp", Port: "7443", Name: "sudoku", SubName: "Sudoku", Apps: "mihomo", Shared: true},
-	{ID: "snell", Title: "Snell", Summary: "Протокол Surge. Один ключ на всех пользователей", Type: "snell", Network: "tcp", Port: "9443", Name: "snell", SubName: "Snell", Apps: "mihomo", Shared: true},
+	{ID: "snell", Title: "Snell v3", Summary: "Протокол Surge. Один ключ на всех пользователей", Type: "snell", Network: "tcp", Port: "9443", Name: "snell", SubName: "Snell", Apps: "mihomo", Shared: true},
+	{ID: "snell_v6", Title: "Snell v6", Summary: "Один ключ на всех пользователей. Нужен mihomo 1.19.34+, с клиентским идентификатором userkey — 1.19.35+", Type: "snell", Network: "tcp", Port: "11443", Name: "snell-v6", SubName: "Snell v6", Apps: "mihomo", Shared: true},
 	{ID: Custom, Title: "Свой конфиг", Summary: "Шаблон листенера mihomo в редакторе: любой поддерживаемый тип и параметры", Network: "", Port: "", Name: "custom", SubName: "Custom"},
 }
 
@@ -165,6 +166,8 @@ func NewConfig(id, dest string) (string, error) {
 			"table-type": "prefer_ascii"}), nil
 	case "snell":
 		return proto.Marshal(proto.Template{"type": "snell", "psk": secure.Token(32), "version": 3}), nil
+	case "snell_v6":
+		return proto.Marshal(proto.Template{"type": "snell", "psk": secure.Token(32), "version": 6, "mode": "default"}), nil
 	case Custom:
 		return "", fmt.Errorf("the custom preset takes the admin's config")
 	default:

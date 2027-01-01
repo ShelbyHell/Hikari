@@ -34,6 +34,7 @@ type ClientOverrides struct {
 	Port        int    `json:"port,omitempty" yaml:"port,omitempty"`
 	SNI         string `json:"sni,omitempty" yaml:"sni,omitempty"`
 	Fingerprint string `json:"fingerprint,omitempty" yaml:"fingerprint,omitempty"` // uTLS profile (Fingerprints); the panel's default when empty
+	UserKey     string `json:"userkey,omitempty" yaml:"userkey,omitempty"`         // Snell v6 client ID, never a listener credential
 }
 
 // Error is a validation failure: Code is stable (the UI translates it), Field names the
@@ -84,7 +85,7 @@ var rules = map[string]rule{
 	"shadowsocks": {keys: []string{"cipher", "password"}, network: "tcp", shared: true},
 	"sudoku": {keys: []string{"key", "aead-method", "padding-min", "padding-max", "padding-rate", "table-type", "handshake-timeout", "enable-pure-downlink", "httpmask"},
 		network: "tcp", shared: true},
-	"snell": {keys: []string{"psk", "version", "obfs-opts"}, network: "tcp", shared: true},
+	"snell": {keys: []string{"psk", "version", "mode", "udp", "obfs-opts"}, network: "tcp", shared: true},
 }
 
 // managed keys are set by the node; the rest of the forbidden list would let a template
@@ -251,6 +252,14 @@ func Validate(t Template, o Options) error {
 		}
 	}
 	ext := t.Ext()
+	if client, ok := t.section(extKey)["client"].(map[string]any); ok {
+		if raw, set := client["userkey"]; set {
+			key, ok := raw.(string)
+			if typ != "snell" || snellVersionOf(t) != 6 || !ok || len(key) > 255 {
+				return fail("snell_userkey", extKey+".client.userkey")
+			}
+		}
+	}
 	if ext.TLS != "" && ext.TLS != "node" {
 		return fail("config_tls", extKey+".tls")
 	}

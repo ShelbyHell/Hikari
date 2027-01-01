@@ -226,7 +226,12 @@
       "sudoku_padding": "Укажите padding-rate от 0 до 1 или старые границы padding-min и padding-max от 0 до 100 в порядке возрастания",
       "sudoku_aead": "aead-method: chacha20-poly1305 или aes-128-gcm",
       "snell_psk": "Нужен ключ psk",
-      "snell_version": "Версия Snell от 1 до 4",
+      "snell_version": "Укажите версию Snell от 1 до 6",
+      "snell_v6_psk": "Ключ psk для Snell v6 должен занимать от 12 до 255 байт",
+      "snell_v6_obfs": "Snell v6 не поддерживает obfs-opts. Выберите режим в поле mode",
+      "snell_mode": "Поле mode доступно только для Snell v6. Выберите default или unshaped",
+      "snell_udp": "Для udp укажите true или false. Включить UDP можно с версии Snell 3",
+      "snell_userkey": "Поле mikan.client.userkey доступно только для Snell v6. Укажите строку до 255 байт",
       "config_mihomo": "mihomo не принял конфиг: {value}",
       "scan_busy": "Подбор уже идёт. Дождитесь результата",
       "check_busy": "Проверка уже идёт. Дождитесь результата",
@@ -1119,6 +1124,7 @@
     "shadowsocks_2022": "Классика, быстрый и понятный всем приложениям. Один ключ на всех клиентов",
     "sudoku": "Прячет трафик под HTTP и текст. Один ключ на всех клиентов",
     "snell": "Протокол приложения Surge. Один ключ на всех клиентов",
+    "snell_v6": "Один ключ на всех клиентов. Нужен mihomo 1.19.34+, с клиентским идентификатором mikan.client.userkey — 1.19.35+",
     "custom": "Свои настройки протокола mihomo в редакторе: любой поддерживаемый тип и параметры"
   },
   "inbounds": {

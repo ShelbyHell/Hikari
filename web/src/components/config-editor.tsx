@@ -25,7 +25,7 @@ const TOP: Record<string, string[]> = {
   mieru: ["transport"],
   shadowsocks: ["cipher", "password"],
   sudoku: ["key", "aead-method", "padding-rate", "table-type", "httpmask"],
-  snell: ["psk", "version", "obfs-opts"],
+  snell: ["psk", "version", "mode", "udp", "obfs-opts"],
 };
 const NESTED: Record<string, string[]> = {
   "reality-config": ["dest", "private-key", "short-id", "server-names", "max-time-difference", "limit-fallback-upload", "limit-fallback-download"],
@@ -127,9 +127,17 @@ function completeProfile(ctx: CompletionContext): CompletionResult | null {
 function complete(ctx: CompletionContext): CompletionResult | null {
   const line = ctx.state.doc.lineAt(ctx.pos);
   const before = line.text.slice(0, ctx.pos - line.from);
+  const source = ctx.state.doc.toString();
+  const type = /^type:\s*([\w-]+)/m.exec(source)?.[1] ?? "";
+  const snell6 = type === "snell" && /^version:\s*6\b/m.test(source);
   const value = /^\s*(-\s+)?([\w-]+):\s*([\w-]*)$/.exec(before);
   if (value) {
-    const options = VALUES[value[2]!];
+    let options = VALUES[value[2]!];
+    if (type === "snell") {
+      if (value[2] === "version") options = ["1", "2", "3", "4", "5", "6"];
+      if (value[2] === "udp") options = ["false", "true"];
+      if (value[2] === "mode") options = indent(before) ? ["http", "tls"] : ["default", "unshaped"];
+    }
     if (!options) return null;
     return { from: ctx.pos - value[3]!.length, options: options.map((v) => ({ label: v, type: "constant" })) };
   }
@@ -138,10 +146,11 @@ function complete(ctx: CompletionContext): CompletionResult | null {
   const parent = parentKey(ctx.state.doc, line.number, key[1]!.length);
   let keys: string[];
   if (parent === "") {
-    const type = /^type:\s*([\w-]+)/m.exec(ctx.state.doc.toString())?.[1] ?? "";
     keys = ["type", "mikan", ...(TOP[type] ?? Object.values(TOP).flat())];
+    if (type === "snell") keys = keys.filter((k) => k !== (snell6 ? "obfs-opts" : "mode"));
   } else {
     keys = NESTED[parent] ?? [];
+    if (parent === "client" && snell6) keys = [...keys, "userkey"];
   }
   return { from: ctx.pos - key[2]!.length, options: [...new Set(keys)].map((k) => ({ label: k, type: "property", apply: `${k}: ` })) };
 }
