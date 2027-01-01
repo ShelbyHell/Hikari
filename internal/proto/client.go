@@ -378,6 +378,8 @@ func (c *clientBuilder) finish() (Client, error) {
 	s := c.in.Slot
 	name := url.PathEscape(c.in.Name)
 	switch c.t.Type() {
+	case "sudoku-v2":
+		return c.sudokuV2()
 	case "vless":
 		c.y["uuid"] = s.UUID
 		c.q.Set("encryption", "none")

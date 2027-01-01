@@ -60,7 +60,7 @@ func fail(code, field string) error { return &Error{Code: code, Field: field} }
 
 type rule struct {
 	keys    []string // allowed top-level keys besides type and Hikari's own
-	network string   // tcp | udp
+	network string   // tcp | udp | tcp+udp
 	cert    bool     // always runs on the node certificate
 	secured bool     // needs reality-config or the mikan.tls setting: node
 	shared  bool     // one key for everyone: no per-user accounting or limits (see extra.go)
@@ -85,7 +85,8 @@ var rules = map[string]rule{
 	"shadowsocks": {keys: []string{"cipher", "password"}, network: "tcp", shared: true},
 	"sudoku": {keys: []string{"key", "aead-method", "padding-min", "padding-max", "padding-rate", "table-type", "handshake-timeout", "enable-pure-downlink", "httpmask"},
 		network: "tcp", shared: true},
-	"snell": {keys: []string{"psk", "version", "mode", "udp", "obfs-opts"}, network: "tcp", shared: true},
+	"sudoku-v2": {keys: []string{"key", "padding-rate", "udp-mode", "conns", "table-type", "httpmask"}, network: "tcp+udp"},
+	"snell":     {keys: []string{"psk", "version", "mode", "udp", "obfs-opts"}, network: "tcp", shared: true},
 }
 
 // managed keys are set by the node; the rest of the forbidden list would let a template
@@ -181,6 +182,14 @@ func (t Template) Type() string {
 // Network is the transport the listener binds: two templates may share a port number
 // only on different networks.
 func (t Template) Network() string {
+	if t.Type() == "sudoku-v2" {
+		switch t.str("udp-mode") {
+		case "force":
+			return "udp"
+		case "off":
+			return "tcp"
+		}
+	}
 	if raw, set := t["network"]; set && t.Type() == "naive" {
 		// A Naive listener can bind both networks in mihomo. Each Hikari
 		// inbound reserves just one socket and produces one client protocol.

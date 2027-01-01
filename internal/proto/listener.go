@@ -48,7 +48,11 @@ func Listener(t Template, name, listen, port string, slots []Slot, cert Cert, o 
 		}
 	}
 	l["name"], l["port"], l["listen"] = name, port, listen
-	if !r.shared {
+	if t.Type() == "sudoku-v2" {
+		if err := sudokuV2Listener(t, l, slots); err != nil {
+			return nil, err
+		}
+	} else if !r.shared {
 		l["users"] = users(t.Type(), slots, ext)
 	}
 	listenerExtra(t, l)

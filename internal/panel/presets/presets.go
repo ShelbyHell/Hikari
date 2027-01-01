@@ -20,7 +20,7 @@ type Info struct {
 	Title   string `json:"title"`
 	Summary string `json:"summary"` // Russian fallback; the UI translates presets.<id>
 	Type    string `json:"type"`    // mihomo listener type
-	Network string `json:"network"` // tcp | udp
+	Network string `json:"network"` // tcp | udp | tcp+udp
 	Port    string `json:"default_port"`
 	Name    string `json:"default_name"`
 	SubName string `json:"sub_name"` // proxy name in subscriptions unless the admin sets one
@@ -82,7 +82,8 @@ var All = []Info{
 	{ID: "shadowquic", Title: "ShadowQUIC", Summary: "QUIC, который на чужие запросы отвечает как настоящий сайт (JLS). Запасной протокол по UDP", Type: "shadowquic", Network: "udp", Port: "4443", Name: "shadowquic", SubName: "ShadowQUIC", Apps: "mihomo"},
 	{ID: "mieru", Title: "Mieru", Summary: "Своё шифрование и случайный рисунок трафика. Только TCP", Type: "mieru", Network: "tcp", Port: "5443", Name: "mieru", SubName: "Mieru", Apps: "mihomo"},
 	{ID: "shadowsocks_2022", Title: "Shadowsocks-2022", Summary: "Классика, быстрый. Один ключ на всех пользователей", Type: "shadowsocks", Network: "tcp", Port: "6443", Name: "shadowsocks", SubName: "Shadowsocks", Shared: true},
-	{ID: "sudoku", Title: "Sudoku", Summary: "Прячет трафик под HTTP и текст. Один ключ на всех пользователей", Type: "sudoku", Network: "tcp", Port: "7443", Name: "sudoku", SubName: "Sudoku", Apps: "mihomo", Shared: true},
+	{ID: "sudoku", Title: "Sudoku v1", Summary: "Прячет трафик под HTTP и текст. Один ключ на всех пользователей", Type: "sudoku", Network: "tcp", Port: "7443", Name: "sudoku", SubName: "Sudoku", Apps: "mihomo", Shared: true},
+	{ID: "sudoku_v2", Title: "Sudoku v2", Summary: "Отдельный ключ для каждого пользователя. TCP и UDP на одном порту. Нужен mihomo 1.19.36 или новее", Type: "sudoku-v2", Network: "tcp+udp", Port: "7443", Name: "sudoku-v2", SubName: "Sudoku v2", Apps: "mihomo"},
 	{ID: "snell", Title: "Snell v3", Summary: "Протокол Surge. Один ключ на всех пользователей", Type: "snell", Network: "tcp", Port: "9443", Name: "snell", SubName: "Snell", Apps: "mihomo", Shared: true},
 	{ID: "snell_v6", Title: "Snell v6", Summary: "Один ключ на всех пользователей. Нужен mihomo 1.19.34+, с клиентским идентификатором userkey — 1.19.35+", Type: "snell", Network: "tcp", Port: "11443", Name: "snell-v6", SubName: "Snell v6", Apps: "mihomo", Shared: true},
 	{ID: Custom, Title: "Свой конфиг", Summary: "Шаблон листенера mihomo в редакторе: любой поддерживаемый тип и параметры", Network: "", Port: "", Name: "custom", SubName: "Custom"},
@@ -161,6 +162,13 @@ func NewConfig(id, dest string) (string, error) {
 			return "", err
 		}
 		return proto.Marshal(proto.Template{"type": "shadowsocks", "cipher": "2022-blake3-aes-128-gcm", "password": base64.StdEncoding.EncodeToString(key)}), nil
+	case "sudoku_v2":
+		key, err := newX25519()
+		if err != nil {
+			return "", err
+		}
+		return proto.Marshal(proto.Template{"type": "sudoku-v2", "key": key, "padding-rate": 0.07,
+			"udp-mode": "on", "conns": 2, "table-type": "prefer_ascii"}), nil
 	case "sudoku":
 		return proto.Marshal(proto.Template{"type": "sudoku", "key": secure.Token(32), "aead-method": "chacha20-poly1305", "padding-rate": 0.07,
 			"table-type": "prefer_ascii"}), nil

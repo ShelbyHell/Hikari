@@ -70,14 +70,14 @@ func RealityPublicKey(private string) (string, error) {
 	if pub, ok := realityKeys.Load(private); ok {
 		return pub.(string), nil
 	}
-	pub, err := realityPublicKey(private)
+	pub, err := x25519PublicKey(private)
 	if err == nil {
 		realityKeys.Store(private, pub)
 	}
 	return pub, err
 }
 
-func realityPublicKey(private string) (string, error) {
+func x25519PublicKey(private string) (string, error) {
 	raw, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(private, "="))
 	if err != nil {
 		return "", err

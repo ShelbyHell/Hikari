@@ -13,7 +13,7 @@ import (
 //   - ShadowQUIC: QUIC that answers anyone without a key as a real site does (JLS).
 //   - Mieru: its own encryption with random-looking traffic.
 //
-// These check every user. Shadowsocks-2022, Sudoku and Snell have one key for
+// These check every user. Shadowsocks-2022, Sudoku v1 and Snell have one key for
 // everyone ("shared"): the node cannot tell users apart, so there is no per-user
 // accounting, limit, device binding or cut-off, and a leaked key works until it changes.
 
@@ -30,6 +30,8 @@ func Shared(typ string) bool { return rules[typ].shared }
 
 func validateExtra(t Template, o Options) error {
 	switch t.Type() {
+	case "sudoku-v2":
+		return validateSudokuV2(t)
 	case "naive":
 		if network := t.Network(); network != "tcp" && network != "udp" {
 			return fail("naive_network", "network")

@@ -25,6 +25,7 @@ const TOP: Record<string, string[]> = {
   mieru: ["transport"],
   shadowsocks: ["cipher", "password"],
   sudoku: ["key", "aead-method", "padding-rate", "table-type", "httpmask"],
+  "sudoku-v2": ["key", "padding-rate", "udp-mode", "conns", "table-type", "httpmask"],
   snell: ["psk", "version", "mode", "udp", "obfs-opts"],
 };
 const NESTED: Record<string, string[]> = {
@@ -133,6 +134,10 @@ function complete(ctx: CompletionContext): CompletionResult | null {
   const value = /^\s*(-\s+)?([\w-]+):\s*([\w-]*)$/.exec(before);
   if (value) {
     let options = VALUES[value[2]!];
+    if (type === "sudoku-v2") {
+      if (value[2] === "udp-mode") options = ["on", "off", "force"];
+      if (value[2] === "table-type") options = ["prefer_ascii", "prefer_entropy"];
+    }
     if (type === "snell") {
       if (value[2] === "version") options = ["1", "2", "3", "4", "5", "6"];
       if (value[2] === "udp") options = ["false", "true"];
@@ -151,6 +156,7 @@ function complete(ctx: CompletionContext): CompletionResult | null {
   } else {
     keys = NESTED[parent] ?? [];
     if (parent === "client" && snell6) keys = [...keys, "userkey"];
+    if (parent === "httpmask" && type === "sudoku-v2") keys = ["disable"];
   }
   return { from: ctx.pos - key[2]!.length, options: [...new Set(keys)].map((k) => ({ label: k, type: "property", apply: `${k}: ` })) };
 }

@@ -61,11 +61,11 @@ func Reality(t Template) bool {
 // such a port look like a site's, and it cannot go behind the router, which tells its
 // inbounds apart by a TLS name.
 func Silent(t Template) bool {
-	if t.Network() != "tcp" || CanSNI443(t) {
+	if t.Network() == "udp" || CanSNI443(t) {
 		return false
 	}
 	switch t.Type() {
-	case "shadowsocks", "mieru", "sudoku", "snell":
+	case "shadowsocks", "mieru", "sudoku", "sudoku-v2", "snell":
 		return true
 	}
 	return false
