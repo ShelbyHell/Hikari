@@ -3,6 +3,22 @@
 Each release has a section in English and in Russian; the release workflow puts them in
 the signed manifest, and the panel shows the one in its language.
 
+## 0.5.1.5-rc.1
+### en
+- **mihomo 1.19.36** is now the core version on nodes and in subscription previews. Hikari includes NaiveProxy and Sudoku v2 only in subscriptions for apps reporting mihomo 1.19.36 or later.
+- **NaiveProxy** has separate HTTPS (TCP) and QUIC (UDP) presets. Both carry UDP traffic over UoT v2 and support per-user credentials, traffic accounting and quotas. Subscription diagnostics use the node’s existing certificate without issuing or renewing it.
+- **Sudoku v2** gives each user a separate key with individual traffic accounting and quotas. You can run it alongside v1 for older clients. By default, v2 uses the same port for TCP and UDP. Automatic port selection, node checks and UFW rules now cover both transports.
+- **Sudoku v1** keeps existing templates and the shared key. Hikari converts `padding-min` and `padding-max` when generating the configuration. For example, older clients keep the 2–7% range, while mihomo 1.19.36 uses `padding-rate: 0.07` (0–7%).
+- **Snell v5 and v6** are now supported. The new v6 preset requires mihomo 1.19.34+ or 1.19.35+ with the optional `userkey` client ID. Access still uses a shared key. The v3 preset remains available.
+- **XHTTP** now lets you set the HTTP/2 receive window per stream in the panel or API. Clients with mihomo 1.19.35+ receive `max-receive-buffer-per-stream`. Older clients keep the connection without this setting.
+### ru
+- **mihomo 1.19.36** теперь используется на нодах и в предпросмотре подписок. Панель добавляет NaiveProxy и Sudoku v2 в подписку только для приложений, которые сообщают версию mihomo 1.19.36 или новее.
+- **NaiveProxy** получил отдельные пресеты для HTTPS (TCP) и QUIC (UDP). Оба передают UDP-трафик через UoT v2 и поддерживают индивидуальные логины и пароли, учёт трафика и лимиты по пользователям. При проверке подписки панель использует текущий сертификат ноды без его выпуска или продления.
+- **Sudoku v2** поддерживает отдельные ключи, учёт трафика и лимиты для каждого пользователя. Можно добавить v2 отдельным подключением и оставить v1 для старых клиентов. По умолчанию v2 использует один порт для TCP и UDP. Автоподбор порта, проверка ноды и правила UFW теперь учитывают оба протокола.
+- **Sudoku v1** сохраняет существующие шаблоны и общий ключ. Панель преобразует `padding-min` и `padding-max` при формировании конфигурации. Например, старые клиенты сохраняют диапазон 2–7%, а mihomo 1.19.36 применяет `padding-rate: 0.07` (0–7%).
+- **Snell v5 и v6** теперь доступны в Hikari. Для нового пресета v6 нужен mihomo 1.19.34+, а с идентификатором клиента `userkey` — 1.19.35+. Для доступа по-прежнему используется общий ключ. Пресет v3 сохранён.
+- **XHTTP** позволяет настроить окно приёма HTTP/2 для каждого потока через панель или API. Клиенты с mihomo 1.19.35+ получают параметр `max-receive-buffer-per-stream`. У старых клиентов подключение остаётся в подписке без этого параметра.
+
 ## 0.5.1.4-rc.18
 ### en
 - **Subscription delivery check for Happ and Clash**:
