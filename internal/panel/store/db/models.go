@@ -282,6 +282,14 @@ type NodeRelay struct {
 	CreatedAt  int64
 }
 
+type NodeSample struct {
+	NodeID    int64
+	SampledAt int64
+	Reachable bool
+	Cpu       sql.NullFloat64
+	Ram       sql.NullFloat64
+}
+
 type NodeSpeedtest struct {
 	ID       int64
 	NodeID   int64

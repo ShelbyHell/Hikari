@@ -1269,6 +1269,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** История нагрузки ноды */
+        get: operations["node-history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{id}/key": {
         parameters: {
             query?: never;
@@ -4135,6 +4152,34 @@ export interface components {
             };
             /** @description Адрес, с которого пришёл hello */
             seen_ip?: string;
+        };
+        NodeHistoryOutputBody: {
+            /** @description Интервалы по порядку с начала периода, включая пропуски */
+            points: components["schemas"]["NodeHistoryPoint"][];
+            /** Format: int64 */
+            step_seconds: number;
+        };
+        NodeHistoryPoint: {
+            /**
+             * Format: double
+             * @description Средняя загрузка процессора сервера в процентах
+             */
+            cpu?: number;
+            /**
+             * Format: int64
+             * @description Количество замеров нагрузки
+             */
+            measurements: number;
+            /**
+             * Format: double
+             * @description Средняя доля занятой памяти сервера в процентах
+             */
+            ram?: number;
+            /**
+             * Format: date-time
+             * @description Начало интервала
+             */
+            t: string;
         };
         NodeInfo: {
             /** @description host:port API ноды; пусто у своей ноды */
@@ -9612,6 +9657,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RussiaView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "node-history": {
+        parameters: {
+            query?: {
+                range?: "24h" | "7d" | "30d";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeHistoryOutputBody"];
                 };
             };
             /** @description Error */

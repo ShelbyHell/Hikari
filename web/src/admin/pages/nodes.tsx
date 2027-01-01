@@ -18,6 +18,8 @@ import { nodeLabel } from "../../lib/node-label";
 import { CascadeDrawer } from "./node-cascade";
 import { HelloLine, JoinProgress, NodeCheckDrawer, NodeProblem, SkewLine, type FixActions } from "./node-check";
 import { SpeedDrawer } from "./node-speed";
+import { Link } from "@tanstack/react-router";
+import { NodeStatus } from "./node-status";
 import { NodeTrafficDrawer } from "./node-traffic";
 import { WarpDrawer } from "./node-warp";
 
@@ -426,6 +428,11 @@ function NodeCard({
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Content className="menu glass-strong" align="end" sideOffset={6}>
+              <Menu.Item asChild>
+                <Link className="menu-item" to="/monitoring" search={{ node: n.id }}>
+                  <Activity size={16} aria-hidden /> {t("nav.monitoring")}
+                </Link>
+              </Menu.Item>
               <Menu.Item className="menu-item" onSelect={onCheck}>
                 <Stethoscope size={16} aria-hidden /> {t("nodeCheck.button")}
               </Menu.Item>
@@ -494,13 +501,6 @@ function NodeUpdate({ n }: { n: Node }) {
       </div>
     </div>
   );
-}
-
-function NodeStatus({ n }: { n: Node }) {
-  if (!n.enabled) return <Pill tone="off">{t("nodes.disabled")}</Pill>;
-  if (n.status === "ok") return <Pill tone="ok">{t("nodes.online")}</Pill>;
-  if (n.status === "error") return <Pill tone="bad">{t("nodes.offline")}</Pill>;
-  return <Pill tone="off">{t("nodes.checking")}</Pill>;
 }
 
 function AddNodeDrawer({ open, onOpenChange, onJoined }: { open: boolean; onOpenChange: (v: boolean) => void; onJoined: (j: Joined) => void }) {

@@ -27,6 +27,7 @@
     "reload": "Reload the page"
   },
   "nav": {
+    "monitoring": "Monitoring",
     "overview": "Overview",
     "users": "Clients",
     "tariffs": "Plans",
@@ -38,6 +39,7 @@
     "payments": "Payments"
   },
   "navShort": {
+    "monitoring": "Monitoring",
     "overview": "Overview",
     "users": "Clients",
     "tariffs": "Plans",
@@ -801,6 +803,20 @@
     "deleteTitle": "Delete folder “{name}”?",
     "deleteText": "{n, plural, =0 {The folder is empty.} one {Its client stays, outside any folder.} other {Its clients stay, outside any folder.}}",
     "badge": "Folder: {name}"
+  },
+  "monitoring": {
+    "node": "Node",
+    "title": "Server load",
+    "note": "The panel takes a sample every 30 seconds. The chart shows averages per interval. Gaps indicate missing samples.",
+    "current": "Now",
+    "empty": "No load samples for this period yet.",
+    "none": "No nodes to monitor.",
+    "interval": "Interval",
+    "samples": "Load samples in this interval · {n}",
+    "missing": "No data",
+    "step24h": "10 minutes",
+    "step7d": "1 hour",
+    "step30d": "6 hours"
   },
   "nodeTraffic": {
     "title": "Node traffic",

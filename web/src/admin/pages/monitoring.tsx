@@ -1,0 +1,160 @@
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useState } from "react";
+import { api, unwrap, type Schemas } from "../../api/client";
+import { useNodes } from "../../api/hooks";
+import type { Range } from "../../components/chart";
+import { QueryBoundary } from "../../components/query";
+import { PageHeader, Segmented, Skeleton } from "../../components/ui";
+import { t } from "../../i18n";
+import { bytes, dateShort, time } from "../../lib/format";
+import { nodeLabel } from "../../lib/node-label";
+import { NodeStatus } from "./node-status";
+
+type Point = Schemas["NodeHistoryPoint"];
+type Node = Schemas["NodeInfo"];
+
+const percent = (n?: number) => n == null ? "—" : `${n.toFixed(1)}%`;
+const colors = { cpu: "var(--mikan-500)", ram: "var(--lagoon-500)" };
+
+export function MonitoringPage() {
+  const nodes = useNodes();
+  const search = useSearch({ from: "/_app/monitoring" });
+  const navigate = useNavigate();
+  const [range, setRange] = useState<Range>("24h");
+  return (
+    <>
+      <PageHeader title={t("nav.monitoring")} />
+      <QueryBoundary query={nodes} pending={<Skeleton style={{ height: 100 }} />}>
+        {(list) => {
+          const node = list.find((n) => n.id === search.node) ?? list[0];
+          if (!node) return <p className="card glass">{t("monitoring.none")}</p>;
+          return (
+            <div className="grid min-w-0 gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <select
+                    className="input min-w-0 max-w-[340px]"
+                    value={node.id}
+                    aria-label={t("monitoring.node")}
+                    onChange={(e) => void navigate({ to: "/monitoring", search: { node: Number(e.target.value) } })}
+                  >
+                    {list.map((n) => <option key={n.id} value={n.id}>{nodeLabel(n)}</option>)}
+                  </select>
+                  <NodeStatus n={node} />
+                </div>
+                <Segmented label={t("dashboard.period")} value={range} onChange={setRange} options={[
+                  { value: "24h", label: t("dashboard.range24h") },
+                  { value: "7d", label: t("dashboard.range7d") },
+                  { value: "30d", label: t("dashboard.range30d") },
+                ]} />
+              </div>
+              <NodeHistory key={node.id + range} node={node} range={range} />
+            </div>
+          );
+        }}
+      </QueryBoundary>
+    </>
+  );
+}
+
+function NodeHistory({ node, range }: { node: Node; range: Range }) {
+  const history = useQuery({
+    queryKey: ["node-history", node.id, range],
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/nodes/{id}/history", { params: { path: { id: node.id }, query: { range } }, signal })),
+    refetchInterval: 30_000,
+  });
+  const live = node.enabled && node.status === "ok" && node.mem_total > 0;
+  return (
+    <section className="card glass min-w-0">
+      <div className="card-head flex-wrap gap-3">
+        <div>
+          <h2 className="card-title">{t("monitoring.title")}</h2>
+          <div className="card-sub">{t("monitoring.interval")} · {t(`monitoring.step${range}`)}</div>
+        </div>
+        {live && (
+          <div className="num flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+            <span className="text-[var(--ink-500)]">{t("monitoring.current")}</span>
+            <span>CPU <b>{percent(node.cpu_percent)}</b></span>
+            <span>RAM <b>{bytes(node.mem_used)}</b> / {bytes(node.mem_total)}</span>
+          </div>
+        )}
+      </div>
+      <QueryBoundary query={history} pending={<Skeleton style={{ height: 230 }} />}>
+        {({ points }) => points.some((p) => p.measurements > 0) ? (
+          <LoadGraph points={points} range={range} />
+        ) : <p className="py-10 text-center text-sm">{t("monitoring.empty")}</p>}
+      </QueryBoundary>
+      <p className="mt-4 text-xs text-[var(--ink-500)]">{t("monitoring.note")}</p>
+    </section>
+  );
+}
+
+// Each line covers only adjacent measured intervals. A single isolated
+// observation has a short horizontal stroke, including on the very first day.
+function line(points: Point[], key: keyof typeof colors) {
+  const width = 1000 / points.length;
+  let d = "";
+  points.forEach((p, i) => {
+    const value = p[key];
+    if (value == null) return;
+    const y = 100 - value;
+    const x = (i + 0.5) * width;
+    d += points[i - 1]?.[key] == null ? `M${x - width / 2},${y}H${x}` : `L${x},${y}`;
+    if (points[i + 1]?.[key] == null) d += `H${x + width / 2}`;
+  });
+  return d;
+}
+
+function LoadGraph({ points, range }: { points: Point[]; range: Range }) {
+  const [selected, select] = useState<number>();
+  const count = points.length;
+  const index = selected ?? count - 1;
+  const point = points[index]!;
+  const stamp = `${dateShort(point.t)} · ${time(point.t)}`;
+  return (
+    <>
+      <div className="num flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+        <span>{stamp}</span>
+        {(["cpu", "ram"] as const).map((key) => (
+          <span key={key} className="inline-flex items-center gap-2">
+            <i className="size-2 rounded-full" style={{ background: colors[key] }} />
+            {key.toUpperCase()} <b>{percent(point[key])}</b>
+          </span>
+        ))}
+        <span className="text-[var(--ink-500)]">{point.measurements ? t("monitoring.samples", { n: point.measurements }) : t("monitoring.missing")}</span>
+      </div>
+      <div className="relative mt-6 mb-3 ml-10 h-44 text-xs text-[var(--ink-500)]">
+        {[0, 25, 50, 75, 100].map((value) => (
+          <div key={value} className="absolute w-full border-t border-current/15" style={{ bottom: value + "%" }}>
+            <span className="num absolute right-full mr-2 -translate-y-1/2">{value}%</span>
+          </div>
+        ))}
+        <svg aria-hidden viewBox="0 0 1000 100" preserveAspectRatio="none" className="absolute size-full overflow-visible">
+          {(["cpu", "ram"] as const).map((key) => (
+            <path key={key} d={line(points, key)} fill="none" stroke={colors[key]} strokeWidth={2.5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+        <div className="absolute h-full border-l border-dashed border-current" style={{ left: (index + 0.5) / count * 100 + "%" }} />
+        <input
+          type="range" min={0} max={count - 1} value={index}
+          aria-label={t("monitoring.interval")} aria-valuetext={`${stamp}, CPU ${percent(point.cpu)}, RAM ${percent(point.ram)}`}
+          className="absolute size-full cursor-crosshair opacity-0"
+          onChange={(e) => select(Number(e.target.value))}
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse") return;
+            const r = e.currentTarget.getBoundingClientRect();
+            select(Math.max(0, Math.min(count - 1, Math.floor((e.clientX - r.left) * count / r.width))));
+          }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget) select(undefined); }}
+        />
+      </div>
+      <div className="num ml-10 flex justify-between text-xs text-[var(--ink-500)]">
+        {[0, 1, 2, 3].map((tick) => {
+          const p = points[Math.round(tick * (count - 1) / 3)]!;
+          return <span key={tick}>{range === "24h" ? time(p.t) : dateShort(p.t)}</span>;
+        })}
+      </div>
+    </>
+  );
+}

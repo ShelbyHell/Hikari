@@ -110,7 +110,7 @@ func (m *Manager) SetEvents(h *events.Hub) { m.hub = h }
 
 func (m *Manager) Run(ctx context.Context) {
 	m.reconcile(ctx)
-	maintain := time.NewTicker(30 * time.Second)
+	maintain := time.NewTicker(SampleInterval)
 	defer maintain.Stop()
 	for {
 		select {
@@ -482,6 +482,9 @@ func (m *Manager) Retire(ctx context.Context, id int64) error {
 
 func (m *Manager) maintain(ctx context.Context) {
 	now := m.now()
+	if err := m.recordSamples(ctx, now); err != nil {
+		m.log.Error("record node samples", "err", err)
+	}
 	if err := m.resetPeriods(ctx, now); err != nil {
 		m.log.Error("period resets", "err", err)
 	}
@@ -521,6 +524,9 @@ func (m *Manager) prune(ctx context.Context, now time.Time) {
 	// The nodes' traffic is a view of the users': failing it must not keep the rest.
 	if err := m.st.Q.PruneNodeTrafficHourly(ctx, now.Add(-hourlyKeep).Unix()/3600); err != nil {
 		m.log.Error("prune node traffic", "err", err)
+	}
+	if err := m.st.Q.PruneNodeSamples(ctx, now.Add(-31*24*time.Hour).Unix()); err != nil {
+		m.log.Error("prune node samples", "err", err)
 	}
 	if err := m.st.Q.PruneDevices(ctx, now.Add(-deviceKeep).Unix()); err != nil {
 		m.log.Error("prune devices", "err", err)
