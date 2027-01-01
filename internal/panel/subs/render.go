@@ -3,6 +3,7 @@
 package subs
 
 import (
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -21,9 +22,10 @@ import (
 
 // Endpoint describes how clients reach one node.
 type Endpoint struct {
-	Host      string // IP or domain the client connects to
-	SNI       string // TLS server name for Hysteria2/TUIC; empty for IP-only nodes
-	PinSHA256 string // hex SHA-256 of the node's self-signed Hysteria2/TUIC certificate
+	Host       string            // IP or domain the client connects to
+	SNI        string            // TLS server name, empty for IP-only nodes
+	PinSHA256  string            // hex SHA-256 of the node's self-signed certificate
+	PinnedLeaf *x509.Certificate // public certificate for Naive's trust store
 }
 
 // Node is one server in the subscription.
@@ -219,7 +221,7 @@ func build(p Profile) ([]proxy, error) {
 				name = base + " " + strconv.Itoa(i)
 			}
 			c, err := proto.ClientConfig(t, proto.ClientInput{Name: name, Host: n.Endpoint.Host, Port: port, PortSpec: in.Port,
-				SNI: n.Endpoint.SNI, PinSHA256: n.Endpoint.PinSHA256, Fingerprint: p.Fingerprint, Slot: slot})
+				SNI: n.Endpoint.SNI, PinSHA256: n.Endpoint.PinSHA256, PinnedLeaf: n.Endpoint.PinnedLeaf, Fingerprint: p.Fingerprint, Slot: slot})
 			if err != nil {
 				p.skip(in, err)
 				continue

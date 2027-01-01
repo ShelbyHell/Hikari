@@ -77,6 +77,8 @@ var All = []Info{
 	{ID: "anytls", Title: "AnyTLS", Summary: "TLS с паддингом против анализа размеров пакетов; нужен клиент на mihomo или sing-box", Type: "anytls", Network: "tcp", Port: "2083", Name: "anytls", SubName: "AnyTLS"},
 	{ID: PresetPQ, Title: "VLESS · REALITY · XHTTP · PQ", Summary: "XHTTP с постквантовым шифрованием VLESS: записанный сейчас трафик не расшифровать и в будущем. Нужен свежий клиент на mihomo или Xray; приложения на sing-box не подключатся", Type: "vless", Network: "tcp", Port: "2096", Name: "vless-pq", SubName: "VLESS PQ"},
 	{ID: "trusttunnel", Title: "TrustTunnel", Summary: "Протокол AdGuard: HTTP/2 на настоящем сертификате ноды. На запрос без ключа отвечает 407, как прокси, и активный сканер его узнаёт: не ставьте его на ноду, IP которой важно сберечь", Type: "trusttunnel", Network: "tcp", Port: "4443", Name: "trusttunnel", SubName: "TrustTunnel", Apps: "mihomo"},
+	{ID: "naive", Title: "NaiveProxy · HTTPS", Summary: "HTTPS по TCP на сертификате ноды. Передаёт UDP внутри туннеля. Нужен mihomo 1.19.36 или новее", Type: "naive", Network: "tcp", Port: "10443", Name: "naive", SubName: "NaiveProxy HTTPS", Apps: "mihomo"},
+	{ID: "naive_quic", Title: "NaiveProxy · QUIC", Summary: "HTTP/3 по QUIC на сертификате ноды. Откройте UDP-порт ноды. Нужен mihomo 1.19.36 или новее", Type: "naive", Network: "udp", Port: "10443", Name: "naive-quic", SubName: "NaiveProxy QUIC", Apps: "mihomo"},
 	{ID: "shadowquic", Title: "ShadowQUIC", Summary: "QUIC, который на чужие запросы отвечает как настоящий сайт (JLS). Запасной протокол по UDP", Type: "shadowquic", Network: "udp", Port: "4443", Name: "shadowquic", SubName: "ShadowQUIC", Apps: "mihomo"},
 	{ID: "mieru", Title: "Mieru", Summary: "Своё шифрование и случайный рисунок трафика. Только TCP", Type: "mieru", Network: "tcp", Port: "5443", Name: "mieru", SubName: "Mieru", Apps: "mihomo"},
 	{ID: "shadowsocks_2022", Title: "Shadowsocks-2022", Summary: "Классика, быстрый. Один ключ на всех пользователей", Type: "shadowsocks", Network: "tcp", Port: "6443", Name: "shadowsocks", SubName: "Shadowsocks", Shared: true},
@@ -142,6 +144,10 @@ func NewConfig(id, dest string) (string, error) {
 		return proto.Marshal(proto.Template{"type": "anytls"}), nil
 	case "trusttunnel":
 		return proto.Marshal(proto.Template{"type": "trusttunnel", "congestion-controller": "bbr"}), nil
+	case "naive":
+		return proto.Marshal(proto.Template{"type": "naive", "network": []string{"tcp"}}), nil
+	case "naive_quic":
+		return proto.Marshal(proto.Template{"type": "naive", "network": []string{"udp"}, "congestion-controller": "bbr"}), nil
 	case "shadowquic":
 		host, _, _ := net.SplitHostPort(QUICDest)
 		return proto.Marshal(proto.Template{"type": "shadowquic", "jls-upstream": map[string]any{"addr": QUICDest, "sni": host}, "alpn": []any{"h3"},

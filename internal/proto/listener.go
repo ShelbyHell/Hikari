@@ -82,7 +82,7 @@ func users(typ string, slots []Slot, ext Ext) any {
 			out = append(out, map[string]any{"username": s.Name, "uuid": s.UUID, "alterId": 0})
 		}
 		return out
-	case "trojan", "trusttunnel", "shadowquic":
+	case "trojan", "trusttunnel", "naive", "shadowquic":
 		out := make([]map[string]any, 0, len(slots))
 		for _, s := range slots {
 			out = append(out, map[string]any{"username": s.Name, "password": s.Secret})

@@ -9,10 +9,11 @@ import (
 
 // Protocols of mihomo's newer cores; only Clash apps (mihomo) and a few others speak them.
 //   - TrustTunnel: AdGuard's HTTP/2 tunnel on the node's real TLS certificate.
+//   - NaiveProxy: HTTPS or QUIC, with UDP destinations carried over CONNECT.
 //   - ShadowQUIC: QUIC that answers anyone without a key as a real site does (JLS).
 //   - Mieru: its own encryption with random-looking traffic.
 //
-// These three check every user. Shadowsocks-2022, Sudoku and Snell have one key for
+// These check every user. Shadowsocks-2022, Sudoku and Snell have one key for
 // everyone ("shared"): the node cannot tell users apart, so there is no per-user
 // accounting, limit, device binding or cut-off, and a leaked key works until it changes.
 
@@ -29,6 +30,10 @@ func Shared(typ string) bool { return rules[typ].shared }
 
 func validateExtra(t Template, o Options) error {
 	switch t.Type() {
+	case "naive":
+		if network := t.Network(); network != "tcp" && network != "udp" {
+			return fail("naive_network", "network")
+		}
 	case "shadowquic":
 		up, ok := t["jls-upstream"].(map[string]any)
 		if !ok {
@@ -118,6 +123,8 @@ func listenerExtra(t Template, l map[string]any) {
 		delete(l, "padding-min")
 		delete(l, "padding-max")
 		l["padding-rate"] = padding.rate
+	case "naive":
+		l["network"] = []any{t.Network()}
 	case "trusttunnel":
 		l["network"] = []any{"tcp"} // HTTP/2; HTTP/3 would take the UDP port too
 	case "mieru":
@@ -153,6 +160,14 @@ func toInt(v any) (int, bool) {
 func (c *clientBuilder) finishExtra() (Client, bool) {
 	s := c.in.Slot
 	switch c.t.Type() {
+	case "naive":
+		protocol := "https"
+		if c.t.Network() == "udp" {
+			protocol = "quic"
+		}
+		c.y["username"], c.y["password"], c.y["protocol"] = s.Name, s.Secret, protocol
+		c.y["udp"], c.y["udp-over-tcp"], c.y["udp-over-tcp-version"] = true, true, 2
+		return Client{Mihomo: c.y}, true
 	case "trusttunnel":
 		c.y["username"], c.y["password"], c.y["udp"] = s.Name, s.Secret, true
 		return Client{Mihomo: c.y}, true

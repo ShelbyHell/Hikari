@@ -1842,6 +1842,8 @@
               "anytls",
               "vless_reality_xhttp_pq",
               "trusttunnel",
+              "naive",
+              "naive_quic",
               "shadowquic",
               "mieru",
               "shadowsocks_2022",
@@ -2969,7 +2971,7 @@
             "type": "string"
           },
           "node_cert": {
-            "description": "Работает на сертификате ноды (Hysteria2, TUIC, AnyTLS, TrustTunnel, VLESS TLS): с самоподписанным в sing-box приложениях не появится",
+            "description": "Работает на сертификате ноды (Hysteria2, TUIC, AnyTLS, TrustTunnel, NaiveProxy, VLESS TLS). С самоподписанным сертификатом в приложениях на sing-box не появится",
             "type": "boolean"
           },
           "node_id": {

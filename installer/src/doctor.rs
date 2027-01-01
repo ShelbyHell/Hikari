@@ -373,6 +373,10 @@ impl StateInbound {
         let kind = self.config.as_ref().and_then(|c| c.get("type")).and_then(|t| t.as_str()).or(self.preset.as_deref());
         match kind? {
             "hysteria2" | "tuic" | "tuic_v5" | "shadowquic" => Some(Proto::Udp),
+            "naive" => match self.config.as_ref().and_then(|c| c.get("network")) {
+                Some(n) if n.get(0).and_then(|v| v.as_str()) == Some("udp") => Some(Proto::Udp),
+                _ => Some(Proto::Tcp),
+            },
             "vless" | "vmess" | "trojan" | "anytls" | "trusttunnel" | "vless_reality_vision" | "vless_reality_xhttp" => Some(Proto::Tcp),
             _ => None,
         }
@@ -687,6 +691,19 @@ Anywhere                   ALLOW       10.0.0.0/8
         // two rules side by side cover a range together
         let split = parse_ufw("5000:5009/tcp ALLOW Anywhere\n5010:5019/tcp ALLOW Anywhere\n");
         assert!(allowed(&split, &want(5000, 5019, tcp, true)));
+    }
+
+    #[test]
+    fn naive_needs_only_the_selected_network() {
+        let state: NodeState = serde_json::from_str(
+            r#"{"inbounds":[
+                {"name":"https","port":"10443","config":{"type":"naive"}},
+                {"name":"quic","port":"10443","config":{"type":"naive","network":["udp"]}}
+            ]}"#,
+        )
+        .unwrap();
+        let rules: Vec<String> = wants(None, None, Some(&state)).iter().map(Want::rule).collect();
+        assert_eq!(rules, ["10443/tcp", "10443/udp"]);
     }
 
     #[test]

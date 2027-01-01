@@ -1,8 +1,11 @@
 package proto
 
 import (
+	"bytes"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
 	"net"
 	"net/url"
 	"regexp"
@@ -10,16 +13,18 @@ import (
 	"strconv"
 
 	"mikan/internal/hostname"
+	"mikan/internal/nodetls"
 )
 
 // ClientInput is what a subscription knows about one user and the node.
 type ClientInput struct {
-	Name      string // proxy name in the subscription
-	Host      string // address clients connect to
-	Port      int    // first port of PortSpec
-	PortSpec  string // "443" or a range for Hysteria2 port hopping
-	SNI       string // TLS name for node-certificate protocols; empty on IP-only installs
-	PinSHA256 string // hex SHA-256 of the node certificate when it is self-signed
+	Name       string            // proxy name in the subscription
+	Host       string            // address clients connect to
+	Port       int               // first port of PortSpec
+	PortSpec   string            // "443" or a range for Hysteria2 port hopping
+	SNI        string            // TLS name for node-certificate protocols; empty on IP-only installs
+	PinSHA256  string            // hex SHA-256 of the node certificate when it is self-signed
+	PinnedLeaf *x509.Certificate // public certificate for Naive, which takes a PEM trust anchor
 	// Fingerprint is the panel's default uTLS profile for templates that set none; empty
 	// or unknown means DefaultFingerprint.
 	Fingerprint string
@@ -248,6 +253,9 @@ func (c *clientBuilder) security() error {
 		c.q.Set("sni", sni)
 	}
 	if c.in.PinSHA256 != "" {
+		if typ == "naive" {
+			return c.naiveCA(sni)
+		}
 		// A self-signed certificate is pinned. Links carry the pin where the app reads
 		// one — Hysteria2's pinSHA256, Xray's pcs (pinnedPeerCertSha256) — next to the
 		// insecure flag they need to accept a certificate without a CA at all.
@@ -265,6 +273,28 @@ func (c *clientBuilder) security() error {
 			c.q.Set("pcs", c.in.PinSHA256)
 		}
 	}
+	return nil
+}
+
+// Naive takes a trust anchor and still verifies the hostname. Only a
+// self-signed leaf can serve as its own issuer. Check the served pin too,
+// since the panel can have a renewal before the node has applied it.
+func (c *clientBuilder) naiveCA(sni string) error {
+	leaf := c.in.PinnedLeaf
+	if leaf == nil || !nodetls.SamePin(nodetls.PinOfDER(leaf.Raw), c.in.PinSHA256) ||
+		!bytes.Equal(leaf.RawIssuer, leaf.RawSubject) || leaf.CheckSignature(leaf.SignatureAlgorithm, leaf.RawTBSCertificate, leaf.Signature) != nil {
+		return fail("naive_certificate", "ca")
+	}
+	if sni == "" {
+		sni = c.in.Host
+		if c.host != sni {
+			c.y["sni"] = sni
+		}
+	}
+	if err := leaf.VerifyHostname(sni); err != nil {
+		return fail("naive_certificate", "sni")
+	}
+	c.y["ca"] = string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: leaf.Raw}))
 	return nil
 }
 

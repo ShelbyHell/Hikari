@@ -77,6 +77,7 @@ var rules = map[string]rule{
 	"tuic":        {keys: []string{"congestion-controller", "max-idle-time", "authentication-timeout", "alpn", "max-udp-relay-packet-size", "cwnd", "bbr-profile"}, network: "udp", cert: true},
 	"anytls":      {keys: []string{"padding-scheme"}, network: "tcp", cert: true},
 	"trusttunnel": {keys: []string{"congestion-controller", "cwnd", "bbr-profile"}, network: "tcp", cert: true},
+	"naive":       {keys: []string{"network", "congestion-controller", "cwnd", "bbr-profile"}, network: "tcp", cert: true},
 	"shadowquic": {keys: []string{"jls-upstream", "alpn", "quic-versions", "congestion-controller", "up", "down", "ignore-client-bandwidth",
 		"max-idle-time", "cwnd", "bbr-profile", "max-datagram-frame-size", "recv-window-conn", "recv-window", "disable-mtu-discovery"}, network: "udp"},
 	"mieru":       {keys: []string{"transport"}, network: "tcp"},
@@ -179,11 +180,25 @@ func (t Template) Type() string {
 // Network is the transport the listener binds: two templates may share a port number
 // only on different networks.
 func (t Template) Network() string {
+	if raw, set := t["network"]; set && t.Type() == "naive" {
+		// A Naive listener can bind both networks in mihomo. Each Hikari
+		// inbound reserves just one socket and produces one client protocol.
+		switch n := raw.(type) {
+		case []any:
+			if len(n) == 1 {
+				return str(n[0])
+			}
+		case []string:
+			if len(n) == 1 {
+				return n[0]
+			}
+		}
+		return ""
+	}
 	return rules[t.Type()].network
 }
 
-// NodeCert says whether the listener runs on the node's certificate: Hysteria2, TUIC,
-// AnyTLS, TrustTunnel, and VLESS with TLS on the node certificate.
+// NodeCert says whether the listener runs on the node's certificate.
 func (t Template) NodeCert() bool {
 	return rules[t.Type()].cert || t.Ext().TLS == "node"
 }
