@@ -238,6 +238,12 @@ func (c *Client) Warp(ctx context.Context, force bool) (WarpStatus, error) {
 	return r, err
 }
 
+func (c *Client) RelayLatencies(ctx context.Context) ([]RelayLatency, error) {
+	var results []RelayLatency
+	err := c.do(ctx, http.MethodGet, "/v1/relay-latencies", nil, &results, 8*time.Second)
+	return results, err
+}
+
 // Probe checks the internet through one outbound of the node: WARP or NODE-<id>.
 func (c *Client) Probe(ctx context.Context, proxy string) (ProbeResult, error) {
 	var r ProbeResult

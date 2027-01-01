@@ -805,6 +805,16 @@
     "badge": "Folder: {name}"
   },
   "monitoring": {
+    "latency": "Latency between nodes",
+    "latencyNote": "Time to open a TCP connection to the next cascade hop, including DNS. Measurements run on view and are cached for one minute.",
+    "latencyEmpty": "This node has no configured cascade exits.",
+    "latencySource": {
+      "offline": "The source node is unreachable.",
+      "disabled": "The source node is disabled.",
+      "unsupported": "Update the source node to measure latency."
+    },
+    "failed": "Connection failed",
+    "ms": "{n} ms",
     "availability": "Availability",
     "uptimeNote": "Uptime is the share of successful checks from the panel to the node. Periods without observations are excluded.",
     "checks": "{ok} of {total} successful",

@@ -21,9 +21,10 @@ import (
 
 type speedNodes struct {
 	NodeRuntime
-	res   nodeapi.SpeedTest
-	err   error
-	calls int
+	latencies []nodeapi.RelayLatency
+	res       nodeapi.SpeedTest
+	err       error
+	calls     int
 	// hook runs inside the call, with the context the call got.
 	hook func(ctx context.Context)
 	// ctxErr is that context's error when the call returned.
@@ -32,6 +33,10 @@ type speedNodes struct {
 	warp      nodeapi.WarpStatus
 	warpErr   error
 	warpForce []bool
+}
+
+func (n *speedNodes) RelayLatencies(context.Context, int64) ([]nodeapi.RelayLatency, error) {
+	return n.latencies, n.err
 }
 
 func (n *speedNodes) Warp(_ context.Context, _ int64, force bool) (nodeapi.WarpStatus, error) {

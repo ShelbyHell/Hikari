@@ -1303,6 +1303,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{id}/relay-latencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Задержка от ноды до соседних выходов каскада */
+        get: operations["node-relay-latencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{id}/speedtest": {
         parameters: {
             query?: never;
@@ -5396,6 +5413,24 @@ export interface components {
             limit: number;
             /** @description Подписчик не меняет ссылку сам, только админ */
             off?: boolean;
+        };
+        RelayLatenciesOutputBody: {
+            items: components["schemas"]["RelayLatency"][];
+            /** @enum {string} */
+            state: "ok" | "disabled" | "offline" | "unsupported";
+        };
+        RelayLatency: {
+            /** Format: date-time */
+            checked_at?: string;
+            /**
+             * Format: double
+             * @description Время установки TCP-соединения с выходной нодой, включая DNS
+             */
+            milliseconds?: number;
+            /** Format: int64 */
+            node_id: number;
+            /** @enum {string} */
+            state: "ok" | "failed" | "unknown";
         };
         RenameDeviceInputBody: {
             /** @description Своё имя устройства, до 40 символов одной строкой; пустое — вернуть имя от приложения */
@@ -9745,6 +9780,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeKeyOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "node-relay-latencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelayLatenciesOutputBody"];
                 };
             };
             /** @description Error */

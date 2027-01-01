@@ -132,6 +132,11 @@ func Handler(e *Engine, log *slog.Logger) http.Handler {
 		defer cancel()
 		writeJSON(w, http.StatusOK, e.WarpStatus(ctx, r.URL.Query().Get("force") == "1"))
 	})
+	mux.HandleFunc("GET /v1/relay-latencies", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
+		defer cancel()
+		writeJSON(w, http.StatusOK, e.relayLatencies(ctx))
+	})
 	mux.HandleFunc("GET /v1/probe", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 18*time.Second)
 		defer cancel()

@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"mikan/internal/nodeapi"
 	"mikan/internal/panel/nodesync"
 	"mikan/internal/panel/store/db"
 )
@@ -36,6 +38,10 @@ func (h *handlers) registerMonitoring() {
 		OperationID: "node-history", Method: http.MethodGet, Path: "/api/v1/nodes/{id}/history",
 		Summary: "История доступности и нагрузки ноды", Tags: []string{"node"},
 	}, h.nodeHistory)
+	huma.Register(h.api, huma.Operation{
+		OperationID: "node-relay-latencies", Method: http.MethodGet, Path: "/api/v1/nodes/{id}/relay-latencies",
+		Summary: "Задержка от ноды до соседних выходов каскада", Tags: []string{"node"},
+	}, h.relayLatencies)
 }
 
 func (h *handlers) nodeHistory(ctx context.Context, in *trafficInput) (*nodeHistoryOutput, error) {
@@ -79,6 +85,54 @@ func (h *handlers) nodeHistory(ctx context.Context, in *trafficInput) (*nodeHist
 	if b.Checks > 0 {
 		pct := 100 * float64(b.Successes) / float64(b.Checks)
 		b.Uptime = &pct
+	}
+	return out, nil
+}
+
+type relayLatenciesOutput struct {
+	Body struct {
+		State string                 `json:"state" enum:"ok,disabled,offline,unsupported"`
+		Items []nodeapi.RelayLatency `json:"items"`
+	}
+}
+
+func (h *handlers) relayLatencies(ctx context.Context, in *nodeIDInput) (*relayLatenciesOutput, error) {
+	n, err := h.getNode(ctx, in.ID)
+	if err != nil {
+		return nil, err
+	}
+	out := &relayLatenciesOutput{}
+	b := &out.Body
+	b.Items = []nodeapi.RelayLatency{}
+	b.State = "offline"
+	if n.Enabled == 0 {
+		b.State = "disabled"
+		return out, nil
+	}
+	if h.d.Nodes == nil {
+		return out, nil
+	}
+	results, err := h.d.Nodes.RelayLatencies(ctx, n.ID)
+	if err != nil {
+		var status *nodeapi.StatusError
+		if errors.As(err, &status) && status.Status == http.StatusNotFound {
+			b.State = "unsupported"
+		}
+		return out, nil
+	}
+	b.State = "ok"
+	for _, r := range results {
+		if r.NodeID <= 0 || r.NodeID == n.ID {
+			continue
+		}
+		switch {
+		case r.State == "ok" && r.Milliseconds != nil && *r.Milliseconds >= 0 && *r.Milliseconds <= 6000:
+		case r.State == "failed":
+			r.Milliseconds = nil
+		default:
+			r = nodeapi.RelayLatency{NodeID: r.NodeID, State: "unknown"}
+		}
+		b.Items = append(b.Items, r)
 	}
 	return out, nil
 }

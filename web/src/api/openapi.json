@@ -7279,6 +7279,62 @@
         ],
         "type": "object"
       },
+      "RelayLatenciesOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RelayLatency"
+            },
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "disabled",
+              "offline",
+              "unsupported"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "items"
+        ],
+        "type": "object"
+      },
+      "RelayLatency": {
+        "additionalProperties": false,
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "milliseconds": {
+            "description": "Время установки TCP-соединения с выходной нодой, включая DNS",
+            "format": "double",
+            "type": "number"
+          },
+          "node_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "failed",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "state"
+        ],
+        "type": "object"
+      },
       "RenameDeviceInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -14833,6 +14889,49 @@
           "node"
         ],
         "x-session-only": true
+      }
+    },
+    "/api/v1/nodes/{id}/relay-latencies": {
+      "get": {
+        "operationId": "node-relay-latencies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelayLatenciesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Задержка от ноды до соседних выходов каскада",
+        "tags": [
+          "node"
+        ]
       }
     },
     "/api/v1/nodes/{id}/speedtest": {

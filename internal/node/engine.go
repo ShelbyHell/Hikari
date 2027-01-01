@@ -87,12 +87,13 @@ type Engine struct {
 	sys  *sysSampler
 	host hostPortsCache
 
-	routes  string             // routesKey of what tunnel's proxies and rules hold now
-	exitDNS string             // exitDNSKey of the sniffer and resolver mihomo holds now
-	probeMu sync.Mutex         // one outbound probe at a time
-	warpMu  sync.Mutex         // the kept results below
-	warpGen int                // moves when a new config drops the kept results
-	warp    nodeapi.WarpStatus // the last check, kept for a minute
+	routes    string // routesKey of what tunnel's proxies and rules hold now
+	exitDNS   string // exitDNSKey of the sniffer and resolver mihomo holds now
+	latencies relayMeasurements
+	probeMu   sync.Mutex         // one outbound probe at a time
+	warpMu    sync.Mutex         // the kept results below
+	warpGen   int                // moves when a new config drops the kept results
+	warp      nodeapi.WarpStatus // the last check, kept for a minute
 	// warpState is what the log last said about WARP: "ok" or the error code; empty
 	// before the first check of a config.
 	warpState string
@@ -365,7 +366,7 @@ func (e *Engine) Apply(st nodeapi.DesiredState) (nodeapi.ApplyResult, error) {
 	for _, s := range statuses {
 		e.listeners[s.Name] = s
 	}
-	e.shown.Store(&shownState{listeners: statuses, revision: st.Revision})
+	e.shown.Store(&shownState{listeners: statuses, revision: st.Revision, relays: relayTargets(st.Exits, ipv6)})
 	if err := e.saveState(st); err != nil {
 		e.log.Error("save state", "err", err)
 	}
@@ -467,6 +468,7 @@ func (e *Engine) Health() nodeapi.Health {
 
 // shownState is the last Apply as Health reports it: the listeners sorted by name.
 type shownState struct {
+	relays    []relayTarget
 	listeners []nodeapi.ListenerStatus
 	revision  int64
 }

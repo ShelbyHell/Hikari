@@ -7,7 +7,7 @@ import type { Range } from "../../components/chart";
 import { QueryBoundary } from "../../components/query";
 import { PageHeader, Segmented, Skeleton } from "../../components/ui";
 import { t } from "../../i18n";
-import { bytes, dateShort, num, time } from "../../lib/format";
+import { ago, bytes, dateShort, num, time } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
 import { NodeStatus } from "./node-status";
 
@@ -50,6 +50,7 @@ export function MonitoringPage() {
                 ]} />
               </div>
               <NodeHistory key={node.id + range} node={node} range={range} />
+              <RelayLatencies source={node} nodes={list} />
             </div>
           );
         }}
@@ -223,5 +224,40 @@ function IntervalPicker({ index, count, select, label, detail }: {
       }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget) select(undefined); }}
     />
+  );
+}
+
+function RelayLatencies({ source, nodes }: { source: Node; nodes: Node[] }) {
+  const latencies = useQuery({
+    queryKey: ["node-relay-latencies", source.id],
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/nodes/{id}/relay-latencies", { params: { path: { id: source.id } }, signal })),
+    refetchInterval: 30_000,
+  });
+  const labels = new Map(nodes.map((n) => [n.id, nodeLabel(n)]));
+  return (
+    <section className="card glass min-w-0">
+      <h2 className="card-title">{t("monitoring.latency")}</h2>
+      <p className="card-sub mb-3">{t("monitoring.latencyNote")}</p>
+      <QueryBoundary query={latencies} pending={<Skeleton style={{ height: 48 }} />}>
+        {({ state, items }) => {
+          if (state !== "ok") return <p className="text-sm">{t(`monitoring.latencySource.${state}`)}</p>;
+          if (!items.length) return <p className="text-sm">{t("monitoring.latencyEmpty")}</p>;
+          return (
+            <ul className="grid gap-3 text-sm">
+              {items.map((r) => (
+                <li key={r.node_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <span className="min-w-0 break-words">{nodeLabel(source)} → {labels.get(r.node_id) ?? `#${r.node_id}`}</span>
+                  <span className="num flex flex-wrap items-center gap-x-3">
+                    {r.checked_at && <span className="text-xs text-[var(--ink-500)]">{ago(r.checked_at)}</span>}
+                    <b>{r.milliseconds != null ? t("monitoring.ms", { n: r.milliseconds.toFixed(2) })
+                      : r.state === "failed" ? t("monitoring.failed") : t("monitoring.missing")}</b>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          );
+        }}
+      </QueryBoundary>
+    </section>
   );
 }

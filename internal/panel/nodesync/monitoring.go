@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"mikan/internal/nodeapi"
 	"mikan/internal/panel/store/db"
 )
 
@@ -45,4 +46,14 @@ func (m *Manager) recordSamples(ctx context.Context, now time.Time) error {
 	return m.st.Q.RecordNodeSamples(ctx, db.RecordNodeSamplesParams{
 		SampledAt: now.Truncate(SampleInterval).Unix(), Samples: data,
 	})
+}
+
+func (m *Manager) RelayLatencies(ctx context.Context, id int64) ([]nodeapi.RelayLatency, error) {
+	c, err := clientOf[interface {
+		RelayLatencies(context.Context) ([]nodeapi.RelayLatency, error)
+	}](m, id)
+	if err != nil {
+		return nil, err
+	}
+	return c.RelayLatencies(ctx)
 }

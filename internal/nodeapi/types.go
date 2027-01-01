@@ -484,6 +484,15 @@ type Exit struct {
 	Inbounds []string        `json:"inbounds"`
 }
 
+// RelayLatency is measured on the source, against one applied cascade exit.
+// The target address and any dial error stay on that node.
+type RelayLatency struct {
+	NodeID       int64      `json:"node_id"`
+	State        string     `json:"state" enum:"ok,failed,unknown"`
+	Milliseconds *float64   `json:"milliseconds,omitempty" doc:"Время установки TCP-соединения с выходной нодой, включая DNS"`
+	CheckedAt    *time.Time `json:"checked_at,omitempty"`
+}
+
 // ExitName is the proxy name of node id as an exit.
 func ExitName(id int64) string { return "NODE-" + strconv.FormatInt(id, 10) }
 
