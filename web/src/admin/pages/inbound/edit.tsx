@@ -17,6 +17,7 @@ import { destIsIP } from "../../../lib/format";
 import { nodeLabel } from "../../../lib/node-label";
 import { useWarp } from "../node-warp";
 import { Editor, type ListenAt, ValidateResult, hostPort, listenAt, loopback, preloadEditor, useValidate } from "./shared";
+import { TuningFields, type Tuning } from "./tuning";
 import { TargetPicker } from "./target";
 
 export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onClose: () => void }) {
@@ -30,6 +31,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
   const [sni, setSni] = useState(""); // the site name clients send when dest is an IP
   const [fp, setFp] = useState(""); // the inbound's own fingerprint, "" for the settings' one
   const [obfs, setObfs] = useState(""); // Hysteria2: salamander or gecko
+  const [tuning, setTuning] = useState<Tuning>();
   const [xhttp, setXhttp] = useState<XHTTP>(XHTTP_DEFAULT); // the masking tab, XHTTP only
   const [outbound, setOutbound] = useState<Inbound["outbound"]>("direct");
   const [exitNode, setExitNode] = useState<number>(0);
@@ -57,6 +59,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
     setSni(inbound.server_names?.[0] ?? "");
     setFp(inbound.fingerprint ?? "");
     setObfs(inbound.obfs ?? "");
+    setTuning(undefined);
     setXhttp({ ...XHTTP_DEFAULT, ...inbound.xhttp });
     setOutbound(inbound.outbound);
     setExitNode(inbound.exit_node_id ?? 0);
@@ -104,6 +107,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
       }
     },
   });
+  const tuningChanged = !!tuning && JSON.stringify(tuning) !== JSON.stringify(inbound?.tuning);
   const configChanged = !!inbound && config !== inbound.config;
   // Localhost keeps a loopback address it has (::1), else takes 127.0.0.1.
   const listen = listenMode === "all" ? "" : listenMode === "local" ? (inbound && loopback(inbound.listen) ? inbound.listen : "127.0.0.1") : listenIP.trim();
@@ -122,6 +126,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
     if (name.trim() !== inbound?.display_name) body.display_name = name.trim();
     if (sni443 !== (inbound?.sni443 ?? false)) body.sni443 = sni443;
     // The config tab rewrites the whole template; the dest field is a shortcut into it.
+    if (!configChanged && tuningChanged) body.tuning = tuning;
     if (configChanged) body.config = config;
     else if (inbound?.dest !== undefined) {
       const ip = destIsIP(dest);
@@ -218,6 +223,12 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
               <Field label={t("inbounds.portLabel")} htmlFor="ed-port" error={errors.port} hint={inbound?.type === "hysteria2" ? t("inbounds.portHopHint") : undefined}>
                 <input id="ed-port" className="input max-w-[200px]" inputMode="numeric" value={port} onChange={(e) => setPort(e.target.value)} aria-invalid={!!errors.port} />
               </Field>
+              {inbound?.tuning && (configChanged ? <p className="banner info">{t("inbounds.tuningLocked")}</p> : (
+                <TuningFields value={tuning ?? inbound.tuning} errors={errors} onChange={(v) => {
+                  setTuning(v);
+                  clearError("tuning");
+                }} />
+              ))}
               {inbound?.dest !== undefined ? (
                 <>
                   <Field
@@ -506,6 +517,13 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
               setXhttp(x);
               clearError("xhttp");
             }} error={errors.xhttp} />
+          ) : tuningChanged ? (
+            <div className="banner info">
+              <p>{t("inbounds.tuningPending")}</p>
+              <Button size="sm" className="mt-2" onClick={() => { setTuning(undefined); clearError("tuning"); }}>
+                <RotateCcw size={14} aria-hidden /> {t("inbounds.resetTuning")}
+              </Button>
+            </div>
           ) : (
             <Field label={t("inbounds.configLabel")} hint={t("inbounds.configHint")} error={errors.config}>
               <Editor value={config} onChange={editConfig} invalid={!!errors.config} />

@@ -3363,6 +3363,8 @@ export interface components {
             port?: string;
             /** @enum {string} */
             preset: "vless_reality_xhttp" | "hysteria2" | "hysteria2_gecko" | "tuic_v5" | "vless_reality_vision" | "vless_reality_grpc" | "trojan_reality" | "vless_tls_xhttp" | "vless_tls_vision" | "vless_tls_ws" | "anytls" | "vless_reality_xhttp_pq" | "trusttunnel" | "naive" | "naive_quic" | "shadowquic" | "mieru" | "shadowsocks_2022" | "sudoku" | "sudoku_v2" | "snell" | "snell_v6" | "custom";
+            /** @description Настройки выбранного протокола */
+            tuning?: components["schemas"]["ProtocolTuning"];
         };
         CreateNodeInputBody: {
             /**
@@ -3786,6 +3788,8 @@ export interface components {
             sni443?: boolean;
             /** @description Whether this inbound can use the SNI router */
             sni443_possible?: boolean;
+            /** @description Параметры протокола без ключей доступа */
+            tuning?: components["schemas"]["ProtocolTuning"];
         };
         Info: {
             apps?: string;
@@ -4602,6 +4606,8 @@ export interface components {
             xhttp?: components["schemas"]["XHTTPTuning"];
             /** @description Route this inbound through the node SNI router on port 443 */
             sni443?: boolean;
+            /** @description Заменить настройки выбранного протокола */
+            tuning?: components["schemas"]["ProtocolTuning"];
         };
         PatchLegacyInputBody: {
             /** @enum {string} */
@@ -5119,6 +5125,9 @@ export interface components {
             promo_codes: number;
             /** Format: int64 */
             successful_activations: number;
+        };
+        ProtocolTuning: {
+            sudoku?: components["schemas"]["SudokuV2Tuning"];
         };
         PutSubImageInputBody: {
             /** @description Картинка в base64: PNG, JPEG или WebP; логотип до 512 КБ, фон до 2 МБ. SVG не принимается */
@@ -5690,6 +5699,15 @@ export interface components {
              * @enum {string}
              */
             reason?: "node_disabled" | "node_excluded" | "no_inbounds" | "no_matching_inbounds";
+        };
+        SudokuV2Tuning: {
+            /** @description Число соединений от 1 до 65535, пусто — по умолчанию */
+            conns: string;
+            httpmask: boolean;
+            /** @description Верхняя граница padding от 0 до 1, пусто — по умолчанию */
+            padding_rate: string;
+            table_type: string;
+            udp_mode: string;
         };
         System: {
             /** Format: double */

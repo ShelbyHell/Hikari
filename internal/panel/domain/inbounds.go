@@ -86,6 +86,7 @@ type NewInbound struct {
 	Port   string // "": the preset's
 	Dest   string // a REALITY preset's target; "": the default
 	Config string // the template of presets.Custom
+	Tuning *proto.ProtocolTuning
 }
 
 // InboundPatch changes an inbound; a nil field stays as it is.
@@ -99,7 +100,8 @@ type InboundPatch struct {
 	Fingerprint *string
 	Obfs        *string
 	XHTTP       *proto.XHTTPTuning // the whole XHTTP tuning, as the form shows it
-	Client      *ClientEndpoint    // replaces all three
+	Tuning      *proto.ProtocolTuning
+	Client      *ClientEndpoint // replaces all three
 	DisplayName *string
 	SNI443      *bool // behind the node's SNI router on 443
 	// What only the node uses.
@@ -118,7 +120,7 @@ type InboundPatch struct {
 
 // EditsTemplate: the patch changes the listener's template.
 func (p InboundPatch) EditsTemplate() bool {
-	return p.Config != nil || p.Dest != nil || p.Fingerprint != nil || p.Obfs != nil || p.XHTTP != nil || p.Client != nil || p.SNI443 != nil
+	return p.Config != nil || p.Dest != nil || p.Fingerprint != nil || p.Obfs != nil || p.XHTTP != nil || p.Tuning != nil || p.Client != nil || p.SNI443 != nil
 }
 
 // ForClients: the patch changes what clients get.
@@ -144,20 +146,35 @@ func (s *Inbounds) Create(ctx context.Context, in NewInbound) (db.Inbound, error
 	if err != nil {
 		return db.Inbound{}, err
 	}
-	port := in.Port
-	if port == "" {
-		if port, err = s.defaultPort(ctx, node, info.Port, info.Network); err != nil {
-			return db.Inbound{}, err
-		}
-	}
-	if !ValidPort(port) {
-		return db.Inbound{}, ErrBadPort
-	}
 	config := in.Config
 	if info.ID != presets.Custom {
 		if config, err = presets.NewConfig(info.ID, in.Dest); err != nil {
 			return db.Inbound{}, err
 		}
+	}
+	network := info.Network
+	if in.Tuning != nil {
+		t, err := proto.Parse(config)
+		if err != nil {
+			return db.Inbound{}, err
+		}
+		if err := in.Tuning.Apply(t); err != nil {
+			var pe *proto.Error
+			if errors.As(err, &pe) {
+				return db.Inbound{}, &EditError{Field: "tuning", Err: pe}
+			}
+			return db.Inbound{}, err
+		}
+		config, network = proto.Marshal(t), t.Network()
+	}
+	port := in.Port
+	if port == "" {
+		if port, err = s.defaultPort(ctx, node, info.Port, network); err != nil {
+			return db.Inbound{}, err
+		}
+	}
+	if !ValidPort(port) {
+		return db.Inbound{}, ErrBadPort
 	}
 	t, err := s.CheckTemplate(ctx, node, config, port)
 	if err != nil {
@@ -417,6 +434,9 @@ func editTemplate(config string, p InboundPatch) (string, error) {
 	}
 	if p.Obfs != nil {
 		edits = append(edits, templateEdit{"obfs", func(t proto.Template) error { return proto.SetObfs(t, *p.Obfs, secure.Token(24)) }})
+	}
+	if p.Tuning != nil {
+		edits = append(edits, templateEdit{"tuning", p.Tuning.Apply})
 	}
 	if p.XHTTP != nil {
 		edits = append(edits, templateEdit{"xhttp", func(t proto.Template) error { return proto.SetXHTTP(t, *p.XHTTP) }})

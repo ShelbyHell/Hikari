@@ -8,6 +8,7 @@ import { useToast } from "../../../components/toast";
 import { Button, Field } from "../../../components/ui";
 import { t } from "../../../i18n";
 import { Editor, LimitBadges, LimitNotes, ValidateResult, preloadEditor, presetSummary, presetTitle, useValidate } from "./shared";
+import { initialTuning, tuningNetwork, TuningFields, type Tuning } from "./tuning";
 
 export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: boolean; onOpenChange: (v: boolean) => void; nodeId: number; nodeName?: string }) {
   const presets = usePresets();
@@ -15,12 +16,15 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
   const toast = useToast();
   const validate = useValidate();
   const [preset, setPreset] = useState<string>("vless_reality_xhttp");
+  const [tuning, setTuning] = useState<Tuning>();
+  const options = tuning ?? initialTuning(preset);
   const [port, setPort] = useState("");
   const [config, setConfig] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => {
     if (open) {
       setPort("");
+      setTuning(undefined);
       setErrors({});
       setConfig(t("inbounds.customSkeleton"));
       validate.reset();
@@ -55,7 +59,7 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
       setErrors({ port: t("inbounds.portRequired") });
       return;
     }
-    create.mutate({ preset: preset as Schemas["CreateInboundInputBody"]["preset"], node_id: nodeId, port: port.trim() || undefined, config: custom ? config : undefined });
+    create.mutate({ preset: preset as Schemas["CreateInboundInputBody"]["preset"], node_id: nodeId, port: port.trim() || undefined, config: custom ? config : undefined, tuning });
   };
   return (
     <Drawer
@@ -73,7 +77,12 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
         <Field label={t("inbounds.protocol")}>
           <div className="grid gap-2" role="radiogroup" aria-label={t("inbounds.protocol")}>
             {(presets.data ?? []).map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="opt" onClick={() => setPreset(p.id)}>
+              <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="opt" onClick={() => {
+                if (preset === p.id) return;
+                setPreset(p.id);
+                setTuning(undefined);
+                setErrors({});
+              }}>
                 <span className="font-semibold">{presetTitle(p)}</span>
                 <span className="text-xs text-[var(--ink-500)]">{presetSummary(p)}</span>
                 <LimitBadges clashOnly={p.apps === "mihomo"} shared={!!p.shared} />
@@ -84,11 +93,16 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
         <Field
           label={t("inbounds.portLabel")}
           htmlFor="in-port"
-          hint={custom ? t("inbounds.portHintCustom") : t("inbounds.portHint", { port: chosen?.default_port ?? "—", network: chosen?.network ?? "" })}
+          hint={custom ? t("inbounds.portHintCustom") : t("inbounds.portHint", { port: chosen?.default_port ?? "—", network: tuningNetwork(options) ?? chosen?.network ?? "" })}
           error={errors.port}
         >
           <input id="in-port" className="input max-w-[200px]" inputMode="numeric" placeholder={chosen?.default_port} value={port} onChange={(e) => setPort(e.target.value)} aria-invalid={!!errors.port} />
         </Field>
+        {!custom && errors.config && <p className="banner bad" role="alert">{errors.config}</p>}
+        {options && <TuningFields value={options} errors={errors} onChange={(v) => {
+          setTuning(v);
+          setErrors({});
+        }} />}
         {chosen && !custom ? <LimitNotes clashOnly={chosen.apps === "mihomo"} shared={!!chosen.shared} domainCert={!!chosen.domain_cert} /> : null}
         {custom ? (
           <Field label={t("inbounds.configLabel")} hint={t("inbounds.configHint")} error={errors.config}>

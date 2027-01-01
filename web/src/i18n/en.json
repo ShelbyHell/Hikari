@@ -222,6 +222,7 @@
       "naive_certificate": "NaiveProxy needs the certificate the node serves. Check the server name and refresh the subscription after the node syncs",
       "ss_cipher": "Shadowsocks-2022 methods only: 2022-blake3-aes-128-gcm, 2022-blake3-aes-256-gcm or 2022-blake3-chacha20-poly1305",
       "ss_password": "The key is base64 of 16 bytes for aes-128, 32 bytes for the other methods",
+      "tuning_type": "These settings do not match the selected protocol.",
       "sudoku_key": "A key is required",
       "sudoku_v2_key": "Use the server's 32-byte private key encoded as unpadded base64url",
       "sudoku_udp_mode": "Choose on, off or force for udp-mode",
@@ -1139,6 +1140,21 @@
     "custom": "Your own mihomo protocol settings in the editor: any supported type and parameters"
   },
   "inbounds": {
+    "tuningLocked": "You edited the YAML. Save or undo those edits before using the protocol form.",
+    "tuningPending": "Save or discard your protocol settings before editing the YAML.",
+    "resetTuning": "Discard protocol changes",
+    "coreDefault": "mihomo default",
+    "sudoku": {
+      "mode": "Sudoku v2 transport",
+      "modeHint": "Open the selected port for the listed protocols. TCP mode carries UDP traffic inside the tunnel.",
+      "conns": "Connections",
+      "connsHint": "From 1 to 65535, default 2.",
+      "rate": "Padding rate",
+      "rateHint": "From 0 to 1. Use 0.07 for up to 7%.",
+      "table": "Encoding table",
+      "maskOff": "HTTPMask requires TCP and is disabled in UDP-only mode.",
+      "maskHint": "Carry sessions over HTTP."
+    },
     "subtitle": "Protocols clients use to reach the server. Keys and passwords are generated automatically.",
     "reconnectWarning": "After changing the port or camouflage, clients reconnect on their own within a few seconds. Hysteria2 and TUIC take longer, up to 30 seconds.",
     "emptyTitle": "No protocols",

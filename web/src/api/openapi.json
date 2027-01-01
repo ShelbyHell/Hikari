@@ -1854,6 +1854,10 @@
               "custom"
             ],
             "type": "string"
+          },
+          "tuning": {
+            "$ref": "#/components/schemas/ProtocolTuning",
+            "description": "Настройки выбранного протокола"
           }
         },
         "required": [
@@ -3048,6 +3052,10 @@
           "sni443_possible": {
             "description": "Whether this inbound can use the SNI router",
             "type": "boolean"
+          },
+          "tuning": {
+            "$ref": "#/components/schemas/ProtocolTuning",
+            "description": "Параметры протокола без ключей доступа"
           }
         },
         "required": [
@@ -5328,6 +5336,10 @@
           "sni443": {
             "description": "Route this inbound through the node SNI router on port 443",
             "type": "boolean"
+          },
+          "tuning": {
+            "$ref": "#/components/schemas/ProtocolTuning",
+            "description": "Заменить настройки выбранного протокола"
           }
         },
         "type": "object"
@@ -6642,6 +6654,15 @@
           "discount_orders",
           "discount_amount"
         ],
+        "type": "object"
+      },
+      "ProtocolTuning": {
+        "additionalProperties": false,
+        "properties": {
+          "sudoku": {
+            "$ref": "#/components/schemas/SudokuV2Tuning"
+          }
+        },
         "type": "object"
       },
       "PutSubImageInputBody": {
@@ -8309,6 +8330,36 @@
           "id",
           "name",
           "inbounds"
+        ],
+        "type": "object"
+      },
+      "SudokuV2Tuning": {
+        "additionalProperties": false,
+        "properties": {
+          "conns": {
+            "description": "Число соединений от 1 до 65535, пусто — по умолчанию",
+            "type": "string"
+          },
+          "httpmask": {
+            "type": "boolean"
+          },
+          "padding_rate": {
+            "description": "Верхняя граница padding от 0 до 1, пусто — по умолчанию",
+            "type": "string"
+          },
+          "table_type": {
+            "type": "string"
+          },
+          "udp_mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "udp_mode",
+          "conns",
+          "padding_rate",
+          "table_type",
+          "httpmask"
         ],
         "type": "object"
       },

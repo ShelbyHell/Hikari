@@ -1,0 +1,79 @@
+package proto
+
+import (
+	"strconv"
+	"strings"
+)
+
+// ProtocolTuning contains just the editable fields. Keys and unrelated settings
+// stay in the current template on the server.
+type ProtocolTuning struct {
+	Sudoku *SudokuV2Tuning `json:"sudoku,omitempty"`
+}
+
+type SudokuV2Tuning struct {
+	UDPMode     string `json:"udp_mode"`
+	Conns       string `json:"conns" doc:"Число соединений от 1 до 65535, пусто — по умолчанию"`
+	PaddingRate string `json:"padding_rate" doc:"Верхняя граница padding от 0 до 1, пусто — по умолчанию"`
+	TableType   string `json:"table_type"`
+	HTTPMask    bool   `json:"httpmask"`
+}
+
+func TuningOf(t Template) *ProtocolTuning {
+	switch t.Type() {
+	case "sudoku-v2":
+		h := t.section("httpmask")
+		s := &SudokuV2Tuning{UDPMode: t.str("udp-mode"), Conns: scalar(t["conns"]), TableType: t.str("table-type"), HTTPMask: h != nil && h["disable"] != true}
+		if s.UDPMode == "" {
+			s.UDPMode = "on"
+		}
+		s.PaddingRate = scalar(t["padding-rate"])
+		if n, ok := t["padding-rate"].(float64); ok {
+			s.PaddingRate = strconv.FormatFloat(n, 'f', -1, 64)
+		}
+		return &ProtocolTuning{Sudoku: s}
+	}
+	return nil
+}
+
+// Apply replaces the whole tuning for one protocol. Use the same checks as
+// the YAML editor, with errors attached to the tuning form.
+func (p ProtocolTuning) Apply(t Template) error {
+	switch {
+	case p.Sudoku != nil && t.Type() == "sudoku-v2":
+		if err := p.Sudoku.apply(t); err != nil {
+			return err
+		}
+	default:
+		return fail("tuning_type", "type")
+	}
+	return Validate(t, Options{})
+}
+
+func (s SudokuV2Tuning) apply(t Template) error {
+	t["udp-mode"] = s.UDPMode
+	for _, key := range []string{"conns", "padding-rate", "table-type", "httpmask"} {
+		delete(t, key)
+	}
+	if raw := strings.TrimSpace(s.Conns); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil {
+			return fail("sudoku_conns", "conns")
+		}
+		t["conns"] = n
+	}
+	if raw := strings.TrimSpace(s.PaddingRate); raw != "" {
+		n, err := strconv.ParseFloat(strings.Replace(raw, ",", ".", 1), 64)
+		if err != nil {
+			return fail("sudoku_padding", "padding-rate")
+		}
+		t["padding-rate"] = n
+	}
+	if s.TableType != "" {
+		t["table-type"] = s.TableType
+	}
+	if s.HTTPMask {
+		t["httpmask"] = map[string]any{"disable": false}
+	}
+	return nil
+}
