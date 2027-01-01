@@ -91,6 +91,7 @@ func TestSudokuPaddingAcrossCoreVersions(t *testing.T) {
 		rate     float64
 	}{
 		{"padding-min: 2\npadding-max: 7", 2, 7, .07},
+		{"padding-min: '2'\npadding-max: '7'", 2, 7, .07},
 		{"padding-min: 50", 50, 50, .5},
 		{"padding-max: 5", 5, 5, .05},
 		{"", 10, 30, .3},

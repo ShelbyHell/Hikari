@@ -7,11 +7,21 @@ import (
 	"encoding/base64"
 	"errors"
 	"math"
+	"strconv"
 )
 
 type paddingBounds struct {
 	min, max int
 	rate     float64
+}
+
+// mihomo's weakly typed decoder also accepted quoted integers in v1 templates.
+func legacyPercent(v any) (int, bool) {
+	if s, ok := v.(string); ok {
+		n, err := strconv.ParseInt(s, 0, 32)
+		return int(n), err == nil
+	}
+	return toInt(v)
 }
 
 // Old templates stay editable without rewriting stored keys. Since 1.19.36
@@ -33,14 +43,14 @@ func sudokuPadding(t Template) (paddingBounds, error) {
 	// Match v1.19.35 ResolvePadding when only one legacy bound was set.
 	lo, hi := 10, 30
 	if hasMin {
-		n, ok := toInt(rawMin)
+		n, ok := legacyPercent(rawMin)
 		if !ok || n < 0 || n > 100 {
 			return paddingBounds{}, fail("sudoku_padding", "padding-min")
 		}
 		lo, hi = n, max(n, hi)
 	}
 	if hasMax {
-		n, ok := toInt(rawMax)
+		n, ok := legacyPercent(rawMax)
 		if !ok || n < 0 || n > 100 || (hasMin && n < lo) {
 			return paddingBounds{}, fail("sudoku_padding", "padding-max")
 		}
