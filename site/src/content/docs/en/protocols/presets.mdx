@@ -3,7 +3,9 @@ title: Protocol presets
 description: Every Hikari protocol, its default port, which apps receive it, and the main settings.
 ---
 
-The **Protocols** section holds the protocols clients use to reach your nodes. Add a new one from a preset with the **Add** button: keys, passwords and certificates are created for you, and all you pick is the node and, if you like, the port.
+In **Protocols**, choose a node, click **Add** and select a preset. Hikari generates the keys and passwords. Leave the port blank to try the preset’s default port and pick an available one if necessary.
+
+The panel shows the node’s mihomo version and the client requirements. If the node’s core is too old, update the node or choose another protocol. If the version is unknown or the node is offline, you can save the settings with a warning. Check the connection status after the node syncs.
 
 ## List
 
@@ -68,9 +70,15 @@ Choose **HTTPS** (`naive`) for TCP or **QUIC** (`naive_quic`) for UDP. To offer 
 
 Both presets carry the app’s UDP traffic inside the tunnel using UoT v2. HTTPS only needs a TCP port open. Hikari gives each user its own username and password, enabling per-user traffic accounting and limits. Use a public or self-signed [node certificate](/Hikari/en/start/domain/#node-certificate).
 
+Switch between HTTPS and QUIC in the NaiveProxy form. For QUIC, choose a congestion controller. BBR lets you set the initial window in packets. BBR and BBR Meta v2 also support profiles. Switching to HTTPS clears the QUIC settings.
+
+You can replace the certificate in the same form. **Certificate changes affect all TLS connections on the node** and apply separately, even if you cancel the protocol edit. If NaiveProxy is missing from a subscription, open the user’s card and select **Check subscription**. The report distinguishes unavailable certificates, mismatched fingerprints, untrusted issuers and incorrect server names.
+
 ## Sudoku
 
 **Sudoku v2** (`sudoku_v2`) supports individual keys and per-user traffic accounting. To keep older clients connected, leave v1 in place and add v2 as a separate connection. If port 7443 is in use, the panel picks a free port. Check that the selected port is open for the required networks.
+
+Use the form to set the transport, connection count, padding rate and encoding table. HTTPMask requires a mode with TCP. Selecting UDP only turns HTTPMask off.
 
 Set `type: sudoku-v2` in the Hikari template. The panel generates the mihomo configuration with `type: sudoku` and the appropriate credentials. You can edit the following fields at the top level of the preset’s YAML.
 
@@ -82,9 +90,21 @@ Set `type: sudoku-v2` in the Hikari template. The panel generates the mihomo con
 
 ## Snell
 
-The `snell` preset still creates Snell v3. For v6, select `snell_v6`. In the v6 YAML, choose `mode: default` or `mode: unshaped` and optionally add `udp: true` to carry UDP traffic over TCP. For v4 or v5, change `version` in a v3 template.
+The `snell` and `snell_v6` presets start with v3 and v6 respectively. Select any version from 1 to 6 in the form. From v3 onward you can carry UDP over TCP. Version 6 offers `default` and `unshaped` modes. Switching to an earlier version removes the mode and client ID.
 
 In v6, `mikan.client.userkey` sets a client identifier of up to 255 bytes. Authentication still uses the shared `psk`. With `userkey`, the app must run mihomo 1.19.35 or later.
+
+## Copy to another node
+
+If you have multiple nodes, click **Copy** next to a connection. Choose the destination node and check **Enable the copy immediately**. Leave the port blank to reuse the source port if available or automatically select another one. If a Hysteria2 range is busy, enter a new range manually.
+
+The copy gets fresh protocol keys and passwords. User credentials stay the same. Hikari clears address, proxy and shared port 443 overrides, and uses direct routing and the main traffic pool. If you need a different route or pool, leave the copy disabled until you configure it. The source connection keeps running.
+
+## Subscription order
+
+Open **Protocols → Subscription order**. Drag connections across nodes or use the arrows, then select **Save**. After refreshing the subscription, each user sees the connections available to their app. The order does not change access rights or limits.
+
+With manual ordering, new connections appear at the end of the list before external subscriptions. To follow the node order again, select **Restore node order** and save.
 
 ## Connection settings
 
