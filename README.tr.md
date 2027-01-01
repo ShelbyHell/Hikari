@@ -117,7 +117,7 @@ Yardıma ihtiyacın olduğunda geçici erişimi kendin açarsın: Ayarlar → De
 
 ## Protokoller
 
-On yedi protokol, her biri sizin için üretilmiş anahtarlarla hazır bir ön ayar. Abonelik her uygulamaya yalnızca çalıştırabildiğini verir:
+Hikari her ön ayar için anahtarları oluşturur ve aboneliğe yalnızca uygulamanın desteklediği bağlantıları ekler.
 
 | Protokol | Clash uygulamaları<br><sub>mihomo çekirdeği</sub> | Xray uygulamaları<br><sub>Happ, v2RayTun</sub> | sing-box uygulamaları<br><sub>Hiddify, Karing</sub> |
 |---|:---:|:---:|:---:|
@@ -128,18 +128,24 @@ On yedi protokol, her biri sizin için üretilmiş anahtarlarla hazır bir ön a
 | Trojan · REALITY | ✅ | ✅ | ✅ |
 | VLESS · TLS · XHTTP | ✅ | ✅ | — |
 | VLESS · TLS · Vision | ✅ | ✅ | ✅ |
+| VLESS · TLS · WebSocket | ✅ | ✅ | ✅ |
 | Hysteria2 | ✅ | ✅ | ✅ |
+| Hysteria2 · Gecko | ✅ 1.19.26+ | — | — |
 | TUIC v5 | ✅ | — | ✅ |
 | AnyTLS | ✅ | — | ✅ |
 | TrustTunnel | ✅ | — | — |
+| NaiveProxy · HTTPS / QUIC | ✅ 1.19.36+ | — | — |
 | ShadowQUIC | ✅ | — | — |
 | Mieru | ✅ | — | — |
 | Shadowsocks-2022 ¹ | ✅ | ✅ | ✅ |
-| Sudoku ¹ | ✅ | — | — |
-| Snell ¹ | ✅ | — | — |
+| Sudoku v1 ¹ | ✅ 1.19.17+ | — | — |
+| Sudoku v2 | ✅ 1.19.36+ | — | — |
+| Snell v3 ¹ | ✅ | — | — |
+| Snell v4 / v5 ¹ | ✅ 1.19.26+ | — | — |
+| Snell v6 ¹ | ✅ 1.19.34+ | — | — |
 | VMess (özel yapılandırma) | ✅ | ✅ | ✅ |
 
-<sub>¹ mihomo'da tüm kullanıcılar için tek anahtar vardır: bu protokollerde kullanıcı bazında sayım ve sınır yoktur. Yeni protokoller Clash uygulamalarına yalnızca çekirdekleri yeterince yeniyse gönderilir.</sub>
+<sub>¹ Bu ön ayarlarda herkes aynı anahtarı kullanır. Kullanıcı başına trafik takibi ve kota uygulanamaz. NaiveProxy ve Sudoku v2 her kullanıcıya ayrı erişim bilgileri verir. Clash sütunundaki sürümler uygulamanın mihomo çekirdeğini belirtir. <code>userkey</code> etkin Snell v6 için 1.19.35 veya üstü gerekir.</sub>
 
 ## Nasıl çalışır
 

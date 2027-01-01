@@ -106,6 +106,8 @@ With a public certificate, subscription links carry no pin and no "insecure". Th
 
 Nodes older than the panel cannot get a public certificate: the card says "update the node". They keep working on the pinned self-signed certificate. With it, sing-box apps do not show the node's TLS protocols, and TUIC goes without certificate verification.
 
+NaiveProxy supports public certificates and the node's self-signed certificate. For a self-signed certificate, Hikari includes the public certificate in the profile's `ca` field. The certificate must cover the node's hostname or IP. NaiveProxy profiles do not support certificates issued by a private CA.
+
 The certificate status is shown on the node card, see [Nodes](/Hikari/en/nodes/nodes/#node-certificate).
 
 ## Your own certbot or nginx on port 80

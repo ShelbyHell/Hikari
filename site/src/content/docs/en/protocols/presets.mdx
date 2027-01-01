@@ -24,13 +24,17 @@ The **Protocols** section holds the protocols clients use to reach your nodes. A
 | TrustTunnel | 4443/tcp | Clash apps only; answers a request without a key with 407, so a scanner can tell it is a proxy |
 | ShadowQUIC | 4443/udp | Clash apps only |
 | Mieru | 5443/tcp | Clash apps only |
+| NaiveProxy · HTTPS | 10443/tcp | individual logins and passwords, mihomo 1.19.36+ |
+| NaiveProxy · QUIC | 10443/udp | HTTP/3, individual logins and passwords, mihomo 1.19.36+ |
 | Shadowsocks-2022 | 6443/tcp | one key for everyone |
-| Sudoku | 7443/tcp | one key for everyone, Clash apps only |
-| Snell | 9443/tcp | one key for everyone, Clash apps only |
+| Sudoku v1 | 7443/tcp | shared key, mihomo 1.19.17+ |
+| Sudoku v2 | 7443/tcp and 7443/udp | individual keys, mihomo 1.19.36+ |
+| Snell v3 | 9443/tcp | shared key |
+| Snell v6 | 11443/tcp | shared key, mihomo 1.19.34+ |
 | Own config | | a mihomo listener template in YAML |
 
 :::caution[One-key protocols]
-In mihomo, Shadowsocks-2022, Sudoku and Snell work with a single key for everyone. The node cannot tell users apart, so these protocols have no traffic accounting, limits, device binding or automatic fixes. A disabled or expired user keeps access until the key changes, and the only way to change it is to delete the connection and add it again.
+In Hikari, Shadowsocks-2022, Sudoku v1 and all versions of Snell work with a single key for everyone. The node cannot tell users apart, so these protocols have no traffic accounting, limits, device binding or automatic fixes. A disabled or expired user keeps access until the key changes, and the only way to change it is to delete the connection and add it again.
 :::
 
 ## Who gets what
@@ -50,9 +54,37 @@ The subscription detects the app and sends it only what it can run. The connecti
 | AnyTLS | yes | | Karing |
 | TrustTunnel, ShadowQUIC, Mieru | yes | | |
 | Shadowsocks-2022 | yes | yes | yes |
-| Sudoku, Snell | yes | | |
+| NaiveProxy · HTTPS / QUIC, Sudoku v2 | 1.19.36+ | | |
+| Sudoku v1 | 1.19.17+ | | |
+| Snell v3 | yes | | |
+| Snell v4 / v5 | 1.19.26+ | | |
+| Snell v6 | 1.19.34+ (1.19.35+ with `userkey`) | | |
 
-A Clash app gets the newer protocols only if it reports a recent enough core version: for example, Gecko needs mihomo 1.19.26+ and ShadowQUIC 1.19.29+. If the app doesn't report a version, these protocols are not sent to it.
+Versions in the table refer to the app’s mihomo core. If Hikari cannot determine the version, it omits connections that require a recent core. For example, Hysteria2 with Gecko needs 1.19.26+ and ShadowQUIC needs 1.19.29+.
+
+## NaiveProxy
+
+Choose **HTTPS** (`naive`) for TCP or **QUIC** (`naive_quic`) for UDP. To offer both, add two connections. They can share a port number if it is free on both networks. In YAML, both use `type: naive` with a single network in `network`, either `[tcp]` or `[udp]`.
+
+Both presets carry the app’s UDP traffic inside the tunnel using UoT v2. HTTPS only needs a TCP port open. Hikari gives each user its own username and password, enabling per-user traffic accounting and limits. Use a public or self-signed [node certificate](/Hikari/en/start/domain/#node-certificate).
+
+## Sudoku
+
+**Sudoku v2** (`sudoku_v2`) supports individual keys and per-user traffic accounting. To keep older clients connected, leave v1 in place and add v2 as a separate connection. If port 7443 is in use, the panel picks a free port. Check that the selected port is open for the required networks.
+
+Set `type: sudoku-v2` in the Hikari template. The panel generates the mihomo configuration with `type: sudoku` and the appropriate credentials. You can edit the following fields at the top level of the preset’s YAML.
+
+- `udp-mode: "on"` uses TCP and UDP on the same port by default. The `"off"` mode carries all traffic over TCP, while `"force"` uses only UDP. Quote these values in YAML.
+- `conns` sets the client session pool size from 1 to 65535. The default is 2.
+- `table-type` accepts `prefer_ascii` or `prefer_entropy`. HTTPMask is off by default. To enable it, set `httpmask: {disable: false}` in a mode that supports TCP.
+
+**Sudoku v1** (`sudoku`) keeps its shared key. Hikari translates existing padding settings when generating configurations. For example, with `padding-min: 2` and `padding-max: 7`, older clients retain the 2–7% range while mihomo 1.19.36+ uses `padding-rate: 0.07` for a 0–7% range. In new templates, use `padding-rate` between 0 and 1 and omit the legacy fields.
+
+## Snell
+
+The `snell` preset still creates Snell v3. For v6, select `snell_v6`. In the v6 YAML, choose `mode: default` or `mode: unshaped` and optionally add `udp: true` to carry UDP traffic over TCP. For v4 or v5, change `version` in a v3 template.
+
+In v6, `mikan.client.userkey` sets a client identifier of up to 255 bytes. Authentication still uses the shared `psk`. With `userkey`, the app must run mihomo 1.19.35 or later.
 
 ## Connection settings
 
@@ -70,7 +102,7 @@ The **Configure** button opens the tabs "Main", "Masking" (XHTTP only) and "Conf
 
 ## Own config
 
-The "Own config" preset opens a YAML editor with a mihomo listener of type vless, vmess, trojan, hysteria2, tuic or anytls. Hikari fills in the name, port, address, users and certificate itself. The "Check" button validates the config before saving.
+In the "Own config" preset, enter a connection type and its settings in YAML. You can select the types listed above or `vmess`. Hikari fills in the name, port, address, users and certificate. The "Check" button validates the config before saving.
 
 ## From the command line
 

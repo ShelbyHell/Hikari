@@ -118,7 +118,7 @@ Si necesitas ayuda, tú mismo abres un acceso temporal: Ajustes → Soporte, por
 
 ## Protocolos
 
-Diecisiete protocolos, cada uno un preset con las claves generadas por ti. La suscripción da a cada app solo lo que ejecuta:
+Hikari genera las claves de cada preset e incluye en la suscripción solo las conexiones compatibles con la aplicación.
 
 | Protocolo | Apps Clash<br><sub>núcleo mihomo</sub> | Apps Xray<br><sub>Happ, v2RayTun</sub> | Apps sing-box<br><sub>Hiddify, Karing</sub> |
 |---|:---:|:---:|:---:|
@@ -129,18 +129,24 @@ Diecisiete protocolos, cada uno un preset con las claves generadas por ti. La su
 | Trojan · REALITY | ✅ | ✅ | ✅ |
 | VLESS · TLS · XHTTP | ✅ | ✅ | — |
 | VLESS · TLS · Vision | ✅ | ✅ | ✅ |
+| VLESS · TLS · WebSocket | ✅ | ✅ | ✅ |
 | Hysteria2 | ✅ | ✅ | ✅ |
+| Hysteria2 · Gecko | ✅ 1.19.26+ | — | — |
 | TUIC v5 | ✅ | — | ✅ |
 | AnyTLS | ✅ | — | ✅ |
 | TrustTunnel | ✅ | — | — |
+| NaiveProxy · HTTPS / QUIC | ✅ 1.19.36+ | — | — |
 | ShadowQUIC | ✅ | — | — |
 | Mieru | ✅ | — | — |
 | Shadowsocks-2022 ¹ | ✅ | ✅ | ✅ |
-| Sudoku ¹ | ✅ | — | — |
-| Snell ¹ | ✅ | — | — |
+| Sudoku v1 ¹ | ✅ 1.19.17+ | — | — |
+| Sudoku v2 | ✅ 1.19.36+ | — | — |
+| Snell v3 ¹ | ✅ | — | — |
+| Snell v4 / v5 ¹ | ✅ 1.19.26+ | — | — |
+| Snell v6 ¹ | ✅ 1.19.34+ | — | — |
 | VMess (configuración propia) | ✅ | ✅ | ✅ |
 
-<sub>¹ Una sola clave para todos los usuarios en mihomo: en estos protocolos no hay contabilidad ni límites por usuario. Los protocolos más nuevos se envían a las apps Clash solo cuando su núcleo es lo bastante reciente.</sub>
+<sub>¹ Estos presets comparten una clave entre todos los usuarios, lo que impide medir o limitar el tráfico por usuario. NaiveProxy y Sudoku v2 usan credenciales individuales. Las versiones de la columna Clash corresponden al núcleo mihomo de la aplicación. Snell v6 con <code>userkey</code> requiere la versión 1.19.35 o posterior.</sub>
 
 ## Cómo funciona
 

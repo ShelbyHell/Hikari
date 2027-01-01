@@ -51,7 +51,7 @@ import { Steps } from '@astrojs/starlight/components';
 - **WARP**: выход в интернет через Cloudflare, см. [WARP](/Hikari/nodes/warp/).
 - **Каскад**: куда нода выпускает трафик других нод, см. [Каскады](/Hikari/nodes/cascades/).
 - **Скорость**: проверка канала ноды.
-- **Сертификат**: свой TLS-сертификат для Hysteria2, TUIC, AnyTLS, TrustTunnel и VLESS TLS. Он главнее публичного, см. [Домен и сертификаты](/Hikari/start/domain/#сертификат-ноды).
+- **Сертификат** позволяет загрузить свой TLS-сертификат для Hysteria2, TUIC, AnyTLS, TrustTunnel, NaiveProxy и VLESS TLS. Он имеет приоритет над автоматически выпущенным. См. [Домен и сертификаты](/Hikari/start/domain/#сертификат-ноды).
 - **Удалить**: убирает ноду из панели. Сам сервер чистит `hikari uninstall` на нём. Ноду, через которую идёт каскад или связь бота с Telegram, удалить нельзя, пока она используется.
 
 ## Сертификат ноды

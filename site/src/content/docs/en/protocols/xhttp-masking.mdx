@@ -3,7 +3,9 @@ title: XHTTP masking
 description: The "Masking" tab for VLESS XHTTP, the ready-made sets and what they change.
 ---
 
-VLESS · REALITY · XHTTP and XHTTP · PQ connections have a **Masking** tab. It changes the traffic pattern: padding, how data is uploaded, and how apps reuse connections. The settings reach apps through the subscription.
+VLESS connections using XHTTP (REALITY, REALITY · PQ and TLS) have a **Masking** tab. It controls padding, uploads, connection reuse and the HTTP/2 receive window. Apps receive the settings through the subscription.
+
+Hikari sets `udp: false` for XHTTP in mihomo profiles. If your apps need UDP for calls or QUIC, add a [connection that supports UDP](/Hikari/en/protocols/presets/) such as Hysteria2 to the subscription.
 
 ## Ready sets
 
@@ -27,4 +29,17 @@ Padding obfuscation and a different upload method work only in new apps: Happ an
 - **Upload**: the method, chunk size and largest request.
 - **App connections**: streams per connection, connections at once (instead of streams, not together with them), how many times a connection is reused, requests per connection, connection lifetime, pause between requests.
 
-The panel won't save REALITY over WebSocket. If XHTTP is selected in a Clash app, UDP (calls, QUIC) also goes through the tunnel.
+## HTTP/2 receive window
+
+In **HTTP/2 receive window per stream, bytes**, enter a whole number from 0 to 2147483647. Leave it blank or enter `0` to use the default. On fast links with high latency, a larger window may improve downloads at the cost of more memory when multiple streams are active.
+
+For an 8 MiB window, enter `8388608`. The equivalent client setting in a [connection template](/Hikari/en/protocols/presets/) looks like this.
+
+```yaml
+mikan:
+  client:
+    xhttp:
+      max-receive-buffer-per-stream: 8388608
+```
+
+The subscription adds the option to `xhttp-opts` only for apps running mihomo 1.19.35 or later. For older or unknown core versions and for Xray links, Hikari keeps the connection and omits the option.

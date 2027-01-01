@@ -51,7 +51,7 @@ The **Certificate** row shows which certificate is in use right now: a public on
 - **WARP**: exit to the internet through Cloudflare, see [WARP](/Hikari/en/nodes/warp/).
 - **Cascade**: where the node sends other nodes' traffic, see [Cascades](/Hikari/en/nodes/cascades/).
 - **Speed**: a check of the node's connection.
-- **Certificate**: your own TLS certificate for Hysteria2, TUIC, AnyTLS, TrustTunnel and VLESS TLS. It wins over the public one, see [Domain and certificates](/Hikari/en/start/domain/#node-certificate).
+- **Certificate** lets you upload your own TLS certificate for Hysteria2, TUIC, AnyTLS, TrustTunnel, NaiveProxy and VLESS TLS. It takes priority over the automatically issued certificate. See [Domain and certificates](/Hikari/en/start/domain/#node-certificate).
 - **Delete**: removes the node from the panel. The server itself is cleaned with `hikari uninstall` on it. A node that carries a cascade or the bot's connection to Telegram cannot be deleted while it is in use.
 
 ## Node certificate

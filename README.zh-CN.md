@@ -115,7 +115,7 @@ Go 和 PostgreSQL，三个小容器。在带客户端的实际运行服务器上
 
 ## 协议
 
-十七种协议，每种都是预设，密钥自动生成。订阅只给每个应用下发它能运行的协议：
+Hikari 自动生成预设所需的密钥，并通过订阅仅下发应用支持的连接。
 
 | 协议 | Clash 类应用<br><sub>mihomo 内核</sub> | Xray 类应用<br><sub>Happ, v2RayTun</sub> | sing-box 类应用<br><sub>Hiddify, Karing</sub> |
 |---|:---:|:---:|:---:|
@@ -126,18 +126,24 @@ Go 和 PostgreSQL，三个小容器。在带客户端的实际运行服务器上
 | Trojan · REALITY | ✅ | ✅ | ✅ |
 | VLESS · TLS · XHTTP | ✅ | ✅ | — |
 | VLESS · TLS · Vision | ✅ | ✅ | ✅ |
+| VLESS · TLS · WebSocket | ✅ | ✅ | ✅ |
 | Hysteria2 | ✅ | ✅ | ✅ |
+| Hysteria2 · Gecko | ✅ 1.19.26+ | — | — |
 | TUIC v5 | ✅ | — | ✅ |
 | AnyTLS | ✅ | — | ✅ |
 | TrustTunnel | ✅ | — | — |
+| NaiveProxy · HTTPS / QUIC | ✅ 1.19.36+ | — | — |
 | ShadowQUIC | ✅ | — | — |
 | Mieru | ✅ | — | — |
 | Shadowsocks-2022 ¹ | ✅ | ✅ | ✅ |
-| Sudoku ¹ | ✅ | — | — |
-| Snell ¹ | ✅ | — | — |
+| Sudoku v1 ¹ | ✅ 1.19.17+ | — | — |
+| Sudoku v2 | ✅ 1.19.36+ | — | — |
+| Snell v3 ¹ | ✅ | — | — |
+| Snell v4 / v5 ¹ | ✅ 1.19.26+ | — | — |
+| Snell v6 ¹ | ✅ 1.19.34+ | — | — |
 | VMess（自定义配置） | ✅ | ✅ | ✅ |
 
-<sub>¹ 在 mihomo 中所有用户共用一个密钥，因此这些协议没有按用户的计量和限制。较新的协议只会在 Clash 类应用的内核足够新时才下发给它们。</sub>
+<sub>¹ 这些预设的所有用户共用一个密钥，因此无法按用户统计流量或设置限额。NaiveProxy 和 Sudoku v2 为每位用户提供独立凭据。Clash 列中的版本号指应用内置的 mihomo 内核版本。启用 <code>userkey</code> 的 Snell v6 需要 1.19.35 或更高版本。</sub>
 
 ## 工作原理
 
