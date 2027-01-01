@@ -81,7 +81,7 @@ var rules = map[string]rule{
 		"max-idle-time", "cwnd", "bbr-profile", "max-datagram-frame-size", "recv-window-conn", "recv-window", "disable-mtu-discovery"}, network: "udp"},
 	"mieru":       {keys: []string{"transport"}, network: "tcp"},
 	"shadowsocks": {keys: []string{"cipher", "password"}, network: "tcp", shared: true},
-	"sudoku": {keys: []string{"key", "aead-method", "padding-min", "padding-max", "table-type", "handshake-timeout", "enable-pure-downlink", "httpmask"},
+	"sudoku": {keys: []string{"key", "aead-method", "padding-min", "padding-max", "padding-rate", "table-type", "handshake-timeout", "enable-pure-downlink", "httpmask"},
 		network: "tcp", shared: true},
 	"snell": {keys: []string{"psk", "version", "obfs-opts"}, network: "tcp", shared: true},
 }

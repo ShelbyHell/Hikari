@@ -221,6 +221,7 @@
       "ss_cipher": "Только методы Shadowsocks-2022: 2022-blake3-aes-128-gcm, 2022-blake3-aes-256-gcm или 2022-blake3-chacha20-poly1305",
       "ss_password": "Ключ: base64 из 16 байт для aes-128 или 32 байт для остальных методов",
       "sudoku_key": "Нужен ключ key",
+      "sudoku_padding": "Укажите padding-rate от 0 до 1 или старые границы padding-min и padding-max от 0 до 100 в порядке возрастания",
       "sudoku_aead": "aead-method: chacha20-poly1305 или aes-128-gcm",
       "snell_psk": "Нужен ключ psk",
       "snell_version": "Версия Snell от 1 до 4",

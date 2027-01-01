@@ -66,6 +66,9 @@ func validateExtra(t Template, o Options) error {
 		if t.str("key") == "" {
 			return fail("sudoku_key", "key")
 		}
+		if _, err := sudokuPadding(t); err != nil {
+			return err
+		}
 		if m := t.str("aead-method"); t["aead-method"] != nil && m != "chacha20-poly1305" && m != "aes-128-gcm" {
 			return fail("sudoku_aead", "aead-method")
 		}
@@ -110,6 +113,11 @@ func validateExtra(t Template, o Options) error {
 // listenerExtra fills in what the node decides for the newer types.
 func listenerExtra(t Template, l map[string]any) {
 	switch t.Type() {
+	case "sudoku":
+		padding, _ := sudokuPadding(t) // validated before rendering
+		delete(l, "padding-min")
+		delete(l, "padding-max")
+		l["padding-rate"] = padding.rate
 	case "trusttunnel":
 		l["network"] = []any{"tcp"} // HTTP/2; HTTP/3 would take the UDP port too
 	case "mieru":
@@ -178,11 +186,10 @@ func (c *clientBuilder) finishExtra() (Client, bool) {
 		if m := c.t.str("aead-method"); m != "" {
 			c.y["aead-method"] = m
 		}
-		for _, k := range []string{"padding-min", "padding-max"} {
-			if n, ok := toInt(c.t[k]); ok {
-				c.y[k] = n
-			}
-		}
+		// v1 clients before 1.19.36 only read the two integer bounds.
+		padding, _ := sudokuPadding(c.t)
+		c.y["padding-min"], c.y["padding-max"] = padding.min, padding.max
+		c.y["padding-rate"] = padding.rate
 		if tt := c.t.str("table-type"); tt != "" {
 			c.y["table-type"] = tt
 		}

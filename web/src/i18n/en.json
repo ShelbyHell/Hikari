@@ -221,6 +221,7 @@
       "ss_cipher": "Shadowsocks-2022 methods only: 2022-blake3-aes-128-gcm, 2022-blake3-aes-256-gcm or 2022-blake3-chacha20-poly1305",
       "ss_password": "The key is base64 of 16 bytes for aes-128, 32 bytes for the other methods",
       "sudoku_key": "A key is required",
+      "sudoku_padding": "Use padding-rate from 0 to 1 or the legacy padding-min and padding-max percentages from 0 to 100 in ascending order",
       "sudoku_aead": "aead-method: chacha20-poly1305 or aes-128-gcm",
       "snell_psk": "A psk is required",
       "snell_version": "Snell version is 1 to 4",

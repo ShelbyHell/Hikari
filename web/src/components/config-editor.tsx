@@ -23,7 +23,7 @@ const TOP: Record<string, string[]> = {
   shadowquic: ["jls-upstream", "alpn", "quic-versions", "congestion-controller", "up", "down", "max-idle-time", "cwnd", "bbr-profile"],
   mieru: ["transport"],
   shadowsocks: ["cipher", "password"],
-  sudoku: ["key", "aead-method", "padding-min", "padding-max", "table-type", "httpmask"],
+  sudoku: ["key", "aead-method", "padding-rate", "table-type", "httpmask"],
   snell: ["psk", "version", "obfs-opts"],
 };
 const NESTED: Record<string, string[]> = {
