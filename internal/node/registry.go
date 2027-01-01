@@ -2,6 +2,7 @@ package node
 
 import (
 	"context"
+	"maps"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -319,8 +320,7 @@ func (r *Registry) lookup(key string) *slot {
 
 // SetShared names the listeners whose clients carry no user: one key for everyone
 // (Shadowsocks-2022, Sudoku, Snell). Their connections go through without a policy or
-// limits, and are not counted: no user owns the traffic and the panel has no use for a
-// listener's total.
+// limits. Only the number of open TCP streams is available for these listeners.
 func (r *Registry) SetShared(names []string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -451,6 +451,34 @@ func (r *Registry) Activity() nodeapi.Activity {
 		a, b := out.Clients[i], out.Clients[j]
 		return a.Slot < b.Slot || a.Slot == b.Slot && a.IP < b.IP
 	})
+	return out
+}
+
+// ProtocolActivity leaves billing, device release and automatic fixes untouched.
+func (r *Registry) ProtocolActivity() nodeapi.ProtocolActivity {
+	r.mu.RLock()
+	slots := values(r.byName)
+	shared := maps.Clone(r.shared)
+	r.mu.RUnlock()
+	out := nodeapi.ProtocolActivity{ByInbound: map[string]map[string]int{}, Shared: map[string]int{}}
+	cutoff := r.now().Add(-nodeapi.ProtocolWindow)
+	for _, s := range slots {
+		s.mu.Lock()
+		for k, t := range s.seen {
+			if !t.Before(cutoff) {
+				out.Record(k.inbound, s.name, 0)
+			}
+		}
+		for c := range s.conns {
+			out.Record(c.inName, s.name, 1)
+		}
+		s.mu.Unlock()
+	}
+	for name, s := range shared {
+		s.mu.Lock()
+		out.Shared[name] = len(s.conns)
+		s.mu.Unlock()
+	}
 	return out
 }
 

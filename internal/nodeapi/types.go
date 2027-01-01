@@ -386,6 +386,24 @@ type ClientActivity struct {
 	Seen map[string]int64 `json:"seen"` // inbound name → unix time of the last admitted connection
 }
 
+const ProtocolWindow = 5 * time.Minute
+
+// ProtocolActivity is the IP-free view of activity for the panel. A slot appears
+// once per inbound if admitted during ProtocolWindow or still holding TCP streams.
+// Zero means recent activity without an open stream, including UDP.
+type ProtocolActivity struct {
+	ByInbound  map[string]map[string]int `json:"by_inbound"` // inbound → slot → open TCP streams
+	Shared     map[string]int            `json:"shared"`     // inbound → open TCP streams, no identities
+	RecentOnly bool                      `json:"-"`          // older nodes only report recent admissions
+}
+
+func (a *ProtocolActivity) Record(inbound, slot string, streams int) {
+	if a.ByInbound[inbound] == nil {
+		a.ByInbound[inbound] = map[string]int{}
+	}
+	a.ByInbound[inbound][slot] += streams
+}
+
 // TargetCheckRequest asks the node to test a REALITY target from its own network: the
 // node is the one that dials it for every client handshake.
 type TargetCheckRequest struct {

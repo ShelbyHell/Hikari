@@ -208,6 +208,34 @@ func (c *Client) Activity(ctx context.Context) (Activity, error) {
 	return r, err
 }
 
+func (c *Client) ProtocolActivity(ctx context.Context) (ProtocolActivity, error) {
+	var r struct {
+		ProtocolActivity
+		Activity
+	}
+	if err := c.do(ctx, http.MethodGet, "/v1/activity?view=protocols", nil, &r, 10*time.Second); err != nil {
+		return ProtocolActivity{}, err
+	}
+	if r.ByInbound != nil {
+		return r.ProtocolActivity, nil
+	}
+	// Older nodes ignore the query and return the normal activity view. Keep
+	// only distinct slot names, never infer device or stream counts from IPs.
+	if r.Clients == nil {
+		return ProtocolActivity{}, ErrUnavailable
+	}
+	out := ProtocolActivity{ByInbound: map[string]map[string]int{}, RecentOnly: true}
+	now := time.Now()
+	for _, client := range r.Clients {
+		for name, seen := range client.Seen {
+			if seen >= now.Add(-ProtocolWindow).Unix() && seen <= now.Unix() {
+				out.Record(name, client.Slot, 0)
+			}
+		}
+	}
+	return out, nil
+}
+
 func (c *Client) CheckTarget(ctx context.Context, req TargetCheckRequest) (TargetResult, error) {
 	var r TargetResult
 	err := c.do(ctx, http.MethodPost, "/v1/targets/check", req, &r, 20*time.Second)

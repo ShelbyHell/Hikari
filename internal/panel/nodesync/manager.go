@@ -372,6 +372,16 @@ func (m *Manager) Activity(ctx context.Context, id int64) (nodeapi.Activity, err
 	return c.Activity(ctx)
 }
 
+func (m *Manager) ProtocolActivity(ctx context.Context, id int64) (nodeapi.ProtocolActivity, error) {
+	c, err := clientOf[interface {
+		ProtocolActivity(context.Context) (nodeapi.ProtocolActivity, error)
+	}](m, id)
+	if err != nil {
+		return nodeapi.ProtocolActivity{}, err
+	}
+	return c.ProtocolActivity(ctx)
+}
+
 // CheckTarget tests a REALITY target from the node that dials it.
 func (m *Manager) CheckTarget(ctx context.Context, id int64, req nodeapi.TargetCheckRequest) (nodeapi.TargetResult, error) {
 	c, err := clientOf[interface {

@@ -1303,6 +1303,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{id}/protocol-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Активные пользователи и привязанные устройства по протоколам ноды */
+        get: operations["node-protocol-stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{id}/relay-latencies": {
         parameters: {
             query?: never;
@@ -4326,6 +4343,49 @@ export interface components {
             key: string;
             node: components["schemas"]["NodeInfo"];
         };
+        NodeProtocolRow: {
+            /**
+             * Format: int64
+             * @description Уникальные ключи привязанных устройств
+             */
+            devices?: number;
+            /** @description Тип протокола, все включённые подключения этого типа вместе */
+            protocol: string;
+            /** @description Один ключ для всех пользователей */
+            shared: boolean;
+            /**
+             * Format: int64
+             * @description Открытые TCP-потоки, в том числе внутри туннелей
+             */
+            tcp?: number;
+            /**
+             * Format: int64
+             * @description Уникальные пользователи с индивидуальными ключами
+             */
+            users?: number;
+        };
+        NodeProtocolStatsOutputBody: {
+            /**
+             * Format: date-time
+             * @description Когда панель получила наблюдения
+             */
+            at?: string;
+            items: components["schemas"]["NodeProtocolRow"][];
+            /**
+             * @description recent_only — только недавние подключения, без открытых TCP-потоков
+             * @enum {string}
+             */
+            status: "ok" | "recent_only" | "node_too_old" | "node_unavailable";
+            /** @description Уникальные пользователи и устройства по всем протоколам и сумма TCP-потоков */
+            total: components["schemas"]["ProtocolCounts"];
+            /** @description Часть ключей уже не принадлежит пользователям панели и исключена из числа пользователей и устройств */
+            unmapped: boolean;
+            /**
+             * Format: int64
+             * @description Период учёта новых TCP-потоков и UDP-пакетов. Открытые TCP-потоки учитываются независимо от возраста.
+             */
+            window_seconds: number;
+        };
         NodeShare: {
             /**
              * Format: int64
@@ -5300,6 +5360,23 @@ export interface components {
             promo_codes: number;
             /** Format: int64 */
             successful_activations: number;
+        };
+        ProtocolCounts: {
+            /**
+             * Format: int64
+             * @description Уникальные ключи привязанных устройств
+             */
+            devices?: number;
+            /**
+             * Format: int64
+             * @description Открытые TCP-потоки, в том числе внутри туннелей
+             */
+            tcp?: number;
+            /**
+             * Format: int64
+             * @description Уникальные пользователи с индивидуальными ключами
+             */
+            users?: number;
         };
         ProtocolTuning: {
             naive?: components["schemas"]["NaiveTuning"];
@@ -9780,6 +9857,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeKeyOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "node-protocol-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeProtocolStatsOutputBody"];
                 };
             };
             /** @description Error */

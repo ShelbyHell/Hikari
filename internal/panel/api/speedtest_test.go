@@ -21,6 +21,7 @@ import (
 
 type speedNodes struct {
 	NodeRuntime
+	activity  nodeapi.ProtocolActivity
 	latencies []nodeapi.RelayLatency
 	res       nodeapi.SpeedTest
 	err       error

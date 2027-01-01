@@ -124,6 +124,7 @@ type orderNodesInput struct {
 }
 
 func (h *handlers) registerNodes() {
+	huma.Register(h.api, huma.Operation{OperationID: "node-protocol-stats", Method: http.MethodGet, Path: "/api/v1/nodes/{id}/protocol-stats", Summary: "Активные пользователи и привязанные устройства по протоколам ноды", Tags: []string{"node"}}, h.nodeProtocolStats)
 	huma.Register(h.api, huma.Operation{OperationID: "list-nodes", Method: http.MethodGet, Path: "/api/v1/nodes", Summary: "Ноды", Tags: []string{"node"}}, h.listNodes)
 	huma.Register(h.api, huma.Operation{OperationID: "create-node", Metadata: sessionOnly, Extensions: sessionOnlyExt, Method: http.MethodPost, Path: "/api/v1/nodes", Summary: "Добавить ноду", Tags: []string{"node"}, DefaultStatus: http.StatusCreated}, h.createNode)
 	huma.Register(h.api, huma.Operation{OperationID: "update-node", Metadata: sessionOnly, Extensions: sessionOnlyExt, Method: http.MethodPatch, Path: "/api/v1/nodes/{id}", Summary: "Изменить ноду", Tags: []string{"node"}}, h.updateNode)

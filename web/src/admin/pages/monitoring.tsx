@@ -9,6 +9,7 @@ import { PageHeader, Segmented, Skeleton } from "../../components/ui";
 import { t } from "../../i18n";
 import { ago, bytes, dateShort, num, time } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
+import { NodeProtocolStats } from "./node-protocol-stats";
 import { NodeStatus } from "./node-status";
 
 type Point = Schemas["NodeHistoryPoint"];
@@ -51,6 +52,7 @@ export function MonitoringPage() {
               </div>
               <NodeHistory key={node.id + range} node={node} range={range} />
               <RelayLatencies source={node} nodes={list} />
+              <NodeProtocolStats nodeId={node.id} />
             </div>
           );
         }}

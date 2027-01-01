@@ -159,6 +159,10 @@ func Handler(e *Engine, log *slog.Logger) http.Handler {
 		writeJSON(w, http.StatusOK, res)
 	})
 	mux.HandleFunc("GET /v1/activity", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("view") == "protocols" {
+			writeJSON(w, http.StatusOK, e.Reg.ProtocolActivity())
+			return
+		}
 		writeJSON(w, http.StatusOK, e.Reg.Activity())
 	})
 	mux.HandleFunc("GET /v1/torrents", func(w http.ResponseWriter, r *http.Request) {

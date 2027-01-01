@@ -835,6 +835,22 @@
     "step7d": "1 hour",
     "step30d": "6 hours"
   },
+  "nodeProtocols": {
+    "title": "Active users by protocol",
+    "refresh": "Refresh",
+    "total": "Node total",
+    "users": "Users",
+    "devices": "Devices",
+    "tcp": "Open TCP",
+    "hint": "Includes users with open TCP streams and anyone who opened a stream or sent a UDP packet in the last {minutes} min. Open TCP counts streams inside tunnels.",
+    "legacy": "This node only reports new TCP or UDP activity in the last {minutes} min. Update the node to include open TCP streams.",
+    "unique": "Each user counts once per protocol and once in the node total. Devices count distinct bound device keys.",
+    "shared": "Shared keys do not identify individual users or devices. A dash means this count is unavailable.",
+    "unmapped": "Some keys could not be matched to an account. The user and device counts exclude them.",
+    "old": "Update the node to see activity by protocol.",
+    "offline": "The node did not return activity data. Check the connection and refresh.",
+    "empty": "This node has no enabled protocols."
+  },
   "nodeTraffic": {
     "title": "Node traffic",
     "button": "Traffic",
