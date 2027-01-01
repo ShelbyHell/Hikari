@@ -3,6 +3,24 @@
 Each release has a section in English and in Russian; the release workflow puts them in
 the signed manifest, and the panel shows the one in its language.
 
+## 0.5.1.5-rc.2
+### en
+- **Copy connections between nodes** from the Protocols page. Hikari generates fresh protocol keys and passwords and can pick a free port. The copy uses the destination node’s certificate, direct routing and the main traffic pool. You can leave it disabled while you adjust the settings.
+- **Subscription order** lets you mix connections from different nodes by dragging them or using the arrows. You can restore the node order at any time. External subscriptions stay at the end.
+- **Sudoku v2** now has controls for TCP and UDP, HTTPMask, session count, padding rate and encoding table. Selecting UDP-only mode turns off HTTPMask.
+- **Snell** lets you select versions 1–6 and enable UDP over TCP from v3 onward. The v6 form also supports the mode and optional `userkey` client ID.
+- **NaiveProxy** lets you switch between HTTPS and QUIC, tune QUIC congestion control and manage the node certificate. Certificate changes apply separately to all TLS connections on that node.
+- **Compatibility checks** show the node’s mihomo version and the minimum client version. The panel blocks incompatible presets on known older cores and warns when the node is offline or its version is unknown.
+- **Subscription diagnostics** now distinguish invalid ports, missing NaiveProxy certificates, fingerprint mismatches, untrusted issuers and server name mismatches.
+### ru
+- **Копирование подключений между нодами** доступно в разделе «Протоколы». Hikari создаёт новые ключи и пароли протокола и может подобрать свободный порт. Копия использует сертификат целевой ноды, прямой выход и основной пул трафика. На время настройки её можно оставить выключенной.
+- **Порядок в подписке** позволяет чередовать подключения разных нод. Перетаскивайте их или используйте стрелки. В любой момент можно вернуть порядок по нодам. Внешние подписки остаются в конце списка.
+- **Sudoku v2** теперь можно настроить в форме. Выберите TCP, UDP или оба транспорта, задайте число соединений, долю padding и таблицу кодирования. Переключатель HTTPMask доступен в режимах с TCP.
+- **Snell** позволяет выбрать версию от 1 до 6 и включить передачу UDP через TCP начиная с v3. Для v6 в форме также доступны режим и необязательный идентификатор клиента `userkey`.
+- **NaiveProxy** позволяет переключаться между HTTPS и QUIC, настраивать управление перегрузкой QUIC и менять сертификат ноды. Смена сертификата сохраняется отдельно и затрагивает все TLS-подключения этой ноды.
+- **Проверка совместимости** показывает версию mihomo на ноде и минимальную версию ядра клиента. Если ядро ноды слишком старое, панель блокирует добавление несовместимого пресета. Если нода недоступна или версия неизвестна, панель показывает предупреждение.
+- **Проверка подписки** теперь различает неверный порт, отсутствие сертификата NaiveProxy, несовпадение отпечатка, недоверенный центр сертификации и несовпадение имени сервера.
+
 ## 0.5.1.5-rc.1
 ### en
 - **mihomo 1.19.36** is now the core version on nodes and in subscription previews. Hikari includes NaiveProxy and Sudoku v2 only in subscriptions for apps reporting mihomo 1.19.36 or later.
