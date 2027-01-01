@@ -46,6 +46,42 @@ func TestDetectApp(t *testing.T) {
 	}
 }
 
+func TestMihomo11936Protocols(t *testing.T) {
+	v1 := proto.Needs{Type: "sudoku"}
+	feeds := []ExternalServer{
+		{Name: "legacy", Mihomo: map[string]any{"type": "sudoku"}},
+		{Name: "personal", Mihomo: map[string]any{"type": "sudoku", "server-key": "public"}},
+		{Name: "https", Mihomo: map[string]any{"type": "naive"}},
+	}
+	for _, tc := range []struct {
+		ua              string
+		legacy, current bool
+	}{
+		{"mihomo/1.19.35", true, false}, {"clash.meta/v1.19.36", true, true},
+		{"mihomo/1.20.0", true, true}, {"Clash-Verge/2.2.3", false, false},
+		{"Stash/2.8.0", false, false}, {"Happ/3", false, false}, {"sing-box v1.14.0", false, false},
+	} {
+		app := DetectApp(tc.ua)
+		if app.Supports(v1) != tc.legacy {
+			t.Errorf("%s: Sudoku v1 support changed", tc.ua)
+		}
+		for _, typ := range []string{"naive", "sudoku-v2"} {
+			n := proto.Needs{Type: typ}
+			if app.Supports(n) != tc.current || app.mihomoMinimum(n) != (Version{1, 19, 36}) {
+				t.Errorf("%s: wrong capability for %s", tc.ua, typ)
+			}
+		}
+		got, err := build(Profile{App: app, External: feeds})
+		want := 1 // Pre-existing third-party entries keep their earlier handling.
+		if tc.current {
+			want = 3
+		}
+		if err != nil || len(got) != want {
+			t.Errorf("%s: external proxies = %d, want %d, error %v", tc.ua, len(got), want, err)
+		}
+	}
+}
+
 func TestSupports(t *testing.T) {
 	xhttp := proto.Needs{Type: "vless", Transport: "xhttp"}
 	pq := proto.Needs{Type: "vless", Transport: "xhttp", Encryption: true}

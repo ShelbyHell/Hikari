@@ -129,9 +129,8 @@ func DetectApp(userAgent string) App {
 // of 2024 go only to a core known to have them: an unknown type fails the profile.
 var mihomoSince = map[string]Version{
 	"anytls": {1, 19, 3}, "mieru": {1, 19, 0}, "sudoku": {1, 19, 17}, "trusttunnel": {1, 19, 21}, "shadowquic": {1, 19, 29},
+	"naive": {1, 19, 36}, "sudoku-v2": {1, 19, 36},
 }
-
-var mihomoNewTypes = map[string]bool{"mieru": true, "sudoku": true, "trusttunnel": true, "shadowquic": true}
 
 // geckoSince is the first mihomo with Hysteria2's Gecko obfuscation. Xray and sing-box
 // got it later than the apps on them can be told apart, so only mihomo apps that name
@@ -143,7 +142,8 @@ var geckoSince = Version{1, 19, 26}
 func (a App) mihomoMinimum(n proto.Needs) Version {
 	known := a.Core.Known()
 	var need Version
-	if known || mihomoNewTypes[n.Type] {
+	// Only AnyTLS predates the compatibility baseline for apps without a version.
+	if known || n.Type != "anytls" {
 		need = mihomoSince[n.Type]
 	}
 	require := func(v Version) {

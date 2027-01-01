@@ -239,6 +239,15 @@ func build(p Profile) ([]proxy, error) {
 		if es.Mihomo == nil {
 			continue
 		}
+		// External feeds already use mihomo's wire format. An older core would
+		// interpret the user's private Sudoku v2 key as a shared v1 key.
+		typ, _ := es.Mihomo["type"].(string)
+		if key, _ := es.Mihomo["server-key"].(string); typ == "sudoku" && key != "" {
+			typ = "sudoku-v2"
+		}
+		if (typ == "naive" || typ == "sudoku-v2") && !p.App.Supports(proto.Needs{Type: typ}) {
+			continue
+		}
 		base := strings.TrimSpace(es.Name)
 		if base == "" {
 			base = es.Group
