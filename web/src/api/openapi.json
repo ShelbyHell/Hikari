@@ -3975,6 +3975,15 @@
       "NodeHistoryOutputBody": {
         "additionalProperties": false,
         "properties": {
+          "checks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "missing": {
+            "description": "Интервалы по 30 секунд без наблюдений за весь период",
+            "format": "int64",
+            "type": "integer"
+          },
           "points": {
             "description": "Интервалы по порядку с начала периода, включая пропуски",
             "items": {
@@ -3985,9 +3994,21 @@
           "step_seconds": {
             "format": "int64",
             "type": "integer"
+          },
+          "successes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "uptime": {
+            "description": "Доля успешных проверок в процентах. Нет значения, если проверок не было.",
+            "format": "double",
+            "type": "number"
           }
         },
         "required": [
+          "checks",
+          "successes",
+          "missing",
           "step_seconds",
           "points"
         ],
@@ -3996,6 +4017,11 @@
       "NodeHistoryPoint": {
         "additionalProperties": false,
         "properties": {
+          "checks": {
+            "description": "Количество проверок связи",
+            "format": "int64",
+            "type": "integer"
+          },
           "cpu": {
             "description": "Средняя загрузка процессора сервера в процентах",
             "format": "double",
@@ -4011,6 +4037,11 @@
             "format": "double",
             "type": "number"
           },
+          "successes": {
+            "description": "Сколько раз нода ответила",
+            "format": "int64",
+            "type": "integer"
+          },
           "t": {
             "description": "Начало интервала",
             "format": "date-time",
@@ -4019,6 +4050,8 @@
         },
         "required": [
           "t",
+          "checks",
+          "successes",
           "measurements"
         ],
         "type": "object"
@@ -14752,7 +14785,7 @@
             "description": "Error"
           }
         },
-        "summary": "История нагрузки ноды",
+        "summary": "История доступности и нагрузки ноды",
         "tags": [
           "node"
         ]

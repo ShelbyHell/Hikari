@@ -7,7 +7,7 @@ import type { Range } from "../../components/chart";
 import { QueryBoundary } from "../../components/query";
 import { PageHeader, Segmented, Skeleton } from "../../components/ui";
 import { t } from "../../i18n";
-import { bytes, dateShort, time } from "../../lib/format";
+import { bytes, dateShort, num, time } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
 import { NodeStatus } from "./node-status";
 
@@ -66,27 +66,32 @@ function NodeHistory({ node, range }: { node: Node; range: Range }) {
   });
   const live = node.enabled && node.status === "ok" && node.mem_total > 0;
   return (
-    <section className="card glass min-w-0">
-      <div className="card-head flex-wrap gap-3">
-        <div>
-          <h2 className="card-title">{t("monitoring.title")}</h2>
-          <div className="card-sub">{t("monitoring.interval")} · {t(`monitoring.step${range}`)}</div>
-        </div>
-        {live && (
-          <div className="num flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-            <span className="text-[var(--ink-500)]">{t("monitoring.current")}</span>
-            <span>CPU <b>{percent(node.cpu_percent)}</b></span>
-            <span>RAM <b>{bytes(node.mem_used)}</b> / {bytes(node.mem_total)}</span>
-          </div>
-        )}
-      </div>
-      <QueryBoundary query={history} pending={<Skeleton style={{ height: 230 }} />}>
-        {({ points }) => points.some((p) => p.measurements > 0) ? (
-          <LoadGraph points={points} range={range} />
-        ) : <p className="py-10 text-center text-sm">{t("monitoring.empty")}</p>}
-      </QueryBoundary>
-      <p className="mt-4 text-xs text-[var(--ink-500)]">{t("monitoring.note")}</p>
-    </section>
+    <QueryBoundary query={history} pending={<Skeleton style={{ height: 320 }} />}>
+      {(data) => (
+        <>
+          <Availability data={data} range={range} />
+          <section className="card glass min-w-0">
+            <div className="card-head flex-wrap gap-3">
+              <div>
+                <h2 className="card-title">{t("monitoring.title")}</h2>
+                <div className="card-sub">{t("monitoring.interval")} · {t(`monitoring.step${range}`)}</div>
+              </div>
+              {live && (
+                <div className="num flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                  <span className="text-[var(--ink-500)]">{t("monitoring.current")}{node.checked_at && ` · ${dateShort(node.checked_at)} ${time(node.checked_at)}`}</span>
+                  <span>CPU <b>{percent(node.cpu_percent)}</b></span>
+                  <span>RAM <b>{bytes(node.mem_used)}</b> / {bytes(node.mem_total)}</span>
+                </div>
+              )}
+            </div>
+            {data.points.some((p) => p.measurements > 0) ? (
+              <LoadGraph points={data.points} range={range} />
+            ) : <p className="py-10 text-center text-sm">{t("monitoring.empty")}</p>}
+            <p className="mt-4 text-xs text-[var(--ink-500)]">{t("monitoring.note")}</p>
+          </section>
+        </>
+      )}
+    </QueryBoundary>
   );
 }
 
@@ -124,7 +129,7 @@ function LoadGraph({ points, range }: { points: Point[]; range: Range }) {
         ))}
         <span className="text-[var(--ink-500)]">{point.measurements ? t("monitoring.samples", { n: point.measurements }) : t("monitoring.missing")}</span>
       </div>
-      <div className="relative mt-6 mb-3 ml-10 h-44 text-xs text-[var(--ink-500)]">
+      <div className="relative mt-6 mb-3 ml-10 h-44 focus-within:outline-2 text-xs text-[var(--ink-500)]">
         {[0, 25, 50, 75, 100].map((value) => (
           <div key={value} className="absolute w-full border-t border-current/15" style={{ bottom: value + "%" }}>
             <span className="num absolute right-full mr-2 -translate-y-1/2">{value}%</span>
@@ -136,25 +141,87 @@ function LoadGraph({ points, range }: { points: Point[]; range: Range }) {
           ))}
         </svg>
         <div className="absolute h-full border-l border-dashed border-current" style={{ left: (index + 0.5) / count * 100 + "%" }} />
-        <input
-          type="range" min={0} max={count - 1} value={index}
-          aria-label={t("monitoring.interval")} aria-valuetext={`${stamp}, CPU ${percent(point.cpu)}, RAM ${percent(point.ram)}`}
-          className="absolute size-full cursor-crosshair opacity-0"
-          onChange={(e) => select(Number(e.target.value))}
-          onPointerMove={(e) => {
-            if (e.pointerType !== "mouse") return;
-            const r = e.currentTarget.getBoundingClientRect();
-            select(Math.max(0, Math.min(count - 1, Math.floor((e.clientX - r.left) * count / r.width))));
-          }}
-          onPointerLeave={(e) => { if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget) select(undefined); }}
-        />
+        <IntervalPicker index={index} count={count} select={select} label={t("monitoring.interval")} detail={`${stamp}, CPU ${percent(point.cpu)}, RAM ${percent(point.ram)}`} />
       </div>
-      <div className="num ml-10 flex justify-between text-xs text-[var(--ink-500)]">
-        {[0, 1, 2, 3].map((tick) => {
-          const p = points[Math.round(tick * (count - 1) / 3)]!;
-          return <span key={tick}>{range === "24h" ? time(p.t) : dateShort(p.t)}</span>;
-        })}
-      </div>
+      <div className="ml-10"><TimeAxis points={points} range={range} /></div>
     </>
+  );
+}
+
+function TimeAxis({ points, range }: { points: Point[]; range: Range }) {
+  const count = points.length;
+  return (
+    <div className="num flex justify-between text-xs text-[var(--ink-500)]">
+      {[0, 1, 2, 3].map((tick) => {
+        const p = points[Math.round(tick * (count - 1) / 3)]!;
+        return <span key={tick}>{range === "24h" ? time(p.t) : dateShort(p.t)}</span>;
+      })}
+    </div>
+  );
+}
+
+const states = { all: "var(--leaf-500)", partial: "var(--honey-500)", down: "var(--berry-600)", missing: "var(--ink-200)" };
+
+function Availability({ data, range }: { data: Schemas["NodeHistoryOutputBody"]; range: Range }) {
+  const [selected, select] = useState<number>();
+  const { points, uptime, successes, checks, missing } = data;
+  const index = selected ?? points.length - 1;
+  const current = points[index]!;
+  const summary = (ok: number, total: number) => total
+    ? t("monitoring.checks", { ok: num(ok), total: num(total) })
+    : t("monitoring.missing");
+  const detail = `${dateShort(current.t)} · ${time(current.t)} · ${summary(current.successes, current.checks)}`;
+  return (
+    <section className="card glass min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="card-title">{t("monitoring.availability")}</h2>
+        <span className="num text-[13px]">Uptime <b className="ml-2 text-xl">{uptime == null ? "—" : uptime.toFixed(3) + "%"}</b></span>
+      </div>
+      <div className="num mt-1 flex flex-wrap gap-x-5 text-[13px] text-[var(--ink-600)]">
+        <span>{summary(successes, checks)}</span><span>{t("monitoring.missed", { n: num(missing) })}</span>
+      </div>
+      <div className="relative mt-4 mb-2 flex h-9 gap-px rounded focus-within:outline-2">
+        {points.map((p, i) => {
+          const state = !p.checks ? "missing" : !p.successes ? "down" : p.successes === p.checks ? "all" : "partial";
+          return <i key={i} className="flex-1 rounded-sm" style={{ background: states[state], outline: selected === i ? "2px solid var(--ink-900)" : undefined }} />;
+        })}
+        <IntervalPicker index={index} count={points.length} select={select} label={t("monitoring.availability")} detail={detail} />
+      </div>
+      <TimeAxis points={points} range={range} />
+      <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[var(--ink-600)]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {(["all", "partial", "down", "missing"] as const).map((key) => (
+            <span key={key} className="inline-flex items-center gap-1.5">
+              <i className="size-2 rounded-full" style={{ background: states[key] }} />{t(`monitoring.${key}`)}
+            </span>
+          ))}
+        </div>
+        <span className="num">{detail}</span>
+      </div>
+      <p className="mt-3 text-xs text-[var(--ink-500)]">{t("monitoring.uptimeNote")}</p>
+    </section>
+  );
+}
+
+function IntervalPicker({ index, count, select, label, detail }: {
+  index: number;
+  count: number;
+  select: (i?: number) => void;
+  label: string;
+  detail: string;
+}) {
+  return (
+    <input
+      type="range" min={0} max={count - 1} value={index}
+      aria-label={label} aria-valuetext={detail}
+      className="absolute inset-0 size-full cursor-crosshair opacity-0"
+      onChange={(e) => select(Number(e.target.value))}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        select(Math.max(0, Math.min(count - 1, Math.floor((e.clientX - r.left) * count / r.width))));
+      }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget) select(undefined); }}
+    />
   );
 }

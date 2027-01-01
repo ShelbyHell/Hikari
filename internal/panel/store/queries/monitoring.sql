@@ -11,6 +11,8 @@ DELETE FROM node_samples WHERE sampled_at < $1;
 
 -- name: NodeHistory :many
 SELECT ((sampled_at - sqlc.arg(start_at)::bigint) / sqlc.arg(step_seconds)::bigint)::bigint AS bucket,
+       count(*) AS checks,
+       count(*) FILTER (WHERE reachable) AS successes,
        count(cpu) AS measurements,
        coalesce(avg(cpu), 0)::double precision AS cpu,
        coalesce(avg(ram), 0)::double precision AS ram

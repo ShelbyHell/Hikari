@@ -44,7 +44,7 @@ func TestNodeSamples(t *testing.T) {
 	}
 	rows := history()
 	if len(rows) != 3 || rows[0].Bucket != 0 || rows[0].Measurements != 1 || rows[0].Cpu != 25 || rows[0].Ram != 75 ||
-		rows[1].Bucket != 2 || rows[1].Measurements != 0 || rows[2].Bucket != 3 || rows[2].Measurements != 0 {
+		rows[1].Successes != 0 || rows[2].Successes != 1 || rows[1].Bucket != 2 || rows[1].Measurements != 0 || rows[2].Bucket != 3 || rows[2].Measurements != 0 {
 		t.Fatalf("samples: %+v", rows)
 	}
 	s.m.prune(ctx, now.Add(32*24*time.Hour))

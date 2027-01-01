@@ -805,10 +805,17 @@
     "badge": "Folder: {name}"
   },
   "monitoring": {
+    "availability": "Availability",
+    "uptimeNote": "Uptime is the share of successful checks from the panel to the node. Periods without observations are excluded.",
+    "checks": "{ok} of {total} successful",
+    "missed": "Missing 30-second samples · {n}",
+    "all": "All checks passed",
+    "partial": "Some checks failed",
+    "down": "No response",
     "node": "Node",
     "title": "Server load",
     "note": "The panel takes a sample every 30 seconds. The chart shows averages per interval. Gaps indicate missing samples.",
-    "current": "Now",
+    "current": "Last check",
     "empty": "No load samples for this period yet.",
     "none": "No nodes to monitor.",
     "interval": "Interval",

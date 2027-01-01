@@ -12,6 +12,8 @@ import (
 
 const nodeHistory = `-- name: NodeHistory :many
 SELECT ((sampled_at - $1::bigint) / $2::bigint)::bigint AS bucket,
+       count(*) AS checks,
+       count(*) FILTER (WHERE reachable) AS successes,
        count(cpu) AS measurements,
        coalesce(avg(cpu), 0)::double precision AS cpu,
        coalesce(avg(ram), 0)::double precision AS ram
@@ -29,6 +31,8 @@ type NodeHistoryParams struct {
 
 type NodeHistoryRow struct {
 	Bucket       int64
+	Checks       int64
+	Successes    int64
 	Measurements int64
 	Cpu          float64
 	Ram          float64
@@ -50,6 +54,8 @@ func (q *Queries) NodeHistory(ctx context.Context, arg NodeHistoryParams) ([]Nod
 		var i NodeHistoryRow
 		if err := rows.Scan(
 			&i.Bucket,
+			&i.Checks,
+			&i.Successes,
 			&i.Measurements,
 			&i.Cpu,
 			&i.Ram,

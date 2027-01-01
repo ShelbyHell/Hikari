@@ -1276,7 +1276,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** История нагрузки ноды */
+        /** История доступности и нагрузки ноды */
         get: operations["node-history"];
         put?: never;
         post?: never;
@@ -4154,12 +4154,31 @@ export interface components {
             seen_ip?: string;
         };
         NodeHistoryOutputBody: {
+            /** Format: int64 */
+            checks: number;
+            /**
+             * Format: int64
+             * @description Интервалы по 30 секунд без наблюдений за весь период
+             */
+            missing: number;
             /** @description Интервалы по порядку с начала периода, включая пропуски */
             points: components["schemas"]["NodeHistoryPoint"][];
             /** Format: int64 */
             step_seconds: number;
+            /** Format: int64 */
+            successes: number;
+            /**
+             * Format: double
+             * @description Доля успешных проверок в процентах. Нет значения, если проверок не было.
+             */
+            uptime?: number;
         };
         NodeHistoryPoint: {
+            /**
+             * Format: int64
+             * @description Количество проверок связи
+             */
+            checks: number;
             /**
              * Format: double
              * @description Средняя загрузка процессора сервера в процентах
@@ -4175,6 +4194,11 @@ export interface components {
              * @description Средняя доля занятой памяти сервера в процентах
              */
             ram?: number;
+            /**
+             * Format: int64
+             * @description Сколько раз нода ответила
+             */
+            successes: number;
             /**
              * Format: date-time
              * @description Начало интервала
