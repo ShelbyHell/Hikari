@@ -1530,6 +1530,60 @@
         ],
         "type": "object"
       },
+      "CloneInboundInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "Сразу включить копию",
+            "type": "boolean"
+          },
+          "node_id": {
+            "description": "Нода для копии",
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "port": {
+            "description": "Порт или диапазон. Пустое поле сохраняет свободный порт исходного подключения или подбирает замену",
+            "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id"
+        ],
+        "type": "object"
+      },
+      "CloneInboundOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "node_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "port": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "node_id",
+          "name",
+          "port",
+          "enabled"
+        ],
+        "type": "object"
+      },
       "Config": {
         "additionalProperties": false,
         "properties": {
@@ -13297,6 +13351,59 @@
           }
         },
         "summary": "Изменить подключение",
+        "tags": [
+          "inbounds"
+        ]
+      }
+    },
+    "/api/v1/inbounds/{id}/clone": {
+      "post": {
+        "operationId": "clone-inbound",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneInboundInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneInboundOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Скопировать подключение на другую ноду с новыми ключами",
         "tags": [
           "inbounds"
         ]

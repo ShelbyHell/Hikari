@@ -14,6 +14,7 @@ import { nodeLabel } from "../../lib/node-label";
 import { hostPort, listenerError } from "./inbound/shared";
 import { AddDrawer } from "./inbound/add";
 import { EditDrawer } from "./inbound/edit";
+import { CloneInbound } from "./inbound/clone";
 
 export function InboundsPage() {
   const all = useInbounds();
@@ -149,10 +150,11 @@ export function InboundsPage() {
                   ) : null}
                   <AutoInfo i={i} />
                   <div className="flex-1" aria-hidden />
-                  <div className="mt-4 flex gap-2 border-t border-[var(--hairline)] pt-4">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--hairline)] pt-4">
                     <Button size="sm" onClick={() => setEditing(i)}>
                       <Pencil size={16} aria-hidden /> {t("inbounds.configure")}
                     </Button>
+                    {multi && nodes.data ? <CloneInbound source={i} nodes={nodes.data} onCreated={setNodeId} /> : null}
                     <Button size="sm" variant="danger" onClick={() => setRemoving(i)}>
                       <Trash2 size={16} aria-hidden /> {t("common.delete")}
                     </Button>

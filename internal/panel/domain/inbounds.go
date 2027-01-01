@@ -177,6 +177,11 @@ func (s *Inbounds) Create(ctx context.Context, in NewInbound) (db.Inbound, error
 	if !ValidPort(port) {
 		return db.Inbound{}, ErrBadPort
 	}
+	return s.createTemplate(ctx, node, info, config, port, true)
+}
+
+// Newly generated and copied templates go through the same destination checks.
+func (s *Inbounds) createTemplate(ctx context.Context, node db.Node, info presets.Info, config, port string, enabled bool) (db.Inbound, error) {
 	t, err := s.CheckTemplate(ctx, node, config, port)
 	if err != nil {
 		return db.Inbound{}, err
@@ -197,6 +202,9 @@ func (s *Inbounds) Create(ctx context.Context, in NewInbound) (db.Inbound, error
 		now := s.now().Unix()
 		row, err = q.CreateInbound(ctx, db.CreateInboundParams{NodeID: node.ID, Name: FreeName(existing, base), Preset: info.ID, Port: port,
 			Config: config, CreatedAt: now, UpdatedAt: now})
+		if err == nil && !enabled {
+			row, err = q.UpdateInbound(ctx, db.UpdateInboundParams{ID: row.ID, Port: port, Config: config, UpdatedAt: now})
+		}
 		return err
 	})
 	return row, err

@@ -917,6 +917,23 @@ export interface paths {
         patch: operations["update-inbound"];
         trace?: never;
     };
+    "/api/v1/inbounds/{id}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Скопировать подключение на другую ноду с новыми ключами */
+        post: operations["clone-inbound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marketplace": {
         parameters: {
             query?: never;
@@ -3243,6 +3260,26 @@ export interface components {
             server: string;
             /** @description SNI для клиентов; пусто — как обычно */
             sni: string;
+        };
+        CloneInboundInputBody: {
+            /** @description Сразу включить копию */
+            enabled?: boolean;
+            /**
+             * Format: int64
+             * @description Нода для копии
+             */
+            node_id: number;
+            /** @description Порт или диапазон. Пустое поле сохраняет свободный порт исходного подключения или подбирает замену */
+            port?: string;
+        };
+        CloneInboundOutputBody: {
+            enabled: boolean;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int64 */
+            node_id: number;
+            port: string;
         };
         Config: {
             /** @description Кнопки главного меню по порядку */
@@ -8623,6 +8660,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InboundView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "clone-inbound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloneInboundInputBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloneInboundOutputBody"];
                 };
             };
             /** @description Error */
