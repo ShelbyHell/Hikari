@@ -100,3 +100,46 @@ func TestSnellTuningOverHTTP(t *testing.T) {
 		t.Fatal("incorrect Snell v5 conversion")
 	}
 }
+
+func TestNaiveTuningOverHTTP(t *testing.T) {
+	k := newKeyHarness(t)
+	path := k.api + "/inbounds"
+	n := &proto.NaiveTuning{Protocol: "quic", Congestion: "bbr", Profile: "standard", CWND: "48"}
+	p := &proto.ProtocolTuning{Naive: n}
+	body := map[string]any{"preset": "naive_quic", "tuning": p}
+	r, b := k.do(http.MethodPost, path, body, k.csrf)
+	if r.StatusCode != 201 {
+		t.Fatalf("post: %d %s", r.StatusCode, b)
+	}
+	v := readTuned(t, b)
+	if v.Network != "udp" || *v.Tuning.Naive != *n || !strings.Contains(v.Config, "cwnd: 48") {
+		t.Fatal("missing QUIC settings")
+	}
+	path += "/" + idOf(v.ID)
+	delete(body, "preset")
+	n.CWND = "-27"
+	r, b = k.do(http.MethodPatch, path, body, k.csrf)
+	if r.StatusCode != 422 || !strings.Contains(string(b), "naive_cwnd") {
+		t.Fatalf("negative window: %d", r.StatusCode)
+	}
+	n.CWND, n.Congestion = "", "cubic"
+	r, b = k.do(http.MethodPatch, path, body, k.csrf)
+	if r.StatusCode != 422 || !strings.Contains(string(b), "naive_congestion") {
+		t.Fatalf("BBR profile with cubic: %d", r.StatusCode)
+	}
+	*n = proto.NaiveTuning{Protocol: "https"}
+	p.Snell = &proto.SnellTuning{Version: 6}
+	r, b = k.do(http.MethodPatch, path, body, k.csrf)
+	if r.StatusCode != 422 || !strings.Contains(string(b), "tuning_type") {
+		t.Fatalf("mixed settings: %d", r.StatusCode)
+	}
+	p.Snell = nil
+	r, b = k.do(http.MethodPatch, path, body, k.csrf)
+	if r.StatusCode != 200 {
+		t.Fatalf("switch to HTTPS: %d %s", r.StatusCode, b)
+	}
+	v = readTuned(t, b)
+	if *v.Tuning.Naive != *n || v.Network != "tcp" || !strings.Contains(v.SubName, "HTTPS") || !strings.Contains(v.Title, "HTTPS") || strings.Contains(v.Config, "cwnd") || strings.Contains(v.Config, "bbr") {
+		t.Fatal("incorrect switch to HTTPS")
+	}
+}

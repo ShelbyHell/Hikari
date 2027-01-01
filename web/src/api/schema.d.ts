@@ -4045,6 +4045,14 @@ export interface components {
             /** @description Для action=url: https:// или tg:// */
             url?: string;
         };
+        NaiveTuning: {
+            congestion: string;
+            /** @description Начальное окно BBR в пакетах, пусто — по умолчанию */
+            cwnd: string;
+            profile: string;
+            /** @description https (TCP) или quic (UDP) */
+            protocol: string;
+        };
         NodeCertInputBody: {
             /** @description Цепочка в PEM: сначала сертификат, за ним промежуточные (fullchain.pem) */
             cert: string;
@@ -5127,6 +5135,7 @@ export interface components {
             successful_activations: number;
         };
         ProtocolTuning: {
+            naive?: components["schemas"]["NaiveTuning"];
             snell?: components["schemas"]["SnellTuning"];
             sudoku?: components["schemas"]["SudokuV2Tuning"];
         };

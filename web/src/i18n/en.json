@@ -218,6 +218,8 @@
       "jls_upstream": "Set the camouflage site in jls-upstream: addr like www.google.com:443, plus sni for an IP",
       "jls_upstream_private": "ShadowQUIC's camouflage site must be public: the node forwards strangers' packets there",
       "mieru_transport": "Mieru runs over TCP only here",
+      "naive_congestion": "Check the QUIC congestion controller. Profiles are available only for BBR and BBR Meta v2.",
+      "naive_cwnd": "Enter a non-negative whole number of packets up to 2147483647 or leave the field empty.",
       "naive_network": "Set network to [tcp] for HTTPS or [udp] for QUIC. Use a separate inbound for each",
       "naive_certificate": "NaiveProxy needs the certificate the node serves. Check the server name and refresh the subscription after the node syncs",
       "ss_cipher": "Shadowsocks-2022 methods only: 2022-blake3-aes-128-gcm, 2022-blake3-aes-256-gcm or 2022-blake3-chacha20-poly1305",
@@ -1140,6 +1142,16 @@
     "custom": "Your own mihomo protocol settings in the editor: any supported type and parameters"
   },
   "inbounds": {
+    "naive": {
+      "transport": "NaiveProxy transport",
+      "tcp": "Open the TCP port. Applications can send UDP traffic inside the tunnel.",
+      "quic": "Open the UDP port on the node for QUIC.",
+      "congestion": "QUIC congestion control",
+      "profile": "BBR profile",
+      "window": "Initial BBR window",
+      "windowHint": "In packets. Leave empty for the default of 32.",
+      "shared": "All TLS connections on the node share this certificate. Certificate changes take effect separately from NaiveProxy settings."
+    },
     "snell": {
       "version": "Snell version",
       "shared": "All users share a single PSK. Per-user quotas and traffic accounting are unavailable.",

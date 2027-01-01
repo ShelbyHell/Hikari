@@ -658,6 +658,11 @@ func ProxyName(in db.Inbound) string {
 	if in.DisplayName != "" {
 		return in.DisplayName
 	}
+	if in.Preset == "naive" || in.Preset == "naive_quic" {
+		if t, err := proto.Parse(in.Config); err == nil && t.Type() == "naive" {
+			return NaivePreset(t).SubName
+		}
+	}
 	if in.Preset == "snell_v6" {
 		if t, err := proto.Parse(in.Config); err == nil && t.Type() == "snell" && proto.NeedsOf(t).SnellVersion != 6 {
 			return "Snell"
@@ -678,4 +683,14 @@ func FreeName(existing []db.Inbound, base string) string {
 		name = base + "-" + strconv.Itoa(i)
 	}
 	return name
+}
+
+// NaivePreset follows the actual transport after an administrator switches it.
+func NaivePreset(t proto.Template) presets.Info {
+	id := "naive"
+	if t.Network() == "udp" {
+		id = "naive_quic"
+	}
+	info, _ := presets.Get(id)
+	return info
 }

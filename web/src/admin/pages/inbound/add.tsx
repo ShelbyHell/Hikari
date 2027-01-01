@@ -99,7 +99,8 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
           <input id="in-port" className="input max-w-[200px]" inputMode="numeric" placeholder={chosen?.default_port} value={port} onChange={(e) => setPort(e.target.value)} aria-invalid={!!errors.port} />
         </Field>
         {!custom && errors.config && <p className="banner bad" role="alert">{errors.config}</p>}
-        {options && <TuningFields value={options} errors={errors} onChange={(v) => {
+        {options && <TuningFields nodeId={nodeId} value={options} errors={errors} onChange={(v) => {
+          if (v.naive) setPreset(v.naive.protocol === "quic" ? "naive_quic" : "naive");
           if (v.snell) setPreset(v.snell.version === 6 ? "snell_v6" : "snell");
           setTuning(v);
           setErrors({});

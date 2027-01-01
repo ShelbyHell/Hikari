@@ -1,11 +1,18 @@
+import { useState } from "react";
+import { useNodes } from "../../../api/hooks";
+import { NodeCertDrawer, NodeCertRow } from "../node-certificate";
 import type { Schemas } from "../../../api/client";
-import { Field, Segmented } from "../../../components/ui";
+import { Button, Field, Segmented } from "../../../components/ui";
 import { SwitchRow } from "../../../components/switch";
 import { t } from "../../../i18n";
 
 export type Tuning = Schemas["ProtocolTuning"];
 
 export function initialTuning(preset: string): Tuning | undefined {
+  if (preset === "naive" || preset === "naive_quic") {
+    const quic = preset === "naive_quic";
+    return { naive: { protocol: quic ? "quic" : "https", congestion: quic ? "bbr" : "", profile: "", cwnd: "" } };
+  }
   if (preset === "snell" || preset === "snell_v6") {
     const v6 = preset === "snell_v6";
     return { snell: { version: v6 ? 6 : 3, mode: v6 ? "default" : "", udp: false, userkey: "" } };
@@ -17,7 +24,8 @@ export function tuningNetwork(value?: Tuning) {
   if (value?.sudoku) return value.sudoku.udp_mode === "on" ? "TCP + UDP" : value.sudoku.udp_mode === "off" ? "TCP" : "UDP";
 }
 
-export function TuningFields({ value, onChange, errors }: {
+export function TuningFields({ value, onChange, errors, nodeId }: {
+  nodeId: number;
   value: Tuning;
   onChange: (value: Tuning) => void;
   errors: Record<string, string>;
@@ -25,6 +33,7 @@ export function TuningFields({ value, onChange, errors }: {
   const error = Object.entries(errors).find(([k]) => k === "tuning" || k.startsWith("tuning."))?.[1];
   return (
     <div className="my-4 rounded-2xl border border-[var(--line)] p-4">
+      {value.naive && <NaiveFields nodeId={nodeId} value={value.naive} onChange={(naive) => onChange({ naive })} />}
       {value.snell && <SnellFields value={value.snell} onChange={(snell) => onChange({ snell })} />}
       {value.sudoku && <SudokuFields value={value.sudoku} onChange={(sudoku) => onChange({ sudoku })} />}
       {error && <p className="banner bad mt-2" role="alert">{error}</p>}
@@ -86,6 +95,57 @@ function SnellFields({ value: s, onChange }: { value: Schemas["SnellTuning"]; on
         </Field>
       </>}
       {s.version >= 3 && <SwitchRow label={t("inbounds.snell.udp")} sub={t("inbounds.snell.udpHint")} checked={s.udp} onChange={(udp) => onChange({ ...s, udp })} />}
+    </>
+  );
+}
+
+function NaiveFields({ value: n, onChange, nodeId }: { value: Schemas["NaiveTuning"]; onChange: (value: Schemas["NaiveTuning"]) => void; nodeId: number }) {
+  const [editingCert, setEditingCert] = useState(false);
+  const node = useNodes().data?.find((v) => v.id === nodeId);
+  const quic = n.protocol === "quic";
+  const profile = n.congestion === "bbr" || n.congestion === "bbr_meta_v2";
+  return (
+    <>
+      <Field label={t("inbounds.naive.transport")} hint={t(quic ? "inbounds.naive.quic" : "inbounds.naive.tcp")}>
+        <Segmented label={t("inbounds.naive.transport")} value={n.protocol} options={[
+          { value: "https", label: "HTTPS" }, { value: "quic", label: "QUIC" },
+        ]} onChange={(protocol) => {
+          if (protocol !== n.protocol) onChange({ protocol, congestion: protocol === "quic" ? "bbr" : "", profile: "", cwnd: "" });
+        }} />
+      </Field>
+      {quic && <>
+        <Field label={t("inbounds.naive.congestion")} htmlFor="na-controller">
+          <select className="input" id="na-controller" value={n.congestion} onChange={(e) => {
+            const congestion = e.target.value;
+            onChange({ ...n, congestion, cwnd: congestion.startsWith("bbr") ? n.cwnd : "", profile: congestion === "bbr" || congestion === "bbr_meta_v2" ? n.profile : "" });
+          }}>
+            <option value="">{t("inbounds.coreDefault")}</option>
+            <option value="bbr">BBR</option>
+            <option value="bbr_meta_v1">BBR Meta v1</option>
+            <option value="bbr_meta_v2">BBR Meta v2</option>
+            <option value="cubic">CUBIC</option>
+            <option value="new_reno">New Reno</option>
+          </select>
+        </Field>
+        {profile && <Field label={t("inbounds.naive.profile")} htmlFor="na-profile">
+          <select className="input" id="na-profile" value={n.profile} onChange={(e) => onChange({ ...n, profile: e.target.value })}>
+            <option value="">{t("inbounds.coreDefault")}</option>
+            {["conservative", "standard", "aggressive"].map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </Field>}
+        {(profile || n.congestion === "bbr_meta_v1") && <Field label={t("inbounds.naive.window")} htmlFor="na-window" hint={t("inbounds.naive.windowHint")}>
+          <input id="na-window" className="input" inputMode="numeric" value={n.cwnd} placeholder="32" onChange={(e) => onChange({ ...n, cwnd: e.target.value })} />
+        </Field>}
+      </>}
+      {node && <>
+        <dl><NodeCertRow n={node} /></dl>
+        <p className="my-2 text-xs text-[var(--ink-500)]">{t("inbounds.naive.shared")}</p>
+        <Button size="sm" onClick={() => setEditingCert(true)}>{t("nodes.certButton")}</Button>
+        {/* The dialog renders in a portal, but submit events bubble through React to the inbound form. */}
+        <div onSubmit={(e) => e.stopPropagation()}>
+          <NodeCertDrawer node={editingCert ? node : null} onClose={() => setEditingCert(false)} />
+        </div>
+      </>}
     </>
   );
 }

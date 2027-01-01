@@ -224,7 +224,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
                 <input id="ed-port" className="input max-w-[200px]" inputMode="numeric" value={port} onChange={(e) => setPort(e.target.value)} aria-invalid={!!errors.port} />
               </Field>
               {inbound?.tuning && (configChanged ? <p className="banner info">{t("inbounds.tuningLocked")}</p> : (
-                <TuningFields value={tuning ?? inbound.tuning} errors={errors} onChange={(v) => {
+                <TuningFields nodeId={inbound.node_id} value={tuning ?? inbound.tuning} errors={errors} onChange={(v) => {
                   setTuning(v);
                   clearError("tuning");
                 }} />

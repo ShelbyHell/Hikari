@@ -8,8 +8,16 @@ import (
 // ProtocolTuning contains just the editable fields. Keys and unrelated settings
 // stay in the current template on the server.
 type ProtocolTuning struct {
+	Naive  *NaiveTuning    `json:"naive,omitempty"`
 	Snell  *SnellTuning    `json:"snell,omitempty"`
 	Sudoku *SudokuV2Tuning `json:"sudoku,omitempty"`
+}
+
+type NaiveTuning struct {
+	Protocol   string `json:"protocol" doc:"https (TCP) или quic (UDP)"`
+	Congestion string `json:"congestion"`
+	CWND       string `json:"cwnd" doc:"Начальное окно BBR в пакетах, пусто — по умолчанию"`
+	Profile    string `json:"profile"`
 }
 
 type SnellTuning struct {
@@ -29,6 +37,12 @@ type SudokuV2Tuning struct {
 
 func TuningOf(t Template) *ProtocolTuning {
 	switch t.Type() {
+	case "naive":
+		n := &NaiveTuning{Protocol: "https"}
+		if t.Network() == "udp" {
+			n.Protocol, n.Congestion, n.CWND, n.Profile = "quic", t.str("congestion-controller"), scalar(t["cwnd"]), t.str("bbr-profile")
+		}
+		return &ProtocolTuning{Naive: n}
 	case "snell":
 		s := &SnellTuning{Version: snellVersionOf(t), UDP: t["udp"] == true, Mode: t.str("mode"), UserKey: t.Ext().Client.UserKey}
 		if s.Version == 6 && s.Mode == "" {
@@ -53,8 +67,21 @@ func TuningOf(t Template) *ProtocolTuning {
 // Apply replaces the whole tuning for one protocol. Use the same checks as
 // the YAML editor, with errors attached to the tuning form.
 func (p ProtocolTuning) Apply(t Template) error {
+	sections := 0
+	for _, present := range []bool{p.Snell != nil, p.Sudoku != nil, p.Naive != nil} {
+		if present {
+			sections++
+		}
+	}
+	if sections != 1 {
+		return fail("tuning_type", "type")
+	}
 	switch {
-	case p.Snell != nil && p.Sudoku == nil && t.Type() == "snell":
+	case p.Naive != nil && t.Type() == "naive":
+		if err := p.Naive.apply(t); err != nil {
+			return err
+		}
+	case p.Snell != nil && t.Type() == "snell":
 		s := p.Snell
 		t["version"], t["udp"] = s.Version, s.UDP
 		if s.Mode == "" {
@@ -63,7 +90,7 @@ func (p ProtocolTuning) Apply(t Template) error {
 			t["mode"] = s.Mode
 		}
 		setClient(t, "userkey", s.UserKey)
-	case p.Sudoku != nil && p.Snell == nil && t.Type() == "sudoku-v2":
+	case p.Sudoku != nil && t.Type() == "sudoku-v2":
 		if err := p.Sudoku.apply(t); err != nil {
 			return err
 		}
@@ -97,6 +124,58 @@ func (s SudokuV2Tuning) apply(t Template) error {
 	}
 	if s.HTTPMask {
 		t["httpmask"] = map[string]any{"disable": false}
+	}
+	return nil
+}
+
+func (n NaiveTuning) apply(t Template) error {
+	for _, k := range []string{"congestion-controller", "cwnd", "bbr-profile"} {
+		delete(t, k)
+	}
+	switch n.Protocol {
+	case "https":
+		if n.Congestion != "" || n.CWND != "" || n.Profile != "" {
+			return fail("naive_congestion", "network")
+		}
+		t["network"] = []any{"tcp"}
+		return nil
+	case "quic":
+		t["network"] = []any{"udp"}
+	default:
+		return fail("naive_network", "network")
+	}
+	// These are the controllers accepted by mihomo's QUIC implementation.
+	switch n.Congestion {
+	case "", "cubic", "new_reno":
+		if n.CWND != "" || n.Profile != "" {
+			return fail("naive_congestion", "congestion-controller")
+		}
+	case "bbr_meta_v1":
+		if n.Profile != "" {
+			return fail("naive_congestion", "bbr-profile")
+		}
+	case "bbr", "bbr_meta_v2":
+		switch n.Profile {
+		case "":
+		case "conservative", "standard", "aggressive":
+			t["bbr-profile"] = n.Profile
+		default:
+			return fail("naive_congestion", "bbr-profile")
+		}
+	default:
+		return fail("naive_congestion", "congestion-controller")
+	}
+	if n.Congestion != "" {
+		t["congestion-controller"] = n.Congestion
+	}
+	if raw := strings.TrimSpace(n.CWND); raw != "" {
+		size, err := strconv.ParseInt(raw, 10, 32)
+		if err != nil || size < 0 {
+			return fail("naive_cwnd", "cwnd")
+		}
+		if size > 0 {
+			t["cwnd"] = int(size)
+		}
 	}
 	return nil
 }

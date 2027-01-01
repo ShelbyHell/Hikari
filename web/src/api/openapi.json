@@ -3818,6 +3818,32 @@
         ],
         "type": "object"
       },
+      "NaiveTuning": {
+        "additionalProperties": false,
+        "properties": {
+          "congestion": {
+            "type": "string"
+          },
+          "cwnd": {
+            "description": "Начальное окно BBR в пакетах, пусто — по умолчанию",
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "protocol": {
+            "description": "https (TCP) или quic (UDP)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "congestion",
+          "cwnd",
+          "profile"
+        ],
+        "type": "object"
+      },
       "NodeCertInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -6659,6 +6685,9 @@
       "ProtocolTuning": {
         "additionalProperties": false,
         "properties": {
+          "naive": {
+            "$ref": "#/components/schemas/NaiveTuning"
+          },
           "snell": {
             "$ref": "#/components/schemas/SnellTuning"
           },
