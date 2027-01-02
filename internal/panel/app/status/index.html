@@ -12,7 +12,9 @@
 <body>
   <main>
     <header>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+      <span class="pulse">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+      </span>
       <h1 id="title">Service status</h1>
       <button id="language" lang="ru">RU</button>
       <button id="theme" aria-label="Dark theme">
@@ -23,7 +25,14 @@
       </button>
     </header>
     <section id="summary" data-state="unknown" aria-live="polite" aria-atomic="true">
-      <div class="orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M5 12h14"/></svg></div>
+      <svg class="emblem" viewBox="0 0 152 120" aria-hidden="true">
+        <g class="shape">
+          <path d="M76 13Q92 -3 103 18Q126 15 123 40Q144 53 126 69Q136 93 111 94Q105 117 88 105Q71 123 58 103Q35 113 34 90Q10 85 24 64Q5 49 28 38Q26 14 49 19Q59 -2 76 13Z"/>
+          <path d="M12 5q0 11 10 11Q12 16 12 27Q12 16 2 16Q12 16 12 5M136 81q0 16 15 16Q136 97 136 113Q136 97 121 97Q136 97 136 81"/>
+          <circle cx="137" cy="26" r="4"/><circle cx="19" cy="101" r="3"/>
+        </g>
+        <path id="symbol" transform="translate(42 26) scale(2.8)" d="M5 12h14"/>
+      </svg>
       <div><h2 id="headline">Checking availability…</h2><p id="count"></p></div>
     </section>
     <noscript>Enable JavaScript to see the status. Включите JavaScript для просмотра статуса.</noscript>
@@ -36,7 +45,26 @@
         </button>
       </div>
       <ul id="rows"></ul>
-      <footer><span id="updated"></span><span id="auto"></span></footer>
+      <template id="server-row">
+        <li>
+          <svg class="server" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>
+            <path d="M7 7.5h.01M7 16.5h.01"/>
+          </svg>
+          <bdi></bdi>
+          <span class="badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>
+            <span></span>
+          </span>
+        </li>
+      </template>
+      <footer>
+        <span id="updated"></span>
+        <span class="auto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="auto"></span>
+        </span>
+      </footer>
     </section>
   </main>
 </body>

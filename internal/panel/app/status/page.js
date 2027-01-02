@@ -7,7 +7,7 @@ const text = {
     waiting: "Проверяем доступность…", error: "Не удалось обновить статус", empty: "Серверов для показа пока нет",
     ok: "Работает", down: "Недоступен", degraded: "Частичный сбой", unknown: "Нет данных",
     healthy: "Все серверы работают", offline: "Серверы недоступны", partial: "Часть подключений недоступна",
-    missing: "Ожидаем данные", online: "Работают без сбоев", of: "из",
+    missing: "Ожидаем данные", online: "Без сбоев", of: "из",
   },
   en: {
     title: "Service status", servers: "Servers", refresh: "Refresh",
@@ -57,18 +57,15 @@ function display() {
     headline = t.partial;
   }
   el("summary").dataset.state = state;
-  el("symbol").setAttribute("d", icons[state]);
+  el("symbol").setAttribute("d", failed ? icons.degraded : icons[state]);
   el("headline").textContent = headline;
-  el("count").textContent = total ? [t.online, good, t.of, total].join(" ") : "";
+  el("count").textContent = total ? `${t.online} · ${good} ${t.of} ${total}` : "";
   el("rows").replaceChildren(...rows.map((r) => {
-    const li = document.createElement("li");
-    const name = document.createElement("bdi");
-    name.textContent = r.name;
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.dataset.state = r.state;
-    badge.textContent = t[r.state];
-    li.append(name, badge);
+    const li = el("server-row").content.firstElementChild.cloneNode(true);
+    li.querySelector("bdi").textContent = r.name;
+    li.querySelector(".badge").dataset.state = r.state;
+    li.querySelector(".badge path").setAttribute("d", icons[r.state]);
+    li.querySelector(".badge span").textContent = t[r.state];
     return li;
   }));
 }

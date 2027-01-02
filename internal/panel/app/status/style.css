@@ -1,98 +1,145 @@
 :root {
   color-scheme: light;
-  --bg: #f3f6fc; --surface: #fff; --ink: #17253a; --muted: #526481; --line: #e2e8f2;
-  --accent: #3356b5; --ok: #067557; --degraded: #955409; --down: #ba3054;
+  --bg: #f6f4fc;
+  --surface: #fff;
+  --ink: #211e2b;
+  --muted: #605b70;
+  --accent: #6842cc;
+  --on-accent: #fff;
+  --lavender: #e8deff;
+  --lavender-ink: #482594;
+  --mint: #c0f5df;
+  --mint-ink: #00604a;
+  --peach: #ffe1c7;
+  --peach-ink: #883e04;
+  --rose: #ffdadd;
+  --rose-ink: #9b1d35;
 }
 :root.dark {
   color-scheme: dark;
-  --bg: #0d1420; --surface: #172131; --ink: #f2f6ff; --muted: #afbed6; --line: #2c3a50;
-  --accent: #adc6ff; --ok: #69e4bc; --degraded: #ffbf67; --down: #ff8fa4;
+  --bg: #141318;
+  --surface: #211f28;
+  --ink: #f5f1ff;
+  --muted: #c8c1d7;
+  --accent: #bda7ff;
+  --on-accent: #29125e;
+  --lavender: #3c2c5e;
+  --lavender-ink: #e3d5ff;
+  --mint: #113e36;
+  --mint-ink: #95efcf;
+  --peach: #522f1e;
+  --peach-ink: #ffc389;
+  --rose: #582330;
+  --rose-ink: #ffb8c3;
 }
+
 * { box-sizing: border-box }
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
-  background-image: radial-gradient(ellipse 85% 460px at 50% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent);
   color: var(--ink);
-  font: 16px/1.5 system-ui, sans-serif;
+  font: 1rem/1.5 'Onest Variable', Onest, system-ui, sans-serif;
 }
-main { width: min(760px, 100% - 32px); margin: auto; padding: clamp(22px, 7vh, 80px) 0 }
+main { width: min(52rem, 100% - 2rem); margin: auto; padding: clamp(1rem, 6vh, 4rem) 0 }
 h1, h2, p, ul { margin: 0; padding: 0 }
-h1, h2 { font-size: 1.125rem; letter-spacing: -.025em; line-height: 1.28 }
-h1 { flex: 1 }
-svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
-header, button, #summary, .toolbar, li, footer { display: flex; align-items: center; gap: 10px }
-header { margin-bottom: 26px }
-header > svg { flex: none; color: var(--accent); width: 30px; height: 30px }
-button {
+h1, h2 { font-size: 1.375rem; font-weight: 650; letter-spacing: -.035em; line-height: 1.2 }
+h1 { flex: 1; margin-inline-start: .25rem }
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header, button, #summary, .toolbar, li, .badge, footer, .auto { display: flex; align-items: center; gap: .5rem }
+header { margin-bottom: 1.5rem }
+.pulse, button {
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 11px;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: none;
+  border-radius: 2rem;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font: 600 .875rem system-ui, sans-serif;
-  cursor: pointer;
 }
-button:hover { border-color: var(--accent) }
+.pulse { display: grid; place-items: center; border-radius: .9rem; background: var(--accent); color: var(--on-accent) }
+.pulse svg { width: 1.55rem; height: 1.55rem }
+button { padding: 0 .75rem; font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer }
+button:hover { background: var(--lavender); color: var(--lavender-ink) }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
-button:disabled { cursor: progress; opacity: .65 }
+button:active { border-radius: .85rem }
+button:disabled { cursor: progress; opacity: .75 }
 .dark .moon, :root:not(.dark) .sun { display: none }
-[data-state] { --tone: var(--muted) }
-[data-state="ok"] { --tone: var(--ok) }
-[data-state="degraded"] { --tone: var(--degraded) }
-[data-state="down"] { --tone: var(--down) }
-section { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 14px 48px #2039660b; border-radius: 24px }
+
+[data-state="unknown"] { --tone: var(--lavender); --on-tone: var(--lavender-ink) }
+[data-state="ok"] { --tone: var(--mint); --on-tone: var(--mint-ink) }
+[data-state="degraded"] { --tone: var(--peach); --on-tone: var(--peach-ink) }
+[data-state="down"] { --tone: var(--rose); --on-tone: var(--rose-ink) }
+[data-state] { background: var(--tone); color: var(--on-tone) }
 #summary {
-  padding: clamp(22px, 5vw, 40px);
-  gap: clamp(16px, 4vw, 30px);
-  margin-bottom: 20px;
-  background-image: linear-gradient(105deg, color-mix(in srgb, var(--tone) 12%, transparent), transparent 95%);
+  min-height: 12rem;
+  padding: clamp(1.375rem, 4vw, 2.5rem);
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  margin-bottom: 2rem;
+  border-radius: 2rem;
 }
-.orb {
-  display: grid;
-  place-items: center;
-  width: clamp(42px, 9vw, 62px);
-  aspect-ratio: 1;
-  flex: none;
-  color: var(--surface);
-  background: var(--tone);
-  border-radius: 50%;
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--tone) 10%, transparent);
+.emblem { width: clamp(6rem, 16vw, 9.5rem); height: auto }
+.shape { fill: currentColor; stroke: none }
+#symbol { stroke: var(--tone); stroke-width: 3 }
+#headline { font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.12; text-wrap: balance }
+#count:not(:empty) { margin-top: .5rem; font-weight: 550; font-variant-numeric: tabular-nums }
+
+.toolbar, footer { justify-content: space-between; padding-inline: .5rem }
+#refresh { padding-inline: 1.1rem; color: var(--on-accent); background: var(--accent) }
+#refresh:hover { background: color-mix(in srgb, var(--accent) 88%, var(--on-accent)) }
+ul { display: grid; gap: .2rem }
+ul:not(:empty) { margin-top: 1rem }
+li {
+  padding: 1.25rem 1.5rem;
+  gap: 1rem;
+  background: var(--surface);
+  border-radius: .375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.orb svg { width: 58%; height: 58%; stroke-width: 2.5 }
-#headline { font-size: clamp(1.25rem, 4vw, 1.8rem) }
-#count:not(:empty) { margin-top: 6px; color: var(--muted); font-size: .94rem }
-.toolbar, li, footer { justify-content: space-between; padding: 17px clamp(16px, 4vw, 28px) }
-.toolbar button { color: var(--accent) }
-li, footer { border-top: 1px solid var(--line) }
-li { font-weight: 550; gap: 16px; overflow-wrap: anywhere }
+li:first-child { border-top-left-radius: 1.625rem; border-top-right-radius: 1.625rem }
+li:last-child { border-bottom-left-radius: 1.625rem; border-bottom-right-radius: 1.625rem }
+.server { color: var(--muted); width: 1.4rem; height: 1.4rem }
 .badge {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  margin-inline-start: auto;
   max-width: 55%;
   flex: none;
-  padding: 6px 12px;
-  border-radius: 18px;
-  color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 9%, transparent);
-  font-size: .83rem;
-  font-weight: 650;
+  padding: .4rem .85rem .4rem .65rem;
+  border-radius: 2rem;
+  font-size: .875rem;
+  font-weight: 600;
+  gap: .35rem;
 }
-.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none }
-footer { flex-wrap: wrap; gap: 4px 15px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums }
-@media (max-width: 480px) {
-  header { gap: 6px; margin-bottom: 18px }
-  h1, .toolbar h2 { font-size: 1rem }
-  li { gap: 10px; font-size: .92rem }
-  .badge { padding: 6px 9px; font-size: .76rem }
-  section { border-radius: 18px }
+.badge svg { width: 1.05rem; height: 1.05rem; stroke-width: 2.7 }
+footer { padding-block: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums }
+.auto { gap: .35rem }
+.auto svg { width: 1rem; height: 1rem }
+#updated:empty { display: none }
+
+@media (max-width: 34rem) {
+  header { margin-bottom: 1rem; gap: .375rem }
+  h1, .toolbar h2 { font-size: 1.125rem }
+  #summary { flex-direction: column; text-align: center; gap: .75rem; border-radius: 1.625rem; margin-bottom: 1.25rem }
+  .emblem { width: 5.5rem }
+  #count { font-size: .9375rem }
+  .toolbar { padding-inline: .25rem }
+  li { padding: 1rem; gap: .625rem; font-size: .9375rem }
+  .badge { padding: .375rem .625rem .375rem .5rem; font-size: .8125rem; gap: .25rem }
+  .server { display: none }
+  footer { flex-direction: column; gap: .25rem; text-align: center; font-size: .8125rem }
 }
 @media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color .15s, border-radius .2s, color .15s }
+  #summary { transition: background-color .3s, color .3s }
   #refresh:disabled svg { animation: spin 1s linear infinite }
   @keyframes spin { to { transform: rotate(360deg) } }
 }
