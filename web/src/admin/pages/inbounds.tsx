@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { api, errorText, unwrap, type Inbound, type Schemas } from "../../api/client";
@@ -12,6 +13,7 @@ import { Switch } from "../../components/switch";
 import { t, tMaybe } from "../../i18n";
 import { ago, maskedAs } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
+import { createDrawer } from "../search";
 import { hostPort, listenerError } from "./inbound/shared";
 import { AddDrawer } from "./inbound/add";
 import { EditDrawer } from "./inbound/edit";
@@ -32,7 +34,9 @@ export function InboundsPage() {
   const node = nodes.data?.find((n) => n.id === nodeId);
   // One node: its inbounds are all there is; several: the chosen node's.
   const inbounds = useMemo(() => (all.data ?? []).filter((i) => !multi || i.node_id === nodeId), [all.data, multi, nodeId]);
-  const [adding, setAdding] = useState(false);
+  const { create } = useSearch({ from: "/_app/inbounds" });
+  const navigate = useNavigate({ from: "/inbounds" });
+  const setAdding = (open: boolean) => void navigate(createDrawer(open));
   const [editing, setEditing] = useState<Inbound | null>(null);
   const [removing, setRemoving] = useState<Inbound | null>(null);
   const patch = useMutation({
@@ -175,7 +179,7 @@ export function InboundsPage() {
           )
         }
       </QueryBoundary>
-      <AddDrawer open={adding} onOpenChange={setAdding} nodeId={nodeId} nodeName={multi && node ? nodeLabel(node) : undefined} />
+      <AddDrawer open={!!create && !nodes.isPending} onOpenChange={setAdding} nodeId={nodeId} nodeName={multi && node ? nodeLabel(node) : undefined} />
       <EditDrawer inbound={editing} onClose={() => setEditing(null)} />
       <Confirm
         open={!!removing}

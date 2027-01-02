@@ -15,7 +15,7 @@ import { Switch } from "../../components/switch";
 import { t } from "../../i18n";
 import { bytes, days, GiB, months, rubles, termMonths } from "../../lib/format";
 import { isKopecks, isStars, parseDecimal, rubKopecks } from "../../lib/validate";
-import { TARIFF_TABS } from "../search";
+import { createDrawer, TARIFF_TABS } from "../search";
 import "./tariffs.css";
 import { PackagesCard } from "./packages";
 import { PoolLimitsField, PoolsCard } from "./pools";
@@ -58,14 +58,15 @@ function poolLimitsText(tr: Tariff, names: Map<number, string>): string {
 }
 
 export function TariffsPage() {
-  const { tab } = useSearch({ from: "/_app/tariffs" });
+  const { tab, create } = useSearch({ from: "/_app/tariffs" });
   const navigate = useNavigate({ from: "/tariffs" });
+  const setAdding = (open: boolean) => void navigate(createDrawer(open));
   const pools = usePools();
   const poolNames = new Map((pools.data ?? []).map((p) => [p.id, p.name]));
   const tariffs = useTariffs();
   const addLabel = tab === "pools" ? t("pools.add") : tab === "packages" ? t("packages.add") : t("tariffs.new");
   const selling = usePaymentSettings().data?.enabled === true;
-  const [edit, setEdit] = useState<Tariff | "new" | null>(null);
+  const [edit, setEdit] = useState<Tariff | null>(null);
   const [archive, setArchive] = useState<Tariff | null>(null);
   const [applying, setApplying] = useState<Tariff | null>(null);
   const [creating, setCreating] = useState<"pools" | "packages" | null>(null);
@@ -99,7 +100,7 @@ export function TariffsPage() {
         sub={t("tariffs.subtitle")}
         actions={
           // Each section adds its own kind of thing from the same place.
-          <Button variant="primary" aria-label={addLabel} onClick={() => (tab === "tariffs" ? setEdit("new") : setCreating(tab))}>
+          <Button variant="primary" aria-label={addLabel} onClick={() => (tab === "tariffs" ? setAdding(true) : setCreating(tab))}>
             <SymbolIcon name="add" size={22} />
             {addLabel}
           </Button>
@@ -132,7 +133,7 @@ export function TariffsPage() {
               list.length === 0 ? (
                 <section className="card glass">
                   <EmptyState title={t("tariffs.emptyTitle")} text={t("tariffs.emptyText")}>
-                    <Button variant="primary" onClick={() => setEdit("new")}>
+                    <Button variant="primary" onClick={() => setAdding(true)}>
                       <SymbolIcon name="add" size={22} /> {t("tariffs.new")}
                     </Button>
                   </EmptyState>
@@ -188,7 +189,7 @@ export function TariffsPage() {
           </QueryBoundary>
         )}
       </Tabs>
-      <TariffDrawer tariff={edit} onClose={() => setEdit(null)} />
+      <TariffDrawer tariff={create ? "new" : edit} onClose={() => create ? setAdding(false) : setEdit(null)} />
       <Confirm
         open={!!archive}
         onOpenChange={(v) => !v && setArchive(null)}

@@ -4,7 +4,7 @@ import { ApiError, basePath, setCsrf } from "../api/client";
 import { meQuery } from "../api/hooks";
 import { useLocale } from "../i18n";
 import { NotFoundPage, PageLoading, RouteError } from "./route-states";
-import { ADDON_KINDS, ADDON_TABS, PAYMENT_TABS, PROMO_TABS, SETTINGS_PARTS, SETTINGS_TABS, TARIFF_TABS, TELEGRAM_TABS, USER_SOURCES, USER_STATES, type AddonsSearch, type PaymentsSearch, type SettingsSearch, type TariffsSearch, type TelegramSearch, type UsersSearch } from "./search";
+import { ADDON_KINDS, ADDON_TABS, PAYMENT_TABS, PROMO_TABS, SETTINGS_PARTS, SETTINGS_TABS, TARIFF_TABS, TELEGRAM_TABS, USER_SOURCES, USER_STATES, validateCreate, type AddonsSearch, type PaymentsSearch, type SettingsSearch, type TariffsSearch, type TelegramSearch, type UsersSearch } from "./search";
 import { Shell } from "./shell";
 
 /**
@@ -61,7 +61,7 @@ export function createAppRouter(queryClient: QueryClient) {
       state: USER_STATES.includes(s.state as (typeof USER_STATES)[number]) ? (s.state as UsersSearch["state"]) : "all",
       q: typeof s.q === "string" ? s.q : "",
       user: typeof s.user === "number" ? s.user : Number(s.user) || undefined,
-      create: s.create === true || s.create === "true" ? true : undefined,
+      ...validateCreate(s),
       // A folder is "none" or an id; anything else in a hand-made link is dropped.
       folder: s.folder === "none" ? "none" : (typeof s.folder === "number" || typeof s.folder === "string") && Number.isSafeInteger(Number(s.folder)) && Number(s.folder) >= 1 ? Number(s.folder) : undefined,
       source: USER_SOURCES.includes(s.source as (typeof USER_SOURCES)[number]) && s.source !== "all" ? (s.source as UsersSearch["source"]) : undefined,
@@ -72,11 +72,12 @@ export function createAppRouter(queryClient: QueryClient) {
     getParentRoute: () => app,
     path: "/tariffs",
     component: page(() => import("./pages/tariffs"), "TariffsPage"),
-    validateSearch: (s: Record<string, unknown>): TariffsSearch => ({
-      tab: TARIFF_TABS.includes(s.tab as TariffsSearch["tab"]) ? (s.tab as TariffsSearch["tab"]) : "tariffs",
-    }),
+    validateSearch: (s: Record<string, unknown>): TariffsSearch => {
+      const tab = TARIFF_TABS.includes(s.tab as TariffsSearch["tab"]) ? (s.tab as TariffsSearch["tab"]) : "tariffs";
+      return { tab, create: tab === "tariffs" ? validateCreate(s).create : undefined };
+    },
   });
-  const inbounds = createRoute({ getParentRoute: () => app, path: "/inbounds", component: page(() => import("./pages/inbounds"), "InboundsPage") });
+  const inbounds = createRoute({ getParentRoute: () => app, path: "/inbounds", component: page(() => import("./pages/inbounds"), "InboundsPage"), validateSearch: validateCreate });
   const monitoring = createRoute({
     getParentRoute: () => app,
     path: "/monitoring",
@@ -85,7 +86,7 @@ export function createAppRouter(queryClient: QueryClient) {
       node: Number.isSafeInteger(s.node) && Number(s.node) > 0 ? Number(s.node) : undefined,
     }),
   });
-  const nodes = createRoute({ getParentRoute: () => app, path: "/nodes", component: page(() => import("./pages/nodes"), "NodesPage") });
+  const nodes = createRoute({ getParentRoute: () => app, path: "/nodes", component: page(() => import("./pages/nodes"), "NodesPage"), validateSearch: validateCreate });
   const settings = createRoute({
     getParentRoute: () => app,
     path: "/settings",

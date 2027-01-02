@@ -3,6 +3,21 @@
 // first chunk.
 import type { User } from "../api/client";
 
+type CreateSearch = { create?: true };
+
+export function validateCreate(s: Record<string, unknown>): CreateSearch {
+  return { create: s.create === true || s.create === "true" ? true : undefined };
+}
+
+/** Keep the current tab and scroll position when toggling a creation form. */
+export function createDrawer(open: boolean) {
+  return {
+    search: <S extends CreateSearch>(s: S) => ({ ...s, create: open ? true as const : undefined }),
+    replace: true,
+    resetScroll: false,
+  };
+}
+
 export const USER_STATES = ["all", "active", "expiring", "limited", "expired", "disabled"] as const;
 export const USER_SOURCES = ["all", "admin", "bot", "trial", "free", "import"] as const;
 /** Hidden users: left off the list, listed with the rest, or the only ones listed. */
@@ -12,11 +27,10 @@ export const USER_HIDDEN = ["hide", "show", "only"] as const;
  * What is the default (any folder, any source, hidden left off) is left out of it.
  * folder: "none" (outside folders) or a folder's id.
  */
-export type UsersSearch = {
+export type UsersSearch = CreateSearch & {
   state: "all" | User["state"];
   q: string;
   user?: number;
-  create?: true;
   folder?: number | "none";
   source?: Exclude<(typeof USER_SOURCES)[number], "all">;
   hidden?: Exclude<(typeof USER_HIDDEN)[number], "hide">;
@@ -30,7 +44,7 @@ export const SETTINGS_PARTS = {
 export type SettingsSearch = { tab: (typeof SETTINGS_TABS)[number]; part?: string };
 
 export const TARIFF_TABS = ["tariffs", "pools", "packages"] as const;
-export type TariffsSearch = { tab: (typeof TARIFF_TABS)[number] };
+export type TariffsSearch = CreateSearch & { tab: (typeof TARIFF_TABS)[number] };
 
 /** Payments open on their history; without a way to take payments yet, on setting one up. */
 export const PAYMENT_TABS = ["history", "methods", "rules", "promocodes"] as const;

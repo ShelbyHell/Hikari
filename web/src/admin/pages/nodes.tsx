@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Activity, ArrowDown, ArrowUp, ArrowUpCircle, ArrowUpDown, Check, Cloud, Copy, Gauge, KeyRound, LoaderCircle, MoreHorizontal, Pencil, ShieldCheck, Stethoscope, Trash2, Waypoints } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -16,10 +17,10 @@ import { t } from "../../i18n";
 import { useCopy } from "../../lib/copy";
 import { bytes, num } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
+import { createDrawer } from "../search";
 import { CascadeDrawer } from "./node-cascade";
 import { HelloLine, JoinProgress, NodeCheckDrawer, NodeProblem, SkewLine, type FixActions } from "./node-check";
 import { SpeedDrawer } from "./node-speed";
-import { Link } from "@tanstack/react-router";
 import { NodeStatus, nodeState } from "./node-status";
 import { NodeTrafficDrawer } from "./node-traffic";
 import { UpstreamDrawer } from "./node-upstreams";
@@ -43,7 +44,9 @@ export function NodesPage() {
   const toUpdate = (nodes.data ?? []).filter(updatable);
   const qc = useQueryClient();
   const toast = useToast();
-  const [adding, setAdding] = useState(false);
+  const { create } = useSearch({ from: "/_app/nodes" });
+  const navigate = useNavigate({ from: "/nodes" });
+  const setAdding = (open: boolean) => void navigate(createDrawer(open));
   const [editing, setEditing] = useState<Node | null>(null);
   const [rekeying, setRekeying] = useState<Node | null>(null);
   const [removing, setRemoving] = useState<Node | null>(null);
@@ -238,7 +241,7 @@ export function NodesPage() {
         }
       </QueryBoundary>
       <AddNodeDrawer
-        open={adding}
+        open={!!create}
         onOpenChange={setAdding}
         onJoined={(j) => {
           setAdding(false);
