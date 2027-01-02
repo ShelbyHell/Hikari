@@ -1,0 +1,33 @@
+.tariff-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.tariff-card { display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; container-type: inline-size; }
+.tariff-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.tariff-mark {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: var(--md-on-container); background: var(--md-container); border-radius: 50% 50% 18px 8px;
+}
+.tariff-card:nth-child(3n+2) .tariff-mark { border-radius: 50%; background: var(--lagoon-50); color: var(--lagoon-600); }
+.tariff-card:nth-child(3n) .tariff-mark { border-radius: 16px; background: var(--honey-50); color: var(--honey-600); }
+.tariff-label { margin-top: 4px; color: var(--md-on-container); font-weight: 560; font-size: 13px; }
+.tariff-description { white-space: pre-line; font-size: 14px; line-height: 1.5; color: var(--ink-700); }
+.tariff-actions { display: flex; gap: 2px; }
+.tariff-actions .icon-btn { width: 36px; height: 36px; }
+.tariff-actions .icon-btn:first-child { color: var(--md-primary); }
+.tariff-price { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; color: var(--ink-600); font-size: 13px; }
+.tariff-price b { font-weight: 630; color: var(--ink-900); font-size: 16px; }
+.tariff-details {
+  flex: 1; display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 3px;
+  border-radius: 18px; overflow: hidden;
+}
+.tariff-details > div { display: flex; flex-direction: column; justify-content: center; padding: 12px 14px; border-radius: 5px; background: var(--md-low); }
+.tariff-details > div:nth-child(n+5) { grid-column: 1 / -1; }
+.tariff-details dt { font-size: 12px; line-height: 16px; color: var(--ink-600); }
+.tariff-details dd { margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 21px; }
+@container (max-width: 274px) {
+  .tariff-head { grid-template-columns: minmax(0,1fr) auto; }
+  .tariff-mark { display: none; }
+  .tariff-details > div { padding: 10px; }
+}
+@media (max-width: 540px) {
+  .tabs:has(> #tariffs-tab-tariffs) > button { height: auto; min-height: 44px; padding: 4px 8px; }
+  .tabs:has(> #tariffs-tab-tariffs) > button span { white-space: normal; line-height: 16px; font-size: 12px; }
+}

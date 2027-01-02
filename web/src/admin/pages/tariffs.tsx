@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Archive, Layers, Package, Pencil, Plus, Tag, X } from "lucide-react";
+import { Archive, Layers, Package, Tag, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, errorText, unwrap, type Schemas, type Tariff } from "../../api/client";
 import { onFormError } from "../../lib/fields";
 import { qk, usePaymentSettings, usePools, useTariffs } from "../../api/hooks";
 import { Confirm, Drawer, DrawerFooter } from "../../components/overlay";
 import { QueryBoundary } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { Tabs } from "../../components/tabs";
 import { useToast } from "../../components/toast";
 import { Button, EmptyState, Field, PageHeader, Pill, Segmented, Skeleton } from "../../components/ui";
@@ -15,6 +16,7 @@ import { t } from "../../i18n";
 import { bytes, days, GiB, months, rubles, termMonths } from "../../lib/format";
 import { isKopecks, isStars, parseDecimal, rubKopecks } from "../../lib/validate";
 import { TARIFF_TABS } from "../search";
+import "./tariffs.css";
 import { PackagesCard } from "./packages";
 import { PoolLimitsField, PoolsCard } from "./pools";
 import { DeviceModePicker, modeOf, type DeviceMode } from "./user/device-mode";
@@ -61,6 +63,7 @@ export function TariffsPage() {
   const pools = usePools();
   const poolNames = new Map((pools.data ?? []).map((p) => [p.id, p.name]));
   const tariffs = useTariffs();
+  const addLabel = tab === "pools" ? t("pools.add") : tab === "packages" ? t("packages.add") : t("tariffs.new");
   const selling = usePaymentSettings().data?.enabled === true;
   const [edit, setEdit] = useState<Tariff | "new" | null>(null);
   const [archive, setArchive] = useState<Tariff | null>(null);
@@ -96,9 +99,9 @@ export function TariffsPage() {
         sub={t("tariffs.subtitle")}
         actions={
           // Each section adds its own kind of thing from the same place.
-          <Button variant="primary" onClick={() => (tab === "tariffs" ? setEdit("new") : setCreating(tab))}>
-            <Plus size={18} aria-hidden />
-            <span className="max-[760px]:hidden">{tab === "pools" ? t("pools.add") : tab === "packages" ? t("packages.add") : t("tariffs.new")}</span>
+          <Button variant="primary" aria-label={addLabel} onClick={() => (tab === "tariffs" ? setEdit("new") : setCreating(tab))}>
+            <SymbolIcon name="add" size={22} />
+            {addLabel}
           </Button>
         }
       />
@@ -117,9 +120,9 @@ export function TariffsPage() {
           <QueryBoundary
             query={tariffs}
             pending={
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="tariff-grid">
                 {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} style={{ height: 180, borderRadius: 20 }} />
+                  <Skeleton key={i} style={{ height: 328, borderRadius: 28 }} />
                 ))}
               </div>
             }
@@ -130,52 +133,51 @@ export function TariffsPage() {
                 <section className="card glass">
                   <EmptyState title={t("tariffs.emptyTitle")} text={t("tariffs.emptyText")}>
                     <Button variant="primary" onClick={() => setEdit("new")}>
-                      <Plus size={18} aria-hidden /> {t("tariffs.new")}
+                      <SymbolIcon name="add" size={22} /> {t("tariffs.new")}
                     </Button>
                   </EmptyState>
                 </section>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="tariff-grid">
                   {list.map((tr, i) => (
-                    <section key={tr.id} className="card glass reveal flex flex-col" style={{ "--i": i } as React.CSSProperties}>
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h2 className="font-display text-xl font-medium tracking-tight">{tr.name}</h2>
-                          {tr.price_label ? <div className="mt-1 text-[13px] font-medium text-[var(--mikan-700)]">{tr.price_label}</div> : null}
-                          {tr.description ? <p className="mt-2 whitespace-pre-line text-[13px] text-[var(--ink-700)]">{tr.description}</p> : null}
-                          {selling && tr.on_sale ? (
-                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-600)]">
-                              <Pill tone="ok">{t("tariffs.onSale")}</Pill>
-                              {tr.price_stars != null ? <span className="num">⭐ {tr.price_stars}</span> : null}
-                              {tr.price_rub != null ? <span className="num">{rubles(tr.price_rub)}</span> : null}
-                              {tr.terms.length > 1 ? <span>{t("tariffs.termsCount", { n: tr.terms.length })}</span> : null}
-                            </div>
-                          ) : null}
+                    <section key={tr.id} className="card glass reveal tariff-card" style={{ "--i": i } as React.CSSProperties}>
+                      <div className="tariff-head">
+                        <span className="tariff-mark"><SymbolIcon name="badge" size={25} filled /></span>
+                        <div className="min-w-0">
+                          <h2 className="card-title">{tr.name}</h2>
+                          {tr.price_label && <div className="tariff-label">{tr.price_label}</div>}
                         </div>
-                        <div className="flex gap-1">
+                        <div className="tariff-actions">
                           <button type="button" className="icon-btn" aria-label={t("tariffs.editLabel", { name: tr.name })} onClick={() => setEdit(tr)}>
-                            <Pencil size={16} />
+                            <SymbolIcon name="edit" size={19} />
                           </button>
-                          {tr.pools.length > 0 ? (
+                          {tr.pools.length > 0 && (
                             <button type="button" className="icon-btn" aria-label={t("tariffs.applyPoolsLabel", { name: tr.name })} title={t("tariffs.applyPools")} onClick={() => setApplying(tr)}>
-                              <Layers size={16} />
+                              <Layers size={17} />
                             </button>
-                          ) : null}
+                          )}
                           <button type="button" className="icon-btn" aria-label={t("tariffs.archiveLabel", { name: tr.name })} onClick={() => setArchive(tr)}>
-                            <Archive size={16} />
+                            <Archive size={17} />
                           </button>
                         </div>
                       </div>
-                      <dl className="mt-5 grid grid-cols-2 gap-3 text-xs text-[var(--ink-500)]">
+                      {tr.description && <p className="tariff-description">{tr.description}</p>}
+                      {selling && tr.on_sale && (
+                        <div className="tariff-price">
+                          <Pill tone="ok">{t("tariffs.onSale")}</Pill>
+                          {tr.price_stars != null && <b className="num">⭐ {tr.price_stars}</b>}
+                          {tr.price_rub != null && <b className="num">{rubles(tr.price_rub)}</b>}
+                          {tr.terms.length > 1 && <span>{t("tariffs.termsCount", { n: tr.terms.length })}</span>}
+                        </div>
+                      )}
+                      <dl className="tariff-details">
                         <Item label={t("users.colTraffic")} value={tr.traffic_limit != null ? bytes(tr.traffic_limit) : t("users.unlimited")} />
                         <Item label={t("users.colExpiry")} value={tariffTerm(tr)} />
                         <Item label={t("users.colDevices")} value={tr.device_limit != null ? (modeOf(tr) === "online" ? t("deviceMode.shortOnline", { n: tr.device_limit }) : String(tr.device_limit)) : t("users.unlimited")} />
                         <Item label={t("tariffs.speed")} value={tr.speed_limit != null ? t("tariffs.speedShort", { n: tr.speed_limit }) : t("users.unlimited")} />
                         <Item label={t("tariffs.reset")} value={resetLabel(tr)} />
                         {poolLimitsText(tr, poolNames) ? (
-                          <div className="col-span-2">
-                            <Item label={t("pools.tariffLimits")} value={poolLimitsText(tr, poolNames)} />
-                          </div>
+                          <Item label={t("pools.tariffLimits")} value={poolLimitsText(tr, poolNames)} />
                         ) : null}
                       </dl>
                     </section>
@@ -213,7 +215,7 @@ function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt>{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium text-[var(--ink-900)]">{value}</dd>
+      <dd className="num">{value}</dd>
     </div>
   );
 }
@@ -578,7 +580,7 @@ function MoreTerms({ value, onChange, toDay, errors }: { value: ExtraTerm[]; onC
       })}
       {value.length < 11 ? (
         <Button type="button" size="sm" variant="ghost" onClick={() => onChange([...value, { key: nextKey++, days: "", stars: "", rub: "" }])}>
-          <Plus size={16} aria-hidden /> {t("tariffs.addTerm")}
+          <SymbolIcon name="add" size={19} /> {t("tariffs.addTerm")}
         </Button>
       ) : null}
     </div>
