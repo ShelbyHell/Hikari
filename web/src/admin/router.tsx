@@ -16,7 +16,8 @@ function page<M extends Record<string, unknown>, K extends keyof M & string>(loa
   const Lazy = lazyRouteComponent(load, name) as AsyncRouteComponent<object>;
   const Page = () => {
     useLocale();
-    return <Lazy />;
+    // The wrapper mounts once per route, so filters, tab changes and dialogs keep their state.
+    return name === "LoginPage" ? <Lazy /> : <div className="route-page"><Lazy /></div>;
   };
   // The router warms the chunk up when a link is hovered (defaultPreload: "intent").
   return Object.assign(Page, { preload: Lazy.preload });
