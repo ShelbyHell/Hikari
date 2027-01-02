@@ -76,10 +76,11 @@ type UsersFilter = Pick<UsersSearch, "q" | "folder" | "source"> & {
 /** The users page lists everyone it can (the API's cap); a card that shows a few asks for just those. */
 const USERS_MAX = 500;
 
-export function useUsers(f: UsersFilter, o: { limit?: number; refetchInterval?: number } = {}) {
+export function useUsers(f: UsersFilter, o: { enabled?: boolean; limit?: number; refetchInterval?: number } = {}) {
   const limit = o.limit ?? USERS_MAX;
   return useQuery({
     queryKey: [...qk.users, "list", f, limit],
+    enabled: o.enabled,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/users", {

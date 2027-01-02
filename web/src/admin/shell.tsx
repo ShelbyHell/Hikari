@@ -1,26 +1,29 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Activity, ArrowUpCircle, LayoutDashboard, LogOut, MoreHorizontal, Network, PanelLeftClose, PanelLeftOpen, Puzzle, Server, SlidersHorizontal, Tag, Users, Wallet } from "lucide-react";
-import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useEffect, useRef, useState } from "react";
+import { SymbolIcon } from "../components/symbol";
+import { Appearance } from "./appearance";
+import "./shell.css";
 import { api, unwrap } from "../api/client";
-import { meQuery, useNode, useOverview, useUpdates } from "../api/hooks";
+import { meQuery, useNode, useOverview, useUpdates, useUsers } from "../api/hooks";
 import { Logo } from "../components/atmosphere";
 import { LangSwitch } from "../components/lang";
-import { Avatar, Bar, Pill } from "../components/ui";
+import { Avatar, Bar } from "../components/ui";
 import { t, useLocale } from "../i18n";
 import { num, uptime } from "../lib/format";
 
 const NAV = [
-  { to: "/", key: "overview", icon: LayoutDashboard },
-  { to: "/users", key: "users", icon: Users },
-  { to: "/tariffs", key: "tariffs", icon: Tag },
-  { to: "/inbounds", key: "inbounds", icon: Server },
-  { to: "/nodes", key: "nodes", icon: Network },
-  { to: "/monitoring", key: "monitoring", icon: Activity },
-  { to: "/payments", key: "payments", icon: Wallet },
-  { to: "/addons", key: "addons", icon: Puzzle },
-  { to: "/settings", key: "settings", icon: SlidersHorizontal },
+  { to: "/", key: "overview", icon: "dashboard" },
+  { to: "/users", key: "users", icon: "group" },
+  { to: "/tariffs", key: "tariffs", icon: "badge" },
+  { to: "/inbounds", key: "inbounds", icon: "settings_ethernet" },
+  { to: "/nodes", key: "nodes", icon: "hub" },
+  { to: "/monitoring", key: "monitoring", icon: "monitoring" },
+  { to: "/payments", key: "payments", icon: "wallet" },
+  { to: "/addons", key: "addons", icon: "extension" },
+  { to: "/settings", key: "settings", icon: "settings" },
 ] as const;
 
 // The sidebar folded to its icons on a wide screen, as the admin left it; per browser.
@@ -52,18 +55,18 @@ export function Shell() {
   return (
     <>
       <div className="app" data-folded={folded || undefined}>
-        <aside className="sidebar glass" aria-label={t("shell.sidebar")}>
+        <aside className="sidebar" aria-label={t("shell.sidebar")}>
           <div className="brand">
             <Logo />
             <span className="brand-name">Hikari</span>
             <button type="button" className="icon-btn fold-btn" onClick={fold} aria-label={foldLabel} title={foldLabel}>
-              {folded ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}
+              <SymbolIcon name={folded ? "menu" : "chevron_left"} size={21} />
             </button>
           </div>
           <nav className="nav" aria-label={t("shell.sections")}>
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} className="nav-item" activeProps={{ className: "active", "aria-current": "page" }} activeOptions={{ exact: n.to === "/" }} title={t(`nav.${n.key}`)}>
-                <n.icon size={18} aria-hidden />
+              <Link key={n.to} to={n.to} className="nav-item" activeProps={{ className: "active", "aria-current": "page" }} activeOptions={{ exact: n.to === "/" }} aria-label={t(`nav.${n.key}`)} title={t(`nav.${n.key}`)}>
+                <SymbolIcon name={n.icon} />
                 <span className="nav-label">{t(`nav.${n.key}`)}</span>
                 {n.to === "/users" && overview.data ? <span className="nav-count num">{num(overview.data.users_total)}</span> : null}
               </Link>
@@ -72,11 +75,15 @@ export function Shell() {
           <div className="side-foot">
             <UpdateChip />
             <NodeCard />
-            <AdminRow />
-            <LangSwitch className="self-start" />
           </div>
         </aside>
         <main className="main">
+          <div className="utilities">
+            <QuickSearch />
+            <LangSwitch />
+            <Appearance />
+            <AdminRow />
+          </div>
           <Outlet />
         </main>
       </div>
@@ -97,17 +104,17 @@ function MobileNav() {
   const more = NAV.slice(MOBILE_MAIN);
   const inMore = more.some((n) => isIn(path, n.to));
   return (
-    <nav className="mnav glass" aria-label={t("shell.sections")}>
+    <nav className="mnav" aria-label={t("shell.sections")}>
       {NAV.slice(0, MOBILE_MAIN).map((n) => (
         <Link key={n.to} to={n.to} activeProps={{ className: "active", "aria-current": "page" }} activeOptions={{ exact: n.to === "/" }}>
-          <n.icon size={20} aria-hidden />
+          <SymbolIcon name={n.icon} />
           <span>{t(`navShort.${n.key}`)}</span>
         </Link>
       ))}
       <Menu.Root>
         <Menu.Trigger asChild>
           <button type="button" className={inMore ? "active" : undefined} aria-label={t("shell.more")}>
-            <MoreHorizontal size={20} aria-hidden />
+            <SymbolIcon name="more_horiz" />
             <span>{t("shell.more")}</span>
           </button>
         </Menu.Trigger>
@@ -115,7 +122,7 @@ function MobileNav() {
           <Menu.Content className="menu glass-strong" side="top" align="end" sideOffset={12}>
             {more.map((n) => (
               <Menu.Item key={n.to} className="menu-item" onSelect={() => void navigate({ to: n.to })} aria-current={isIn(path, n.to) ? "page" : undefined}>
-                <n.icon size={16} aria-hidden /> {t(`nav.${n.key}`)}
+                <SymbolIcon name={n.icon} /> {t(`nav.${n.key}`)}
               </Menu.Item>
             ))}
           </Menu.Content>
@@ -131,7 +138,7 @@ function UpdateChip() {
   if (!u.data?.available) return null;
   return (
     <Link to="/settings" search={{ tab: "system" }} hash="updates" className="update-chip" title={t("shell.updateHint")}>
-      <ArrowUpCircle size={16} aria-hidden />
+      <SymbolIcon name="download" size={20} />
       <span className="update-label truncate">{t("shell.update", { v: u.data.latest })}</span>
     </Link>
   );
@@ -140,7 +147,7 @@ function UpdateChip() {
 function NodeCard() {
   const node = useNode();
   const n = node.data;
-  if (!n) {
+  if (!n && !node.isError) {
     return (
       <div className="node-card" aria-busy>
         <span className="sk" style={{ width: "60%" }} />
@@ -148,15 +155,15 @@ function NodeCard() {
       </div>
     );
   }
-  const memPct = n.system.mem_total ? (n.system.mem_used / n.system.mem_total) * 100 : 0;
+  const memPct = n?.system.mem_total ? (n.system.mem_used / n.system.mem_total) * 100 : 0;
   return (
     <div className="node-card">
       <div className="node-top">
         <span className="node-name">{t("shell.server")}</span>
-        {n.ok ? <Pill tone="ok">{t("shell.running")}</Pill> : <Pill tone="bad">{t("shell.offline")}</Pill>}
+        <span className="node-indicator" data-online={n?.ok}>{n?.ok ? t("shell.running") : t("shell.offline")}</span>
       </div>
-      <div className="node-sub">{n.ok ? `${n.core}${n.started_at ? ` · ${uptime(n.started_at)}` : ""}` : t("shell.nodeDown")}</div>
-      {n.ok ? (
+      <div className="node-sub">{n?.ok ? `${n.core}${n.started_at ? ` · ${uptime(n.started_at)}` : ""}` : t("shell.nodeDown")}</div>
+      {n?.ok ? (
         <div className="node-bars">
           <span>CPU</span>
           <Bar pct={n.system.cpu_percent} label="CPU" />
@@ -183,15 +190,128 @@ function AdminRow() {
   });
   const name = me.data?.admin.username ?? "…";
   return (
-    <div className="admin-row">
-      <Avatar name={name} seed={4} size="sm" />
-      <div className="who-wrap min-w-0">
-        <div className="truncate text-[13px] font-medium">{name}</div>
-        <div className="text-xs text-[var(--ink-500)]">{me.data?.admin.totp_enabled ? t("shell.twoFactorOn") : t("shell.owner")}</div>
+    <Menu.Root>
+      <Menu.Trigger asChild>
+        <button className="profile-btn" aria-label={t("material.profile")} title={name}>
+          <Avatar name={name} seed={4} />
+          <span className="truncate">{name}</span>
+          <SymbolIcon name="expand_more" size={18} />
+        </button>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content className="menu glass-strong" align="end" sideOffset={10} collisionPadding={12}>
+          <Menu.Label className="profile-label">
+            <strong className="truncate">{name}</strong>
+            <span>{me.data?.admin.totp_enabled ? t("shell.twoFactorOn") : t("shell.owner")}</span>
+          </Menu.Label>
+          <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "security" } })}>
+            <SymbolIcon name="manage_accounts" size={20} /> {t("nav.settings")}
+          </Menu.Item>
+          <Menu.Item className="menu-item danger" onSelect={() => logout.mutate()} disabled={logout.isPending}>
+            <SymbolIcon name="logout" size={20} /> {t("shell.logout")}
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+function QuickSearch() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if ((!e.metaKey && !e.ctrlKey) || e.key.toLowerCase() !== "k") return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      e.preventDefault();
+      setOpen(true);
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger className="search-trigger" aria-keyshortcuts="Control+k Meta+k" aria-label={t("material.search")}>
+        <SymbolIcon name="search" size={23} />
+        <span className="truncate">{t("material.search")}</span>
+        <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="scrim" />
+        <Dialog.Content className="dialog quick-search glass-strong" aria-describedby={undefined}>
+          <Dialog.Title className="sr-only">{t("material.search")}</Dialog.Title>
+          <Results close={() => setOpen(false)} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function Results({ close }: { close: () => void }) {
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+  const [index, setIndex] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+  const q = query.trim();
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(q), 220);
+    return () => window.clearTimeout(timer);
+  }, [q]);
+  const users = useUsers({ state: "all", hidden: "hide", q: debounced }, { limit: 5, enabled: !!q && q === debounced });
+  const matches = !q || debounced !== q || users.isPlaceholderData ? [] : users.data?.items ?? [];
+  const pages = NAV.filter((n) => [t(`nav.${n.key}`), n.to].some((text) => text.toLowerCase().includes(q.toLowerCase())));
+  const count = pages.length + matches.length + Number(!!q);
+  const active = Math.min(count - 1, index);
+  const option = (i: number) => ({
+    id: "quick-" + i,
+    role: "option",
+    "aria-selected": i === active,
+    tabIndex: -1,
+    onPointerMove: () => setIndex(i),
+    onClick: close,
+  });
+
+  return (
+    <>
+      <div className="quick-input">
+        <SymbolIcon name="search" />
+        <input
+          aria-label={t("material.search")} placeholder={t("material.search")}
+          role="combobox" aria-expanded aria-controls="quick-results" aria-autocomplete="list"
+          aria-activedescendant={"quick-" + active} value={query}
+          onChange={(e) => { setQuery(e.target.value); setIndex(0); list.current?.scrollTo(0, 0); }}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Enter") list.current?.children[active]?.querySelector("a")?.click();
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            e.preventDefault();
+            const next = (active + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
+            setIndex(next);
+            list.current?.children[next]?.scrollIntoView({ block: "nearest" });
+          }}
+        />
+        <Dialog.Close className="icon-btn" aria-label={t("common.close")}><SymbolIcon name="close" size={20} /></Dialog.Close>
       </div>
-      <button type="button" className="icon-btn logout ml-auto" aria-label={t("shell.logout")} onClick={() => logout.mutate()} disabled={logout.isPending}>
-        <LogOut size={18} />
-      </button>
-    </div>
+      <div id="quick-results" className="quick-results" role="listbox" ref={list} aria-label={t("material.goTo")}>
+        {pages.map((n, i) => (
+          <div key={n.key} {...option(i)}>
+            <Link to={n.to} tabIndex={-1}><SymbolIcon name={n.icon} />{t(`nav.${n.key}`)}<SymbolIcon name="arrow_outward" size={18} /></Link>
+          </div>
+        ))}
+        {matches.map((user, i) => (
+          <div key={user.id} {...option(pages.length + i)}>
+            <Link to="/users" search={{ state: "all", q: "", user: user.id }} tabIndex={-1}>
+              <SymbolIcon name="person" /><span className="truncate">{user.name}</span><SymbolIcon name="arrow_outward" size={18} />
+            </Link>
+          </div>
+        ))}
+        {q && (
+          <div {...option(count - 1)}>
+            <Link to="/users" search={{ state: "all", q }} tabIndex={-1}>
+              <SymbolIcon name="search" /><span className="truncate">{t("material.searchUser")} «{q}»</span><SymbolIcon name="arrow_forward" size={18} />
+            </Link>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

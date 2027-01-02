@@ -203,7 +203,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
   // under it.
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
-    const onScroll = () => setStuck(window.scrollY > 8);
+    const onScroll = () => setStuck(window.scrollY > 72);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
