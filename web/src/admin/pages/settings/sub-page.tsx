@@ -316,7 +316,7 @@ function LookSection({ draft, setDraft, set, errors, accentMissing, background }
             onChange={(kind) => {
               // A first colour or gradient starts from the theme's own background.
               const dark = look.mode === "dark";
-              setBg({ kind, from: bg.from || (kind === "image" ? "" : dark ? "#0D1118" : "#FBF1E8"), to: bg.to || (kind === "gradient" ? (dark ? "#3A2418" : "#FFCBA6") : "") });
+              setBg({ kind, from: bg.from || (kind === "image" ? "" : dark ? "#131218" : "#F6F4FC"), to: bg.to || (kind === "gradient" ? (dark ? "#34284D" : "#E6DEFF") : "") });
             }}
             options={[
               { value: "theme", label: t("settings.page.bgTheme") },
