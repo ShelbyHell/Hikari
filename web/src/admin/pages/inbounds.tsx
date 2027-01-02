@@ -60,7 +60,7 @@ export function InboundsPage() {
             <InboundOrderButton inbounds={all.data ?? []} />
             <Button className="fleet-create" variant="primary" aria-label={t("common.add")} onClick={() => setAdding(true)}>
               <SymbolIcon name="add" size={24} />
-              <span className="max-[760px]:hidden">{t("common.add")}</span>
+              <span>{t("common.add")}</span>
             </Button>
           </>
         }

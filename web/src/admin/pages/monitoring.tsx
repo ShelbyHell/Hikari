@@ -263,7 +263,7 @@ function RelayLatencies({ source, nodes }: { source: Node; nodes: Node[] }) {
                   <span className="min-w-0 break-words">{nodeLabel(source)} → {labels.get(r.node_id) ?? `#${r.node_id}`}</span>
                   <span className="num flex flex-wrap items-center gap-x-3">
                     {r.checked_at && <span className="text-xs text-[var(--ink-500)]">{ago(r.checked_at)}</span>}
-                  <b className={r.state === "failed" ? "text-[var(--berry-600)]" : undefined}>{r.milliseconds != null ? t("monitoring.ms", { n: r.milliseconds.toFixed(2) })
+                    <b className={r.state === "failed" ? "text-[var(--berry-600)]" : undefined}>{r.milliseconds != null ? t("monitoring.ms", { n: r.milliseconds.toFixed(2) })
                       : r.state === "failed" ? t("monitoring.failed") : t("monitoring.missing")}</b>
                   </span>
                 </li>

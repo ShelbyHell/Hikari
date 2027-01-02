@@ -182,7 +182,7 @@ export function UsersPage() {
             </Button>
             <Button variant="primary" className="fleet-create" aria-label={t("dashboard.newUser")} onClick={() => void navigate({ search: (s) => ({ ...s, create: true, user: undefined }) })}>
               <SymbolIcon name="person_add" size={22} />
-              <span className="max-[760px]:hidden">{t("dashboard.newUser")}</span>
+              <span>{t("dashboard.newUser")}</span>
             </Button>
           </>
         }

@@ -11,7 +11,7 @@
 }
 .btn.fleet-create:hover { background: color-mix(in srgb, var(--md-primary), var(--md-on-primary) 9%); }
 @media (max-width: 760px) {
-  .btn.fleet-create { width: 46px; height: 46px; padding: 0; min-height: 46px; border-radius: 16px; }
+  .btn.fleet-create { min-height: 46px; padding-inline: 14px 18px; border-radius: 16px; }
 }
 
 .fleet-mark {

@@ -175,7 +175,7 @@ export function NodesPage() {
             ) : null}
             <Button className="fleet-create" variant="primary" aria-label={t("nodes.add")} onClick={() => setAdding(true)}>
               <SymbolIcon name="add" size={24} />
-              <span className="max-[760px]:hidden">{t("nodes.add")}</span>
+              <span>{t("nodes.add")}</span>
             </Button>
           </>
         }

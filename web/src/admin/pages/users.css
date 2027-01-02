@@ -56,8 +56,8 @@
 }
 @container (max-width: 495px) {
   .people-states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .people-states button { padding: 10px 12px; min-height: 46px; gap: 4px; }
-  .people-filter-name { grid-row: auto; grid-column: auto; font-size: 12px; line-height: 1.25; }
+  .people-states button { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 10px 12px; min-height: 46px; gap: 4px; }
+  .people-filter-name { font-size: 12px; line-height: 1.25; }
   .people-symbol { display: none; }
   .people-states .num { font-size: 18px; }
   .people-search .chip { padding-inline: 14px; }
