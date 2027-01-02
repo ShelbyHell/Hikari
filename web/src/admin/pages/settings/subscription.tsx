@@ -17,6 +17,7 @@ import { FingerprintSelect } from "../../../components/fingerprint-select";
 import { ReissueRules } from "./reissue-rules";
 import { useSaveSettings } from "./shared";
 import { LimitPicker } from "../user/limit-picker";
+import { SettingsHeading } from "./heading";
 
 // Ports the installer opens in the firewall (443 and the HTTPS pool): a subscription
 // port among them needs nothing else on the server.
@@ -38,10 +39,7 @@ export function SubDomainCard({ s }: { s: Schemas["SettingsView"] }) {
     <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.subDomain")}</h2>
-            <div className="card-sub">{t("settings.subDomainSub")}</div>
-          </div>
+          <SettingsHeading icon="public" title={t("settings.subDomain")} sub={t("settings.subDomainSub")} />
           {s.sub_domain ? <Pill tone="ok">{s.sub_domain}</Pill> : null}
         </div>
         {s.sub_base_url ? (
@@ -199,10 +197,7 @@ export function SubPortCard({ s }: { s: Schemas["SettingsView"] }) {
     <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.subPort")}</h2>
-            <div className="card-sub">{t("settings.subPortSub")}</div>
-          </div>
+          <SettingsHeading icon="settings_ethernet" accent="peach" title={t("settings.subPort")} sub={t("settings.subPortSub")} />
           {s.sub_port ? <Pill tone={s.sub_port_error ? "bad" : "ok"}>{s.sub_port_error ? t("settings.subPortDown") : t("settings.subPortOn", { port: s.sub_port })}</Pill> : null}
         </div>
         {s.sub_port_error ? (
@@ -275,10 +270,7 @@ export function SubscriptionCard({ s }: { s: Schemas["SettingsView"] }) {
     <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.profile")}</h2>
-            <div className="card-sub">{t("settings.subscriptionSub")}</div>
-          </div>
+          <SettingsHeading icon="badge" title={t("settings.profile")} sub={t("settings.subscriptionSub")} />
         </div>
         <div className="grid gap-x-3 sm:grid-cols-2">
           <Field label={t("settings.groupMain")} htmlFor="s-gmain" hint={t("settings.groupMainHint")} error={errors.sub_group_main}>
@@ -353,10 +345,7 @@ export function AppsCard({ s }: { s: Schemas["SettingsView"] }) {
     <section className="card glass reveal" style={{ "--i": 2 } as React.CSSProperties}>
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.apps")}</h2>
-            <div className="card-sub">{t("settings.appsSub")}</div>
-          </div>
+          <SettingsHeading icon="apps" accent="mint" title={t("settings.apps")} sub={t("settings.appsSub")} />
         </div>
         <Field label={t("settings.subTitle")} htmlFor="s-sub-title" hint={withUnknown(t("settings.subTitleHint"), unknownTitle)} error={errors.sub_title}>
           <input
@@ -418,10 +407,7 @@ export function DevicesCard({ s }: { s: Schemas["SettingsView"] }) {
   return (
     <section className="card glass reveal" style={{ "--i": 4 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.devices")}</h2>
-          <div className="card-sub">{t("settings.devicesSub")}</div>
-        </div>
+        <SettingsHeading icon="group" title={t("settings.devices")} sub={t("settings.devicesSub")} />
       </div>
       <ul className="row-list">
         <li>

@@ -13,6 +13,7 @@ import { getLocale, t, tMaybe } from "../../../i18n";
 import { useDraft } from "../../../lib/draft";
 import { fieldErrors } from "../../../lib/fields";
 import { useSaveSettings } from "./shared";
+import { SettingsHeading } from "./heading";
 
 // SNI domain: camouflage site and client connections point here.
 // The admin panel and subscriptions are not served on this domain (404), keeping them separate.
@@ -30,10 +31,7 @@ export function SniDomainCard({ s }: { s: Schemas["SettingsView"] }) {
     <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.sniDomain")}</h2>
-            <div className="card-sub">{t("settings.sniDomainSub")}</div>
-          </div>
+          <SettingsHeading icon="dns" accent="peach" title={t("settings.sniDomain")} sub={t("settings.sniDomainSub")} />
           {s.sni_domain ? <Pill tone="ok">{s.sni_domain}</Pill> : null}
         </div>
         <Field label={t("settings.sniDomainField")} htmlFor="s-sni-domain" hint={t("settings.sniDomainHint")} error={error}>

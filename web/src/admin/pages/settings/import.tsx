@@ -8,6 +8,7 @@ import { Button, Field } from "../../../components/ui";
 import { t, type Key } from "../../../i18n";
 import { useDraft } from "../../../lib/draft";
 import { fieldErrors, onFormError } from "../../../lib/fields";
+import { SettingsHeading } from "./heading";
 
 type Kind = "marzban" | "pasarguard" | "remnawave";
 const KINDS: Kind[] = ["marzban", "pasarguard", "remnawave"];
@@ -64,10 +65,7 @@ export function ImportCard() {
     <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.import.title")}</h2>
-            <div className="card-sub">{t("settings.import.sub")}</div>
-          </div>
+          <SettingsHeading icon="download" title={t("settings.import.title")} sub={t("settings.import.sub")} />
         </div>
         <Field label={t("settings.import.kind")} htmlFor="imp-kind">
           <select id="imp-kind" className="input" value={src.kind} onChange={set("kind")} disabled={running}>
@@ -193,10 +191,7 @@ export function LegacyLinksCard() {
         }}
       >
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.import.legacy")}</h2>
-          <div className="card-sub">{t("settings.import.legacySub")}</div>
-        </div>
+        <SettingsHeading icon="link" accent="mint" title={t("settings.import.legacy")} sub={t("settings.import.legacySub")} />
       </div>
       <Field label={t("settings.import.legacyKind")} htmlFor="leg-kind">
         <select id="leg-kind" className="input" value={draft.kind} onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.value as Kind | "", path: d.path || (e.target.value ? OLD_PATH[e.target.value as Kind] : "") }))}>

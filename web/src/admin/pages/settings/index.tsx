@@ -20,6 +20,7 @@ import { AccessCard, AdminUsernameCard, ApiCard, CertificateCard, GitHubAuthCard
 import { AppsCard, DevicesCard, SubDomainCard, SubPortCard, SubscriptionCard } from "./subscription";
 import { HappCard } from "./happ";
 import { SubPageSettings, type SubPagePart } from "./sub-page";
+import "./settings.css";
 
 type Tab = SettingsSearch["tab"];
 type RoutingPart = "simple" | "yaml" | "cascade";
@@ -51,7 +52,7 @@ export function SettingsPage() {
   const shownPart = tab === "page" ? pagePart : undefined;
   const wide = tab === "page" || tab === "routing";
   return (
-    <>
+    <div className="settings-page">
       <PageHeader title={t("nav.settings")} sub={t("settings.subtitle")} />
       <SectionNav
         label={t("settings.sections")}
@@ -125,6 +126,6 @@ export function SettingsPage() {
           </QueryBoundary>
         )}
       </SectionNav>
-    </>
+    </div>
   );
 }

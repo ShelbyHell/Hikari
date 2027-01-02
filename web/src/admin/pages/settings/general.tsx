@@ -10,6 +10,7 @@ import { useToast } from "../../../components/toast";
 import { Disclosure, FormActions } from "../../../components/layout";
 import { Button, Field, Pill, Skeleton } from "../../../components/ui";
 import { SwitchRow } from "../../../components/switch";
+import { SymbolIcon } from "../../../components/symbol";
 import { getLocale, LOCALES, t } from "../../../i18n";
 import { useCopy } from "../../../lib/copy";
 import { useDraft } from "../../../lib/draft";
@@ -17,6 +18,7 @@ import { fieldErrors } from "../../../lib/fields";
 import { inlineMarkdown } from "../../../lib/inline-md";
 import { ago, utcHourLabel } from "../../../lib/format";
 import { useSaveSettings } from "./shared";
+import { SettingsHeading } from "./heading";
 
 /** What the service is called, where it lives and where its people ask for help: the first things to fill in. */
 export function ServiceCard({ s }: { s: Schemas["SettingsView"] }) {
@@ -71,10 +73,7 @@ export function ServiceCard({ s }: { s: Schemas["SettingsView"] }) {
     <section className="card glass reveal">
       <form onSubmit={submit} noValidate>
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.service")}</h2>
-            <div className="card-sub">{t("settings.serviceSub")}</div>
-          </div>
+          <SettingsHeading icon="public" title={t("settings.service")} sub={t("settings.serviceSub")} />
           {s.domain ? <Pill tone="ok">{s.domain}</Pill> : null}
         </div>
         <Field label={t("settings.brand")} htmlFor="s-brand" hint={t("settings.brandHint")} error={errors.brand}>
@@ -149,8 +148,11 @@ export function PublicStatusCard({ s }: { s: Schemas["SettingsView"] }) {
   const save = useSaveSettings();
   const copyText = useCopy();
   return (
-    <section className="card glass reveal">
-      <SwitchRow label={t("settings.statusTitle")} sub={t("settings.statusHint")} checked={s.public_status} disabled={save.isPending} onChange={(public_status) => save.mutate({ public_status })} />
+    <section className="card glass reveal settings-status">
+      <div className="settings-heading">
+        <span className="settings-symbol" data-accent="mint"><SymbolIcon name="monitoring" size={22} /></span>
+        <SwitchRow label={t("settings.statusTitle")} sub={t("settings.statusHint")} checked={s.public_status} disabled={save.isPending} onChange={(public_status) => save.mutate({ public_status })} />
+      </div>
       {s.public_status ? (
         <div className="link-field mt-3">
           <a className="mono min-w-0 truncate" target="_blank" rel="noopener noreferrer" href={s.status_url || "/status"}>{s.status_url || "/status"}</a>
@@ -166,6 +168,7 @@ export function PublicStatusCard({ s }: { s: Schemas["SettingsView"] }) {
 /** What visitors get until they pick a language; the header's switch is this browser's own. */
 export function LanguageCard({ s }: { s: Schemas["SettingsView"] }) {
   const save = useSaveSettings();
+  const name = useId();
   const options = [
     { id: "auto", label: t("settings.langAuto") },
     ...LOCALES.map((l) => ({ id: l.id, label: l.label, lang: l.id })),
@@ -174,25 +177,23 @@ export function LanguageCard({ s }: { s: Schemas["SettingsView"] }) {
   return (
     <section className="card glass reveal" style={{ "--i": 2 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.lang")}</h2>
-          <div className="card-sub">{t("settings.langSub")}</div>
-        </div>
+        <SettingsHeading icon="translate" accent="mint" title={t("settings.lang")} sub={t("settings.langSub")} />
       </div>
-      <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("settings.lang")} aria-busy={save.isPending}>
+      <div className="settings-languages" role="radiogroup" aria-label={t("settings.lang")} aria-busy={save.isPending}>
         {options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={current === o.id}
-            className="opt"
-            lang={"lang" in o ? o.lang : undefined}
-            disabled={save.isPending}
-            onClick={() => o.id !== s.default_lang && save.mutate({ default_lang: o.id })}
-          >
-            <span className="font-semibold">{o.label}</span>
-          </button>
+          <label key={o.id} lang={"lang" in o ? o.lang : undefined}>
+            <input
+              className="sr-only"
+              type="radio"
+              name={name}
+              value={o.id}
+              checked={current === o.id}
+              disabled={save.isPending && current !== o.id}
+              onChange={() => save.mutate({ default_lang: o.id })}
+            />
+            {current === o.id ? <SymbolIcon name="check" size={18} /> : null}
+            {o.label}
+          </label>
         ))}
       </div>
       <p className="mt-3 text-xs text-[var(--ink-500)]">{t("settings.langNote")}</p>
@@ -216,10 +217,7 @@ export function AutoCard({ s }: { s: Schemas["SettingsView"] }) {
   return (
     <section className="card glass reveal" style={{ "--i": 3 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.auto")}</h2>
-          <div className="card-sub">{t("settings.autoSub")}</div>
-        </div>
+        <SettingsHeading icon="tune" title={t("settings.auto")} sub={t("settings.autoSub")} />
       </div>
       <ul className="row-list">
         {rows.map((r) => (
@@ -356,10 +354,7 @@ export function UpdatesCard() {
     <section id="updates" className="card glass reveal">
       {u.isError ? <StaleNotice onRetry={() => void u.refetch()} retrying={u.isFetching} /> : null}
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.updates")}</h2>
-          <div className="card-sub">{t("settings.updatesSub")}</div>
-        </div>
+        <SettingsHeading icon="sync" accent="mint" title={t("settings.updates")} sub={t("settings.updatesSub")} />
         <Button size="sm" loading={check.isPending} onClick={() => check.mutate()}>
           <RefreshCw size={16} aria-hidden /> {t("settings.updatesCheck")}
         </Button>

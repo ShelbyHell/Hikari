@@ -19,6 +19,7 @@ import { CertDrawer, certUntil, type CertInfo } from "../../../components/cert-d
 import { fieldErrors, onFormError } from "../../../lib/fields";
 import { ago } from "../../../lib/format";
 import { GitHubIcon, TelegramIcon } from "../login";
+import { SettingsHeading } from "./heading";
 
 export function AccessCard({ s }: { s: Schemas["SettingsView"] }) {
   const toast = useToast();
@@ -36,10 +37,7 @@ export function AccessCard({ s }: { s: Schemas["SettingsView"] }) {
   return (
     <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.adminLink")}</h2>
-          <div className="card-sub">{t("settings.adminLinkSub")}</div>
-        </div>
+        <SettingsHeading icon="link" title={t("settings.adminLink")} sub={t("settings.adminLinkSub")} />
       </div>
       <div className="link-field">
         <span className="mono">{s.admin_url || t("settings.noHost")}</span>
@@ -99,10 +97,7 @@ export function CertificateCard({ s }: { s: Schemas["SettingsView"] }) {
   return (
     <section className="card glass reveal" style={{ "--i": 2 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.cert")}</h2>
-          <div className="card-sub">{sub}</div>
-        </div>
+        <SettingsHeading icon="shield" accent="mint" title={t("settings.cert")} sub={sub} />
         {custom ? <Pill tone="ok">{t("settings.certOwn")}</Pill> : ok ? <Pill tone="ok">{t("settings.certValid")}</Pill> : <Pill tone="warn">{t("settings.certTemp")}</Pill>}
       </div>
       {c.ordering || renew.isPending ? (
@@ -278,7 +273,7 @@ export function PasswordCard() {
         noValidate
       >
         <div className="card-head">
-          <h2 className="card-title">{t("login.password")}</h2>
+          <SettingsHeading icon="shield" title={t("login.password")} />
         </div>
         <Field label={t("settings.currentPassword")} htmlFor="p-cur" error={errors.current}>
           <input id="p-cur" type="password" className="input" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
@@ -339,10 +334,7 @@ export function TwoFactorCard() {
   return (
     <section className="card glass reveal" style={{ "--i": 3 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.twoFactor")}</h2>
-          <div className="card-sub">{enabled ? t("settings.twoFactorOn") : t("settings.twoFactorOff")}</div>
-        </div>
+        <SettingsHeading icon="admin_panel_settings" accent="mint" title={t("settings.twoFactor")} sub={enabled ? t("settings.twoFactorOn") : t("settings.twoFactorOff")} />
         <ShieldCheck size={20} className={enabled ? "text-[var(--leaf-500)]" : "text-[var(--ink-300)]"} aria-hidden />
       </div>
       {codes ? (
@@ -446,10 +438,7 @@ export function SessionsCard() {
   return (
     <section className="card glass reveal" style={{ "--i": 4 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.sessions")}</h2>
-          <div className="card-sub">{t("settings.sessionsSub")}</div>
-        </div>
+        <SettingsHeading icon="schedule" title={t("settings.sessions")} sub={t("settings.sessionsSub")} />
       </div>
       <QueryBoundary query={sessions} pending={<Skeleton style={{ height: 80 }} />}>
         {(list) => (
@@ -502,10 +491,7 @@ export function ApiCard() {
   return (
     <section className="card glass reveal" style={{ "--i": 5 } as React.CSSProperties}>
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.api")}</h2>
-          <div className="card-sub">{t("settings.apiSub")}</div>
-        </div>
+        <SettingsHeading icon="terminal" accent="peach" title={t("settings.api")} sub={t("settings.apiSub")} />
         <Link to="/settings/api" className="btn btn-glass btn-sm">
           {t("settings.apiOpen")} <ChevronRight size={16} aria-hidden />
         </Link>
@@ -543,10 +529,11 @@ export function AdminUsernameCard() {
         noValidate
       >
         <div className="card-head">
-          <h2 className="card-title">{t("settings.usernameChange")}</h2>
-          <div className="card-sub">
-            {t("settings.usernameChangeHint")}: <span className="mono">{me.data?.admin.username}</span>
-          </div>
+          <SettingsHeading
+            icon="manage_accounts"
+            title={t("settings.usernameChange")}
+            sub={<>{t("settings.usernameChangeHint")}: <span className="mono">{me.data?.admin.username}</span></>}
+          />
         </div>
         <Field label={t("settings.usernameChangeNew")} htmlFor="u-name" error={errors.username}>
           <input id="u-name" className="input" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -729,10 +716,7 @@ export function TelegramAuthCard() {
         noValidate
       >
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.authTelegram")}</h2>
-            <div className="card-sub">{t("settings.authTelegramSub")}</div>
-          </div>
+          <SettingsHeading icon="notifications" title={t("settings.authTelegram")} sub={t("settings.authTelegramSub")} />
           {tg?.bot_configured && tg.bot_username ? (
             <Pill tone="ok">{t("settings.authTelegramBotReady", { username: tg.bot_username })}</Pill>
           ) : (
@@ -889,10 +873,7 @@ export function GitHubAuthCard() {
         noValidate
       >
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.authGitHub")}</h2>
-            <div className="card-sub">{t("settings.authGitHubSub")}</div>
-          </div>
+          <SettingsHeading icon="extension" accent="peach" title={t("settings.authGitHub")} sub={t("settings.authGitHubSub")} />
         </div>
 
         <SwitchRow

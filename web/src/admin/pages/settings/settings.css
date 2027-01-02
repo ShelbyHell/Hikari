@@ -1,0 +1,83 @@
+@layer components {
+  /* Let the application shell space the header and section layout as siblings. */
+  .settings-page { display: contents; }
+  .settings-page .section-nav {
+    padding: 8px;
+    border-radius: var(--r-lg);
+    background: var(--md-surface);
+  }
+  .settings-page .section-nav > ul > li > button {
+    min-height: 46px;
+    border-radius: 24px;
+    gap: 10px;
+  }
+  .settings-page .section-nav .truncate { white-space: normal; text-align: start; overflow-wrap: anywhere; }
+  .settings-page .section-layout > .field > select {
+    background-color: var(--md-container);
+    color: var(--md-on-container);
+    border-color: transparent;
+    border-radius: 24px;
+    padding-inline-start: 18px;
+    height: 48px;
+    font-weight: 580;
+  }
+  .settings-heading {
+    display: flex;
+    align-items: flex-start;
+    flex: 1 1 15rem;
+    min-width: 0;
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  .settings-heading > .min-w-0 { align-self: center; }
+  .settings-symbol {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 16px;
+    background: var(--md-container);
+    color: var(--md-on-container);
+  }
+  .settings-symbol[data-accent="mint"] { border-radius: 50%; background: var(--leaf-50); color: var(--leaf-700); }
+  .settings-symbol[data-accent="peach"] { border-radius: 14px 21px; background: var(--honey-50); color: var(--honey-600); }
+  .settings-page .card-head > .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .settings-status .switch-row { padding: 0; flex: 1; min-width: 0; }
+  .settings-status .switch-row-title { font-size: 17px; font-weight: 610; line-height: 23px; letter-spacing: -.025em; }
+  .settings-status .switch-row-sub { font-size: 13px; }
+  .settings-status .link-field { background: var(--md-low); border-color: transparent; }
+  .settings-languages { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 3px; }
+  .settings-languages label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 46px;
+    padding: 8px;
+    border-radius: 6px;
+    color: var(--ink-700);
+    background: var(--md-low);
+    font-weight: 560;
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background-color .2s, border-radius .25s var(--md-spring);
+  }
+  .settings-languages label:first-child { border-radius: 26px 6px 6px 26px; }
+  .settings-languages label:last-child { border-radius: 6px 26px 26px 6px; }
+  .settings-languages label:hover { background: var(--md-high); }
+  .settings-languages label:has(:checked) { background: var(--md-container); color: var(--md-on-container); border-radius: 26px; }
+  .settings-languages label:has(:focus-visible) { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+  .settings-languages label:has(:disabled) { cursor: progress; }
+  @media (max-width: 480px) {
+    .settings-symbol { width: 36px; height: 36px; border-radius: 13px; }
+    .settings-heading { gap: 10px; }
+    .settings-status .switch-row { gap: 8px; }
+    .settings-languages { grid-auto-flow: row; }
+    .settings-languages label { justify-content: start; padding-inline: 16px; }
+    .settings-languages label:first-child { border-radius: 20px 20px 6px 6px; }
+    .settings-languages label:last-child { border-radius: 6px 6px 20px 20px; }
+  }
+}

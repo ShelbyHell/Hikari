@@ -2,6 +2,7 @@ import { GitFork, TriangleAlert } from "lucide-react";
 import { useUpdates } from "../../../api/hooks";
 import { Logo } from "../../../components/atmosphere";
 import { t } from "../../../i18n";
+import { SettingsHeading } from "./heading";
 
 /**
  * What this build is and is not: the fork notice the upstream terms want visible in the panel,
@@ -13,10 +14,7 @@ export function AboutCard() {
   return (
     <section id="about" className="card glass reveal">
       <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("settings.aboutTitle")}</h2>
-          <div className="card-sub">{t("settings.aboutSub")}</div>
-        </div>
+        <SettingsHeading icon="help" accent="peach" title={t("settings.aboutTitle")} sub={t("settings.aboutSub")} />
       </div>
       <div className="flex items-center gap-3">
         <Logo size={40} />

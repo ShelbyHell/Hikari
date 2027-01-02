@@ -12,6 +12,7 @@ import { FakeIpOptions, ResolverOptions } from "./dns-options";
 import { RulesEditor } from "./rules";
 import { useSaveSettings } from "./shared";
 import { TemplateCard } from "./template";
+import { SettingsHeading } from "./heading";
 
 type Routes = Schemas["Routes"];
 type DNS = NonNullable<Routes["dns"]>;
@@ -219,10 +220,7 @@ function SimpleRoutingView({ s }: { s: Schemas["SettingsView"] }) {
       <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
         <form onSubmit={submit}>
           <div className="card-head">
-            <div>
-              <h2 className="card-title">{t("settings.routes")}</h2>
-              <div className="card-sub">{t("settings.routesSub")}</div>
-            </div>
+            <SettingsHeading icon="hub" title={t("settings.routes")} sub={t("settings.routesSub")} />
             {routed ? <Pill tone="off">{t("settings.routesCount", { n: routed })}</Pill> : null}
           </div>
 
@@ -402,10 +400,7 @@ function PreviewCard({ mode, routes, rules, template, bare }: { mode: Schemas["S
         <p className="mb-3 text-[13px] text-[var(--ink-500)]">{t("settings.routesPreviewSub")}</p>
       ) : (
         <div className="card-head">
-          <div>
-            <h2 className="card-title">{t("settings.routesPreview")}</h2>
-            <div className="card-sub">{t("settings.routesPreviewSub")}</div>
-          </div>
+          <SettingsHeading icon="query_stats" accent="mint" title={t("settings.routesPreview")} sub={t("settings.routesPreviewSub")} />
         </div>
       )}
       <Button variant="ghost" loading={preview.isPending} onClick={() => preview.mutate()}>
