@@ -24,6 +24,21 @@
 > [!IMPORTANT]
 > **An unofficial fork.** Hikari is not affiliated with or supported by the mikan project. Support comes only from the fork's author ([ShelbyHell/Hikari](https://github.com/ShelbyHell/Hikari)). The original mikan is at [Miroshka000/mikan](https://github.com/Miroshka000/mikan).
 
+<details>
+<summary><strong>Panel screenshots on desktop and mobile</strong></summary>
+
+The overview and client list show demo data. Select a screenshot to enlarge it.
+
+<p align="center">
+  <a href=".github/assets/screens/en/dashboard.png"><img width="76%" src=".github/assets/screens/en/dashboard.png" alt="Overview with traffic and server resources in light mode"></a>
+  <a href=".github/assets/screens/en/phone-dashboard.png"><img width="21%" src=".github/assets/screens/en/phone-dashboard.png" alt="Mobile overview in dark mode"></a>
+</p>
+<p align="center">
+  <a href=".github/assets/screens/en/users.png"><img width="76%" src=".github/assets/screens/en/users.png" alt="Client table with plans, quotas and expiry dates in dark mode"></a>
+  <a href=".github/assets/screens/en/phone-users.png"><img width="22%" src=".github/assets/screens/en/phone-users.png" alt="Mobile client cards in light mode"></a>
+</p>
+</details>
+
 ## Install
 
 On a fresh Ubuntu 22.04+ or Debian 12+ server (amd64 or arm64):

@@ -1,5 +1,5 @@
-// README screenshots: a demo panel with its node in Docker (compose.yaml), demo users and
-// a month of traffic, the main pages in English and Russian, on a desktop and a phone.
+// Optional Docker demo with a real node and a month of traffic.
+// For the README gallery and visual tests, see ../visual/README.md.
 //
 //   cd scripts/screens && npm install
 //   MIKAN_IMAGE=hikari:0.3.8 CHROME=/path/to/chrome node shoot.mjs

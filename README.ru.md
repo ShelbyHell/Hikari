@@ -23,6 +23,21 @@
 > [!IMPORTANT]
 > **Неофициальный форк.** Hikari не связан с проектом mikan и не поддерживается им. Поддержка — только у автора форка ([ShelbyHell/Hikari](https://github.com/ShelbyHell/Hikari)). Оригинальный mikan — в [Miroshka000/mikan](https://github.com/Miroshka000/mikan).
 
+<details>
+<summary><strong>Скриншоты панели на компьютере и телефоне</strong></summary>
+
+На экранах «Обзор» и «Клиенты» показаны демоданные. Нажмите на скриншот, чтобы его увеличить.
+
+<p align="center">
+  <a href=".github/assets/screens/ru/dashboard.png"><img width="76%" src=".github/assets/screens/ru/dashboard.png" alt="Обзор трафика и ресурсов сервера в светлой теме"></a>
+  <a href=".github/assets/screens/ru/phone-dashboard.png"><img width="21%" src=".github/assets/screens/ru/phone-dashboard.png" alt="Обзор на телефоне в тёмной теме"></a>
+</p>
+<p align="center">
+  <a href=".github/assets/screens/ru/users.png"><img width="76%" src=".github/assets/screens/ru/users.png" alt="Таблица клиентов с тарифами, лимитами и сроками подписок в тёмной теме"></a>
+  <a href=".github/assets/screens/ru/phone-users.png"><img width="22%" src=".github/assets/screens/ru/phone-users.png" alt="Карточки клиентов на телефоне в светлой теме"></a>
+</p>
+</details>
+
 ## Установка
 
 На чистом сервере с Ubuntu 22.04+ или Debian 12+ (amd64 или arm64):

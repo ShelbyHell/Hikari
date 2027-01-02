@@ -2,7 +2,7 @@
   "name": "mikan-screens",
   "private": true,
   "type": "module",
-  "description": "README screenshots of a demo panel",
+  "description": "Screenshots of a Docker demo panel",
   "scripts": {
     "shoot": "node shoot.mjs"
   },
