@@ -49,6 +49,26 @@
     "addons": "Addons",
     "payments": "Payments"
   },
+  "inbox": {
+    "title": "Notifications",
+    "badge": "Notifications, {n} unread",
+    "about": "Only current events appear here. Read status is saved in this browser.",
+    "all": "All",
+    "unread": "Unread",
+    "read": "Mark as read",
+    "unreadAgain": "Mark as unread",
+    "readAll": "Mark all as read",
+    "empty": "No current notifications",
+    "caughtUp": "All notifications read",
+    "partial": "Some data is unavailable. Try refreshing the list.",
+    "offline": "Node is offline",
+    "listeners": "Some protocols are down",
+    "nodeUpdate": "Node update failed",
+    "panelUpdate": "Panel update failed",
+    "available": "Hikari update available",
+    "expiring": "Subscriptions expiring in the next 7 days",
+    "clients": "{n, plural, one {# user} other {# users}}"
+  },
   "installApp": {
     "action": "Install Hikari",
     "description": "Open the panel in its own window. You’ll still need a network connection.",

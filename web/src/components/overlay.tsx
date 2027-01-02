@@ -17,12 +17,15 @@ export function Drawer({
   footer,
   wide,
   titleAction,
+  trigger,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   title: string;
   /** A small button beside the title, such as renaming the record. */
   titleAction?: ReactNode;
+  /** Optional trigger lets Radix restore focus to the opening control on close. */
+  trigger?: ReactNode;
   meta?: ReactNode;
   lead?: ReactNode;
   children: ReactNode;
@@ -35,6 +38,7 @@ export function Drawer({
   const hidden = reduce ? { opacity: 0 } : bottom ? { y: "105%" } : { x: "110%" };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <AnimatePresence>
         {open ? (
           <Dialog.Portal forceMount>

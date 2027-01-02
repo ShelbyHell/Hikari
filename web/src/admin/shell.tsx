@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useRef, useState } from "react";
 import { SymbolIcon } from "../components/symbol";
 import { InstallApp, InstallHelp } from "./install";
+import { NotificationCenter } from "./notifications";
 import { Appearance } from "./appearance";
 import "./shell.css";
 import { api, unwrap } from "../api/client";
@@ -83,6 +84,7 @@ export function Shell() {
             <QuickSearch />
             <LangSwitch />
             <Appearance />
+            <NotificationCenter />
             <AdminRow />
           </div>
           <Outlet />

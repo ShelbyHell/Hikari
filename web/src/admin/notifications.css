@@ -1,0 +1,26 @@
+@layer components {
+  .inbox-bell.icon-btn { position: relative; flex: none; width: 42px; height: 42px; }
+  .inbox-badge {
+    position: absolute; top: 0; left: 52%; padding-inline: 5px; min-width: 18px; border-radius: 12px;
+    background: var(--berry-600); color: var(--on-danger); font-size: 11px; font-weight: 650; line-height: 18px;
+  }
+  .inbox { display: grid; gap: 16px; margin-top: 12px; }
+  .inbox .seg { display: flex; }
+  .inbox .seg button { flex: 1 0 auto; padding-inline: 8px; height: 42px; }
+  .inbox > p { color: var(--berry-600); }
+  .inbox ul { display: grid; gap: 4px; }
+  .inbox li { display: flex; align-items: center; gap: 6px; padding-right: 8px; background: var(--md-low); border-radius: 8px; }
+  .inbox li:first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+  .inbox li:last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+  .inbox li[data-unread] { background: var(--md-high); }
+  .inbox li a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 18px 0 18px 12px; overflow-wrap: anywhere; border-radius: inherit; }
+  .inbox li a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .inbox li strong { display: block; margin-bottom: 3px; font-weight: 580; }
+  .inbox li[data-unread] strong::before {
+    display: inline-block; content: ""; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--md-primary);
+  }
+  .inbox li strong + span { font-size: 13px; color: var(--ink-600); }
+  .inbox-icon { flex: none; display: grid; place-content: center; width: 40px; height: 40px; border-radius: 14px; background: var(--md-container); color: var(--md-on-container); }
+  .inbox-icon[data-urgent="true"] { background: var(--berry-50); color: var(--berry-600); }
+  .inbox-empty { display: grid; justify-items: center; gap: 12px; padding: 36px 0; color: var(--ink-600); }
+}
