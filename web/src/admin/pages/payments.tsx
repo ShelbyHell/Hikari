@@ -9,6 +9,7 @@ import { useToast } from "../../components/toast";
 import { QueryBoundary } from "../../components/query";
 import { Switch, SwitchRow } from "../../components/switch";
 import { FormActions } from "../../components/layout";
+import { SymbolIcon } from "../../components/symbol";
 import { Tabs } from "../../components/tabs";
 import { Button, EmptyState, Field, PageHeader, Pill, Skeleton } from "../../components/ui";
 import { t } from "../../i18n";
@@ -16,6 +17,7 @@ import { useDraft } from "../../lib/draft";
 import { dateShort, days, money, num, time } from "../../lib/format";
 import { isKopecks, isStars, rubKopecks } from "../../lib/validate";
 import { PAYMENT_TABS, type PaymentsSearch } from "../search";
+import "./payments.css";
 import { addonName } from "./payment-addons";
 import { PromoSection } from "./promocodes";
 
@@ -115,7 +117,7 @@ function SellingSwitch({ s }: { s?: Settings }) {
   });
   if (!s) return <Skeleton style={{ width: 160, height: 40, borderRadius: 12 }} />;
   return (
-    <div className="flex h-10 items-center gap-3 rounded-[var(--r-md)] border border-[var(--hairline)] bg-[var(--surface)] px-3">
+    <div className="payments-sales">
       <span className="text-[13px] font-medium">{t("settings.sales")}</span>
       <Switch checked={s.enabled} label={t("settings.sales")} disabled={save.isPending} onChange={(on) => save.mutate(on)} />
     </div>
@@ -162,32 +164,35 @@ function History() {
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
   const totals = list.data?.pages[0]?.totals ?? [];
   return (
-    <section className="card glass reveal min-w-0">
-      <div className="card-head">
-        <div>
-          <h2 className="card-title">{t("payments.history")}</h2>
-          <div className="card-sub">
-            {totals.length ? totals.map((x) => t("payments.total", { n: num(x.count), sum: money(x.total, x.currency) })).join(" · ") : t("payments.noTotals")}
+    <section className="card glass reveal payments-history">
+      <div className="payments-toolbar">
+        <div className="payments-heading">
+          <span className="payments-mark"><SymbolIcon name="wallet" filled /></span>
+          <div>
+            <h2 className="card-title">{t("payments.history")}</h2>
+            <div className="card-sub num">
+              {totals.length ? totals.map((x) => t("payments.total", { n: num(x.count), sum: money(x.total, x.currency) })).join(" · ") : t("payments.noTotals")}
+            </div>
           </div>
         </div>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-2">
-        <select className="input max-w-[200px]" value={status} onChange={(e) => setStatus(e.target.value as Status | "")} aria-label={t("payments.status")}>
-          <option value="">{t("payments.allStatuses")}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`payments.statuses.${s}`)}
-            </option>
-          ))}
-        </select>
-        <select className="input max-w-[200px]" value={provider} onChange={(e) => setProvider(e.target.value as Provider | "")} aria-label={t("payments.provider")}>
-          <option value="">{t("payments.allProviders")}</option>
-          {providers.map((p) => (
-            <option key={p} value={p}>
-              {providerName(p, addons)}
-            </option>
-          ))}
-        </select>
+        <div className="payments-filters">
+          <select className="input" value={status} onChange={(e) => setStatus(e.target.value as Status | "")} aria-label={t("payments.status")}>
+            <option value="">{t("payments.allStatuses")}</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`payments.statuses.${s}`)}
+              </option>
+            ))}
+          </select>
+          <select className="input" value={provider} onChange={(e) => setProvider(e.target.value as Provider | "")} aria-label={t("payments.provider")}>
+            <option value="">{t("payments.allProviders")}</option>
+            {providers.map((p) => (
+              <option key={p} value={p}>
+                {providerName(p, addons)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <QueryBoundary
         query={list}
@@ -204,7 +209,7 @@ function History() {
             <EmptyState title={t("payments.empty")} text={status || provider ? t("payments.emptyFiltered") : t("payments.emptyText")} search={!!(status || provider)} />
           ) : (
             <>
-              <ul className="row-list" aria-busy={list.isFetching}>
+              <ul className="payments-rows" aria-busy={list.isFetching}>
                 {items.map((p) => (
                   <PaymentRow key={p.id} p={p} provider={providerName(p.provider, addons)} onRefund={() => setRefund(p)} onByHand={() => setByHand(p)} />
                 ))}
@@ -244,14 +249,17 @@ function History() {
 function PaymentRow({ p, provider, onRefund, onByHand }: { p: Payment; provider: string; onRefund: () => void; onByHand: () => void }) {
   const buyer = p.tg_username ? `@${p.tg_username}` : `tg ${p.tg_id}`;
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+    <li className="payments-row">
+      <span className={p.provider === "stars" ? "payments-mark stars" : "payments-mark"}>
+        <SymbolIcon name={p.provider === "stars" ? "wallet" : "payments"} size={21} filled />
+      </span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <b className="num text-[13px]">{money(p.amount, p.currency)}</b>
-          <span className="truncate text-[13px]">{p.term_days != null ? `${p.tariff_name} · ${p.term_days ? days(p.term_days) : t("time.forever")}` : p.tariff_name}</span>
+          <b className="num text-base font-semibold">{money(p.amount, p.currency)}</b>
+          <span className="text-[13px] font-medium">{p.term_days != null ? `${p.tariff_name} · ${p.term_days ? days(p.term_days) : t("time.forever")}` : p.tariff_name}</span>
           <Pill tone={STATUS_TONE[p.status]}>{t(`payments.statuses.${p.status}`)}</Pill>
         </div>
-        <div className="mt-1 text-xs text-[var(--ink-500)]">
+        <div className="mt-1 text-[13px] text-[var(--ink-600)]">
           {dateShort(p.created_at)} {time(p.created_at)} · {provider} · {p.kind === "new" ? t("payments.kindNew") : p.kind === "package" ? t("payments.kindPackage") : p.kind === "trial" ? t("payments.kindTrial") : t("payments.kindRenew")} · {buyer}
           {p.user_id != null ? (
             <>
@@ -318,7 +326,8 @@ function AddonMethodsCard() {
   const installed = addons?.installed ?? [];
   return (
     <section className="card glass reveal">
-      <div className="card-head">
+      <div className="payments-heading mb-4">
+        <span className="payments-mark"><SymbolIcon name="extension" filled /></span>
         <div className="min-w-0">
           <h2 className="card-title">{t("payments.addonMethods")}</h2>
           <div className="card-sub">{t("payments.addonMethodsSub")}</div>
@@ -339,7 +348,7 @@ function AddonMethodsCard() {
       )}
       <div className="mt-4 flex justify-end">
         <Link to="/addons" className="btn btn-glass btn-sm">
-          {t("payments.openAddons")}
+          {t("payments.openAddons")} <SymbolIcon name="arrow_forward" size={18} />
         </Link>
       </div>
     </section>
@@ -395,7 +404,8 @@ function RulesCard({ s }: { s: Settings }) {
   return (
     <section className="card glass reveal">
       <form onSubmit={submit} noValidate>
-        <div className="card-head">
+        <div className="payments-heading mb-4">
+          <span className="payments-mark"><SymbolIcon name="tune" /></span>
           <div>
             <h2 className="card-title">{t("payments.tabs.rules")}</h2>
             <div className="card-sub">{t("payments.settingsSub")}</div>
@@ -499,13 +509,14 @@ function RulesCard({ s }: { s: Settings }) {
 function Provider({ title, sub, on, onChange, live, selling, offline, error, children }: { title: string; sub: string; on: boolean; onChange: (v: boolean) => void; live: boolean; selling: boolean; offline?: string; error?: string; children?: ReactNode }) {
   return (
     <div className="mb-3" role="group" aria-label={title}>
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold">
-            {title}
+      <div className="payments-heading">
+        <span className="payments-mark stars"><SymbolIcon name="star" filled /></span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="card-title">{title}</h2>
             {on && selling ? <Pill tone={live ? "ok" : "warn"}>{live ? t("payments.live") : t("payments.notReady")}</Pill> : null}
           </div>
-          <div className="text-xs text-[var(--ink-500)]">{sub}</div>
+          <div className="card-sub">{sub}</div>
           {offline ? <div className="mt-1 text-xs text-[var(--honey-600)]">{offline}</div> : null}
           {error ? (
             <div className="mt-1 text-xs text-[var(--berry-600)]" role="alert">
