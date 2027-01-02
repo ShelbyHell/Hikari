@@ -4,6 +4,7 @@ import { api, errorText, unwrap, type Preset, type Schemas } from "../../../api/
 import { onFormError } from "../../../lib/fields";
 import { qk, usePresets } from "../../../api/hooks";
 import { Drawer, DrawerFooter } from "../../../components/overlay";
+import { SymbolIcon } from "../../../components/symbol";
 import { useToast } from "../../../components/toast";
 import { Button, Field, Pill } from "../../../components/ui";
 import { t } from "../../../i18n";
@@ -91,7 +92,7 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
           </div>
         ) : null}
         <Field label={t("inbounds.protocol")}>
-          <div className="grid gap-2" role="radiogroup" aria-label={t("inbounds.protocol")}>
+          <div className="protocol-options" role="radiogroup" aria-label={t("inbounds.protocol")}>
             {(presets.data ?? []).map((p) => {
               const core = preset === p.id ? current : p;
               return (
@@ -102,7 +103,10 @@ export function AddDrawer({ open, onOpenChange, nodeId, nodeName }: { open: bool
                   setErrors({});
                   validate.reset();
                 }}>
-                  <span className="font-semibold">{presetTitle(p)}</span>
+                  <span className="protocol-option-title">
+                    <span>{presetTitle(p)}</span>
+                    {preset === p.id && <SymbolIcon name="check" size={20} />}
+                  </span>
                   <span className="text-xs text-[var(--ink-500)]">{presetSummary(p)}</span>
                   <LimitBadges clashOnly={p.apps === "mihomo"} shared={!!p.shared} />
                   {core?.node_core_status === "too_old" && core.minimum_node_mihomo ? (

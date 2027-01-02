@@ -5,6 +5,7 @@ import { api, errorText, unwrap, type Inbound, type Schemas } from "../../api/cl
 import { qk, useInbounds, useNodes } from "../../api/hooks";
 import { Confirm } from "../../components/overlay";
 import { QueryBoundary } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { useToast } from "../../components/toast";
 import { Button, EmptyState, PageHeader, Pill, Segmented, Skeleton } from "../../components/ui";
 import { Switch } from "../../components/switch";
@@ -16,6 +17,8 @@ import { AddDrawer } from "./inbound/add";
 import { EditDrawer } from "./inbound/edit";
 import { CloneInbound } from "./inbound/clone";
 import { InboundOrderButton } from "./inbound/order";
+import "./fleet.css";
+import "./inbound/protocols.css";
 
 export function InboundsPage() {
   const all = useInbounds();
@@ -24,7 +27,7 @@ export function InboundsPage() {
   const toast = useToast();
   const [picked, setNodeId] = useState<number | null>(null);
   // The panel's own node until the admin picks another one (its id is not a constant).
-  const nodeId = picked ?? nodes.data?.find((n) => n.local)?.id ?? nodes.data?.[0]?.id ?? 1;
+  const nodeId = nodes.data?.find((n) => n.id === picked)?.id ?? nodes.data?.find((n) => n.local)?.id ?? nodes.data?.[0]?.id ?? 1;
   const multi = (nodes.data?.length ?? 0) > 1;
   const node = nodes.data?.find((n) => n.id === nodeId);
   // One node: its inbounds are all there is; several: the chosen node's.
@@ -55,47 +58,51 @@ export function InboundsPage() {
         actions={
           <>
             <InboundOrderButton inbounds={all.data ?? []} />
-            <Button variant="primary" aria-label={t("common.add")} onClick={() => setAdding(true)}>
-              <Plus size={18} aria-hidden />
+            <Button className="fleet-create" variant="primary" aria-label={t("common.add")} onClick={() => setAdding(true)}>
+              <SymbolIcon name="add" size={24} />
               <span className="max-[760px]:hidden">{t("common.add")}</span>
             </Button>
           </>
         }
       />
-      {multi && nodes.data ? (
-        nodes.data.length <= 4 ? (
-          <div className="max-w-full overflow-x-auto">
-            <Segmented value={String(nodeId)} label={t("inbounds.node")} options={nodes.data.map((n) => ({ value: String(n.id), label: nodeLabel(n) }))} onChange={(v) => setNodeId(Number(v))} />
+      {node && nodes.data && (
+        <div className="protocol-node">
+          <div className="protocol-node-picker">
+            <SymbolIcon name="dns" size={22} />
+            {!multi ? <span className="font-semibold">{nodeLabel(node)}</span> : nodes.data.length <= 4 ? (
+              <Segmented value={String(nodeId)} label={t("inbounds.node")} options={nodes.data.map((n) => ({ value: String(n.id), label: nodeLabel(n) }))} onChange={(v) => setNodeId(Number(v))} />
+            ) : (
+              <select id="inbounds-node" className="input" aria-label={t("inbounds.node")} value={nodeId} onChange={(e) => setNodeId(Number(e.target.value))}>
+                {nodes.data.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {nodeLabel(n)}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="inbounds-node" className="text-[13px] font-medium text-[var(--ink-700)]">
-              {t("inbounds.node")}
-            </label>
-            <select id="inbounds-node" className="input max-w-[320px]" value={nodeId} onChange={(e) => setNodeId(Number(e.target.value))}>
-              {nodes.data.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {nodeLabel(n)}
-                </option>
-              ))}
-            </select>
-          </div>
-        )
-      ) : null}
+          {inbounds.length > 0 && (
+            <span className="protocol-health num" role="status">
+              <SymbolIcon name="monitoring" size={19} />
+              {t("nodes.listeners", { ok: inbounds.filter((i) => i.enabled && i.status === "ok").length, total: inbounds.length })}
+            </span>
+          )}
+        </div>
+      )}
       <QueryBoundary
         query={all}
         pending={
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="protocol-grid">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} style={{ height: 150, borderRadius: 20 }} />
+              <Skeleton key={i} style={{ height: 232, borderRadius: 28 }} />
             ))}
           </div>
         }
-        wrap={(state) => <section className="card glass">{state}</section>}
+        wrap={(state) => <section className="card">{state}</section>}
       >
         {() =>
           inbounds.length === 0 ? (
-            <section className="card glass">
+            <section className="card">
               <EmptyState title={multi ? t("inbounds.nodeEmptyTitle") : t("inbounds.emptyTitle")} text={multi ? t("inbounds.nodeEmptyText") : t("inbounds.emptyText")}>
                 <Button variant="primary" onClick={() => setAdding(true)}>
                   <Plus size={18} aria-hidden /> {t("inbounds.add")}
@@ -103,19 +110,14 @@ export function InboundsPage() {
               </EmptyState>
             </section>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="protocol-grid">
               {inbounds.map((i, idx) => (
-                <section key={i.id} className="card glass reveal flex flex-col" style={{ "--i": idx } as React.CSSProperties}>
-                  <div className="flex items-start justify-between gap-3">
+                <section key={i.id} className="card protocol-card reveal" style={{ "--i": idx } as React.CSSProperties}>
+                  <div className="protocol-title">
+                    <ProtocolMark inbound={i} />
                     <div className="min-w-0">
-                      <h2 className="font-display truncate text-lg font-medium tracking-tight">{i.sub_name}</h2>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-500)]">
-                        <span>{i.preset === "custom" ? t("inbounds.customOf", { type: i.type }) : i.title}</span>
-                        <span>·</span>
-                        <span>{t("inbounds.port", { port: i.listen ? hostPort(i.listen, i.port) : i.port, network: i.network })}</span>
-                        <span>·</span>
-                        <span className="mono">{i.name}</span>
-                      </div>
+                      <h2>{i.sub_name}</h2>
+                      <p>{i.preset === "custom" ? t("inbounds.customOf", { type: i.type }) : i.title}</p>
                     </div>
                     <Switch
                       checked={i.enabled}
@@ -124,7 +126,11 @@ export function InboundsPage() {
                       onChange={(v) => patch.mutate({ id: i.id, body: { enabled: v } }, { onSuccess: () => toast.ok(v ? t("inbounds.enabled") : t("inbounds.disabled")) })}
                     />
                   </div>
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="protocol-identifiers">
+                    <span className="mono"><SymbolIcon name="settings_ethernet" size={17} />{t("inbounds.port", { port: i.listen ? hostPort(i.listen, i.port) : i.port, network: i.network })}</span>
+                    <span className="mono">{i.name}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
                     {!i.enabled ? (
                       <Pill tone="off">{t("inbounds.off")}</Pill>
                     ) : i.status === "ok" ? (
@@ -154,13 +160,13 @@ export function InboundsPage() {
                   ) : null}
                   <AutoInfo i={i} />
                   <div className="flex-1" aria-hidden />
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--hairline)] pt-4">
+                  <div className="protocol-controls">
                     <Button size="sm" onClick={() => setEditing(i)}>
                       <Pencil size={16} aria-hidden /> {t("inbounds.configure")}
                     </Button>
                     {multi && nodes.data ? <CloneInbound source={i} nodes={nodes.data} onCreated={setNodeId} /> : null}
-                    <Button size="sm" variant="danger" onClick={() => setRemoving(i)}>
-                      <Trash2 size={16} aria-hidden /> {t("common.delete")}
+                    <Button size="sm" variant="danger" aria-label={`${t("common.delete")} · ${i.sub_name}`} title={t("common.delete")} onClick={() => setRemoving(i)}>
+                      <Trash2 size={17} aria-hidden />
                     </Button>
                   </div>
                 </section>
@@ -182,6 +188,16 @@ export function InboundsPage() {
         onConfirm={() => removing && remove.mutate(removing.id)}
       />
     </>
+  );
+}
+
+function ProtocolMark({ inbound: i }: { inbound: Inbound }) {
+  const network = i.network.toLowerCase();
+  const shape = !i.enabled ? "muted" : i.status === "error" ? "error" : network === "udp" ? "mint" : network === "tcp" ? undefined : "warm";
+  return (
+    <span className="fleet-mark" data-shape={shape}>
+      <SymbolIcon name={network === "udp" ? "bolt" : network === "tcp" ? "shield" : "hub"} size={25} filled />
+    </span>
   );
 }
 

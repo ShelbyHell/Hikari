@@ -1,0 +1,87 @@
+.protocol-node, .protocol-node-picker, .protocol-health {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-700);
+}
+.protocol-node {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: var(--md-surface);
+  padding: 12px 16px;
+  border-radius: 24px;
+}
+.protocol-node-picker { min-width: 0; overflow-wrap: anywhere; }
+.protocol-node-picker > .md-symbol, .protocol-health > .md-symbol { color: var(--md-primary); }
+.protocol-node-picker .seg { flex-wrap: wrap; }
+.protocol-node-picker .seg button { min-height: 42px; height: auto; max-width: 100%; padding-block: 6px; white-space: normal; overflow-wrap: anywhere; }
+.protocol-node-picker .input { border-color: transparent; background-color: var(--md-low); border-radius: 18px; min-width: 0; }
+.protocol-health { font-size: 13px; gap: 8px; font-weight: 560; }
+.protocol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 365px), 1fr)); gap: 16px; }
+.protocol-card.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+  background: var(--md-surface);
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: 28px;
+  overflow-wrap: anywhere;
+}
+.protocol-title { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.protocol-title h2 { font-weight: 640; font-size: 20px; line-height: 1.22; letter-spacing: -.03em; }
+.protocol-title p { margin-top: 4px; font-size: 13px; color: var(--ink-600); }
+.protocol-identifiers {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-block: 16px 12px;
+  font-size: 12px;
+  color: var(--ink-600);
+}
+.protocol-identifiers > span {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  background: var(--md-low);
+  border-radius: 8px 16px 16px 8px;
+}
+.protocol-identifiers > span:first-child { color: var(--md-on-container); border-radius: 16px 8px 8px 16px; }
+.protocol-card [role="alert"] { padding: 10px 12px; border-radius: 16px; background: var(--berry-50); }
+.protocol-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.protocol-controls > .btn { min-height: 40px; }
+.protocol-controls > .btn:first-child { background: var(--md-container); color: var(--md-on-container); }
+.protocol-controls > .btn:first-child:hover { background: var(--md-high); }
+.protocol-controls .danger { width: 40px; margin-left: auto; padding: 0; background: var(--berry-50); }
+.protocol-options { display: grid; gap: 6px; }
+.protocol-options > .opt {
+  width: 100%;
+  background: var(--md-low);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.protocol-options > .opt:first-child { border-start-start-radius: 22px; border-start-end-radius: 22px; }
+.protocol-options > .opt:last-child { border-end-start-radius: 22px; border-end-end-radius: 22px; }
+.protocol-options > .opt[aria-checked="true"] { background: var(--md-container); color: var(--md-on-container); border-color: var(--md-primary); border-radius: 22px; }
+.protocol-option-title { width: 100%; display: flex; justify-content: space-between; gap: 6px; align-items: center; font-weight: 650; }
+.protocol-order > li[data-moving="true"] { background: var(--md-container); }
+.protocol-order > li > .mono { min-width: 26px; text-align: center; padding: 4px; border-radius: 50%; background: var(--md-surface); }
+.protocol-order > li > .icon-btn { flex: none; }
+@container (max-width: 350px) {
+  .protocol-controls .protocol-clone { width: 40px; padding: 0; }
+  .protocol-controls .protocol-clone > span { display: none; }
+  .protocol-title h2 { font-size: 18px; }
+  .protocol-identifiers > span { padding: 8px 10px; border-radius: 14px; }
+}
+@media (max-width: 540px) {
+  .protocol-node-picker { width: 100%; }
+  .protocol-node-picker .seg { flex: 1; }
+  .protocol-node-picker .seg button { flex: 1 1 auto; padding-inline: 10px; }
+  .protocol-order > li { padding: 10px 8px; gap: 4px; }
+  .protocol-order > li > .icon-btn { width: 36px; }
+}

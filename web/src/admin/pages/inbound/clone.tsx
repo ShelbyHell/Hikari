@@ -43,8 +43,8 @@ export function CloneInbound({ source, nodes, onCreated }: { source: Inbound; no
   };
   return (
     <>
-      <Button size="sm" onClick={open} aria-label={t("inbounds.cloneTitle", { name: source.sub_name })}>
-        <CopyPlus size={16} aria-hidden /> {t("inbounds.clone")}
+      <Button size="sm" className="protocol-clone" onClick={open} aria-label={t("inbounds.cloneTitle", { name: source.sub_name })} title={t("inbounds.clone")}>
+        <CopyPlus size={16} aria-hidden /> <span>{t("inbounds.clone")}</span>
       </Button>
       <Drawer
         open={nodeId !== null}

@@ -92,7 +92,7 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
                   </Button>
                 ) : null}
               </div>
-              <ol className="divide-y divide-[var(--hairline)]">
+              <ol className="fleet-list protocol-order">
                 {ids.map((id, idx) => {
                   const i = byId.get(id)!;
                   const node = nodeNames.get(i.node_id) ?? "#" + i.node_id;
@@ -113,7 +113,8 @@ export function InboundOrderButton({ inbounds }: { inbounds: Inbound[] }) {
                         setDragging(null);
                       }}
                       onDragEnd={() => setDragging(null)}
-                      className="flex cursor-grab items-center gap-2 py-3 active:cursor-grabbing"
+                      data-moving={dragging === id}
+                      className="flex cursor-grab items-center gap-2 active:cursor-grabbing"
                     >
                       <GripVertical size={16} className="shrink-0 text-[var(--ink-500)]" aria-hidden />
                       <span className="mono text-xs">{idx + 1}</span>
