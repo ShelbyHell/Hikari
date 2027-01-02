@@ -245,7 +245,7 @@ function QuickSearch() {
   }, []);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="search-trigger" aria-keyshortcuts="Control+k Meta+k" aria-label={t("material.search")} title={t("material.searchHint")}>
+      <Dialog.Trigger className="search-trigger" aria-keyshortcuts="Control+k Meta+k" aria-label={t("material.searchHint")} title={t("material.searchHint")}>
         <SymbolIcon name="search" size={23} />
         <span className="truncate">{t("material.search")}</span>
         <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
@@ -261,71 +261,107 @@ function QuickSearch() {
   );
 }
 
+// All creation actions open the same forms used by their pages. Nothing is submitted here.
+const ACTIONS = [
+  { key: "dashboard.newUser", icon: "person_add", link: { to: "/users", search: { state: "all", q: "", create: true } } },
+  { key: "tariffs.new", icon: "badge", link: { to: "/tariffs", search: { tab: "tariffs", create: true } } },
+  { key: "nodes.add", icon: "hub", link: { to: "/nodes", search: { create: true } } },
+  { key: "inbounds.add", icon: "settings_ethernet", link: { to: "/inbounds", search: { create: true } } },
+  { key: "material.expiringUsers", icon: "schedule", link: { to: "/users", search: { state: "expiring", q: "", hidden: "show" } } },
+] as const;
+
 function Results({ close }: { close: () => void }) {
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [index, setIndex] = useState(0);
+  const [selection, setSelection] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const q = query.trim();
+  const actionsOnly = query.trimStart().startsWith(">");
+  const q = query.trim().slice(actionsOnly ? 1 : 0).trimStart();
+  const userQuery = actionsOnly ? "" : q;
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(q), 220);
+    const timer = window.setTimeout(() => setDebounced(userQuery), 220);
     return () => window.clearTimeout(timer);
-  }, [q]);
-  const users = useUsers({ state: "all", hidden: "hide", q: debounced }, { limit: 5, enabled: !!q && q === debounced });
-  const matches = !q || debounced !== q || users.isPlaceholderData ? [] : users.data?.items ?? [];
-  const pages = NAV.filter((n) => [t(`nav.${n.key}`), n.to].some((text) => text.toLowerCase().includes(q.toLowerCase())));
-  const count = pages.length + matches.length + Number(!!q);
-  const active = Math.min(count - 1, index);
-  const option = (i: number) => ({
-    id: "quick-" + i,
-    role: "option",
-    "aria-selected": i === active,
-    tabIndex: -1,
-    onPointerMove: () => setIndex(i),
-    onClick: close,
-  });
+  }, [userQuery]);
+  const searchUsers = !!userQuery && userQuery === debounced;
+  const users = useUsers({ state: "all", hidden: "hide", q: debounced }, { limit: 5, enabled: searchUsers });
+  const matches = !searchUsers || users.isPlaceholderData ? [] : users.data?.items ?? [];
+  const includes = (text: string) => text.toLowerCase().includes(q.toLowerCase());
+  const actions = ACTIONS.filter(a => includes(t(a.key))).map(a => ({ ...a, id: a.key, label: t(a.key) }));
+  const pages = actionsOnly ? [] : NAV.filter(n => includes(t(`nav.${n.key}`)) || includes(n.to)).map(n => ({
+    id: n.key, label: t(`nav.${n.key}`), icon: n.icon, link: { to: n.to },
+  }));
+  const clients = matches.map(user => ({
+    id: "client-" + user.id, label: user.name, icon: "person", link: { to: "/users", search: { state: "all", q: "", user: user.id } },
+  } as const));
+  const fallback = { id: "search", label: t("material.searchUser") + " «" + q + "»", icon: "search", link: { to: "/users", search: { state: "all", q } } } as const;
+  const groups = [
+    { title: t("material.quickActions"), items: actions },
+    { title: t("shell.sections"), items: pages },
+    { title: t("nav.users"), items: userQuery ? [...clients, fallback] : [] },
+  ];
+  // Preserve a keyboard selection when a debounced client match arrives above it.
+  const ids = groups.flatMap(group => group.items.map(item => item.id));
+  const active = ids.includes(selection) ? selection : ids[0];
+
+  function change(value: string) {
+    setQuery(value);
+    setSelection("");
+    list.current?.scrollTo(0, 0);
+  }
 
   return (
     <>
       <div className="quick-input">
-        <SymbolIcon name="search" />
+        <SymbolIcon name={actionsOnly ? "bolt" : "search"} />
         <input
-          aria-label={t("material.search")} placeholder={t("material.search")}
+          ref={input} aria-label={t("material.search")} placeholder={t("material.searchInput")}
           role="combobox" aria-expanded aria-controls="quick-results" aria-autocomplete="list"
-          aria-activedescendant={"quick-" + active} value={query}
-          onChange={(e) => { setQuery(e.target.value); setIndex(0); list.current?.scrollTo(0, 0); }}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
-            if (e.key === "Enter") list.current?.children[active]?.querySelector("a")?.click();
-            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+          aria-activedescendant={active && "quick-" + active} value={query}
+          onChange={e => change(e.target.value)}
+          onKeyDown={e => {
+            if (e.nativeEvent.isComposing || !active) return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              document.getElementById("quick-" + active)?.click();
+              return;
+            }
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) || e.shiftKey || e.metaKey || e.ctrlKey) return;
             e.preventDefault();
-            const next = (active + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
-            setIndex(next);
-            list.current?.children[next]?.scrollIntoView({ block: "nearest" });
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            const next = e.key === "Home" ? 0 : e.key === "End" ? ids.length - 1 : (ids.indexOf(active) + step + ids.length) % ids.length;
+            const id = ids[next]!;
+            setSelection(id);
+            document.getElementById("quick-" + id)?.scrollIntoView({ block: "nearest" });
           }}
         />
         <Dialog.Close className="icon-btn" aria-label={t("common.close")}><SymbolIcon name="close" size={20} /></Dialog.Close>
       </div>
       <div id="quick-results" className="quick-results" role="listbox" ref={list} aria-label={t("material.goTo")}>
-        {pages.map((n, i) => (
-          <div key={n.key} {...option(i)}>
-            <Link to={n.to} tabIndex={-1}><SymbolIcon name={n.icon} />{t(`nav.${n.key}`)}<SymbolIcon name="arrow_outward" size={18} /></Link>
+        {groups.map(group => group.items.length > 0 && (
+          <div role="group" aria-label={group.title} key={group.title}>
+            <div className="quick-label" aria-hidden>{group.title}</div>
+            {group.items.map(item => (
+              <Link key={item.id} {...item.link} role="option" tabIndex={-1}
+                id={"quick-" + item.id} aria-selected={active === item.id}
+                onPointerMove={e => { if (e.pointerType === "mouse") setSelection(item.id); }} onClick={close}>
+                <SymbolIcon name={item.icon} size={22} />
+                <span className={group.items === actions ? undefined : "truncate"}>{item.label}</span>
+                <SymbolIcon name={item.id === active ? "keyboard_return" : "arrow_outward"} size={18} />
+              </Link>
+            ))}
           </div>
         ))}
-        {matches.map((user, i) => (
-          <div key={user.id} {...option(pages.length + i)}>
-            <Link to="/users" search={{ state: "all", q: "", user: user.id }} tabIndex={-1}>
-              <SymbolIcon name="person" /><span className="truncate">{user.name}</span><SymbolIcon name="arrow_outward" size={18} />
-            </Link>
-          </div>
-        ))}
-        {q && (
-          <div {...option(count - 1)}>
-            <Link to="/users" search={{ state: "all", q }} tabIndex={-1}>
-              <SymbolIcon name="search" /><span className="truncate">{t("material.searchUser")} «{q}»</span><SymbolIcon name="arrow_forward" size={18} />
-            </Link>
-          </div>
-        )}
+      </div>
+      {!active && <p className="quick-empty" role="status">{t("material.actionsEmpty")}</p>}
+      <div className="quick-footer">
+        <button type="button" aria-pressed={actionsOnly} onClick={() => {
+          change(actionsOnly ? q : "> " + q);
+          input.current?.focus();
+        }}>
+          <kbd>&gt;</kbd> {t("material.actionsOnly")}
+          {actionsOnly && <SymbolIcon name="check" size={18} />}
+        </button>
       </div>
     </>
   );
