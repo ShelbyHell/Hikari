@@ -78,14 +78,20 @@ export function createAppRouter(queryClient: QueryClient) {
       return { tab, create: tab === "tariffs" ? validateCreate(s).create : undefined };
     },
   });
-  const inbounds = createRoute({ getParentRoute: () => app, path: "/inbounds", component: page(() => import("./pages/inbounds"), "InboundsPage"), validateSearch: validateCreate });
+  const validateNode = (s: Record<string, unknown>): { node?: number } => ({
+    node: Number.isSafeInteger(s.node) && Number(s.node) > 0 ? Number(s.node) : undefined,
+  });
+  const inbounds = createRoute({
+    getParentRoute: () => app,
+    path: "/inbounds",
+    component: page(() => import("./pages/inbounds"), "InboundsPage"),
+    validateSearch: (s: Record<string, unknown>) => ({ ...validateNode(s), ...validateCreate(s) }),
+  });
   const monitoring = createRoute({
     getParentRoute: () => app,
     path: "/monitoring",
     component: page(() => import("./pages/monitoring"), "MonitoringPage"),
-    validateSearch: (s: Record<string, unknown>): { node?: number } => ({
-      node: Number.isSafeInteger(s.node) && Number(s.node) > 0 ? Number(s.node) : undefined,
-    }),
+    validateSearch: validateNode,
   });
   const nodes = createRoute({ getParentRoute: () => app, path: "/nodes", component: page(() => import("./pages/nodes"), "NodesPage"), validateSearch: validateCreate });
   const settings = createRoute({

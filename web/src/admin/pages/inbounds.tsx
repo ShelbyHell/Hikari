@@ -27,15 +27,15 @@ export function InboundsPage() {
   const nodes = useNodes();
   const qc = useQueryClient();
   const toast = useToast();
-  const [picked, setNodeId] = useState<number | null>(null);
+  const { create, node: picked } = useSearch({ from: "/_app/inbounds" });
+  const navigate = useNavigate({ from: "/inbounds" });
+  const setNodeId = (node: number) => void navigate({ search: { node }, replace: true, resetScroll: false });
   // The panel's own node until the admin picks another one (its id is not a constant).
   const nodeId = nodes.data?.find((n) => n.id === picked)?.id ?? nodes.data?.find((n) => n.local)?.id ?? nodes.data?.[0]?.id ?? 1;
   const multi = (nodes.data?.length ?? 0) > 1;
   const node = nodes.data?.find((n) => n.id === nodeId);
   // One node: its inbounds are all there is; several: the chosen node's.
   const inbounds = useMemo(() => (all.data ?? []).filter((i) => !multi || i.node_id === nodeId), [all.data, multi, nodeId]);
-  const { create } = useSearch({ from: "/_app/inbounds" });
-  const navigate = useNavigate({ from: "/inbounds" });
   const setAdding = (open: boolean) => void navigate(createDrawer(open));
   const [editing, setEditing] = useState<Inbound | null>(null);
   const [removing, setRemoving] = useState<Inbound | null>(null);

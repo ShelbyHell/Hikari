@@ -34,7 +34,7 @@ function notices(nodes: Schemas["NodeInfo"][], overview?: Overview, updates?: Sc
       items.push({
         id: `listeners/${n.id}/${n.listeners_ok}/${n.listeners}`, icon: "warning",
         title: t("inbox.listeners"), detail: nodeLabel(n) + " · " + t("nodes.listeners", { ok: n.listeners_ok, total: n.listeners }),
-        link: { to: "/inbounds" },
+        link: { to: "/inbounds", search: { node: n.id } },
       });
     }
     if (n.update?.state === "failed") {
