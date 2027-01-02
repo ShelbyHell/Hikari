@@ -318,7 +318,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
                 label={t("inbounds.outbound")}
                 error={errors.outbound ?? errors.exit_node_id}
                 hint={
-                  outbound === "gost-relay"
+                  outbound === "gost-relay" || outbound === "tailscale"
                     ? t("outbounds.selectHint")
                     : outbound === "node"
                       ? t("inbounds.outboundNodeHint")
@@ -337,6 +337,7 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
                   <option value="warp">WARP</option>
                   <option value="node">{t("inbounds.outboundNode")}</option>
                   <option value="gost-relay">GOST Relay</option>
+                  <option value="tailscale">Tailscale</option>
                 </select>
                 {outbound === "node" ? (
                   <select

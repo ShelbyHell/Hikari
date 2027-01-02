@@ -77,6 +77,14 @@ jobs:
           test -z "$(gofmt -l internal cmd test)"
           go vet ./...
           go test -race ./...
+      # The production node includes mihomo's Tailscale adapter. Keep testing
+      # the default build above as well: it must refuse this outbound.
+      - name: production node
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go build -mod=readonly -tags=with_gvisor -trimpath -o "$RUNNER_TEMP/hikari-node" ./cmd/mikan-node
+          go test -mod=readonly -tags=with_gvisor ./internal/node ./cmd/mikan-node
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
 

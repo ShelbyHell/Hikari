@@ -88,6 +88,7 @@ type Engine struct {
 	host hostPortsCache
 
 	routes    string // routesKey of what tunnel's proxies and rules hold now
+	tailscale tailscaleRuntime
 	exitDNS   string // exitDNSKey of the sniffer and resolver mihomo holds now
 	latencies relayMeasurements
 	probeMu   sync.Mutex         // one outbound probe at a time
@@ -273,14 +274,14 @@ func (e *Engine) Apply(st nodeapi.DesiredState) (nodeapi.ApplyResult, error) {
 	if err != nil {
 		return nodeapi.ApplyResult{}, &nodeapi.Error{Code: "invalid_state", Message: err.Error()}
 	}
-	cfg, err := executor.ParseWithBytes(raw)
+	cfg, tailscaleChanged, err := e.tailscale.parse(raw)
 	if err != nil {
 		return nodeapi.ApplyResult{}, &nodeapi.Error{Code: "invalid_state", Message: err.Error()}
 	}
 
 	// Listeners are patched below; the way out (WARP and the rules that pick it) is
 	// swapped only when it changed, so open connections keep their outbound otherwise.
-	if key := routesKey(st, e.allowPrivate); key != e.routes {
+	if key := routesKey(st, e.allowPrivate); key != e.routes || tailscaleChanged {
 		// The old tunnel's WireGuard device would keep its socket and goroutines.
 		if old, ok := tunnel.Proxies()[warpProxy]; ok {
 			defer func() {

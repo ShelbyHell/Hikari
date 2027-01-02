@@ -10,12 +10,19 @@ import (
 const gostProxy = "GOST-RELAY"
 
 func supportedUpstreams() []string {
-	return []string{nodeapi.GostRelayKind}
+	kinds := []string{nodeapi.GostRelayKind}
+	if tailscaleSupported {
+		kinds = append(kinds, nodeapi.TailscaleKind)
+	}
+	return kinds
 }
 
 func upstreamName(st nodeapi.DesiredState, kind string) string {
 	if kind == nodeapi.GostRelayKind && st.GostRelay != nil {
 		return gostProxy
+	}
+	if kind == nodeapi.TailscaleKind && tailscaleSupported && st.Tailscale != nil {
+		return tailscaleProxy
 	}
 	return ""
 }
@@ -54,6 +61,17 @@ func upstreamProxies(st nodeapi.DesiredState, out []any) ([]any, error) {
 			p["ws-opts"] = map[string]any{"path": g.Path, "headers": headers}
 		}
 		out = append(out, p)
+	}
+	if t := st.Tailscale; tailscaleSupported && t != nil {
+		if field := t.InvalidField(); field != "" {
+			return nil, errors.New("invalid tailscale " + field)
+		}
+		out = append(out, map[string]any{
+			"name": tailscaleProxy, "type": nodeapi.TailscaleKind, "hostname": t.Hostname,
+			"auth-key": t.AuthKey, "state-dir": "tailscale/" + t.StateID, "control-url": t.ControlURL,
+			"advertise-tags": t.AdvertiseTags, "ephemeral": t.Ephemeral, "udp": t.UDP,
+			"accept-routes": t.AcceptRoutes, "exit-node": t.ExitNode, "exit-node-allow-lan-access": t.AllowLAN,
+		})
 	}
 	return out, nil
 }

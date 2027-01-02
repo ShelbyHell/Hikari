@@ -49,7 +49,7 @@ type InboundView struct {
 	AutoPort       bool           `json:"auto_port" doc:"Панель сама переносит подключение на другой порт, если его блокируют (и включено в настройках)"`
 	AutoSNI        bool           `json:"auto_sni" doc:"Панель сама меняет сайт маскировки REALITY, если он перестал подходить (и включено в настройках)"`
 	Auto           AutoView       `json:"auto"`
-	Outbound       string         `json:"outbound" enum:"direct,warp,node,gost-relay" doc:"Выход в интернет с этой ноды"`
+	Outbound       string         `json:"outbound" enum:"direct,warp,node,gost-relay,tailscale" doc:"Выход в интернет с этой ноды"`
 	ExitNodeID     *int64         `json:"exit_node_id,omitempty" doc:"Нода, через которую выходит трафик, если outbound=node"`
 	PoolID         *int64         `json:"pool_id,omitempty" doc:"Пул трафика, в который считается подключение; нет — основной трафик"`
 	Client         ClientEndpoint `json:"client" doc:"Куда подключаются клиенты, если не к ноде напрямую (mikan.client в шаблоне)"`
@@ -120,7 +120,7 @@ type patchInboundInput struct {
 		Client      *ClientEndpoint `json:"client,omitempty" doc:"Куда подключаются клиенты: адрес, порт и SNI прокси перед нодой; заменяет все три"`
 		AutoPort    *bool           `json:"auto_port,omitempty" doc:"Нельзя включить, пока у подключения свой адрес (listen)"`
 		AutoSNI     *bool           `json:"auto_sni,omitempty" doc:"Нельзя включить, пока у подключения свой адрес (listen)"`
-		Outbound    *string         `json:"outbound,omitempty" enum:"direct,warp,node,gost-relay" doc:"Выход в интернет. Сначала настройте выбранный выход на ноде."`
+		Outbound    *string         `json:"outbound,omitempty" enum:"direct,warp,node,gost-relay,tailscale" doc:"Выход в интернет. Сначала настройте выбранный выход на ноде."`
 		ExitNodeID  *int64          `json:"exit_node_id,omitempty" minimum:"1" doc:"Для outbound=node: через какую ноду"`
 		PoolID      *int64          `json:"pool_id,omitempty" minimum:"0" doc:"Пул трафика; 0 — основной трафик"`
 		SNI443      *bool           `json:"sni443,omitempty" doc:"Поставить за SNI-роутер ноды на 443 (true) или вернуть на свой порт (false)"`

@@ -1,6 +1,6 @@
 ---
 title: Outbound settings
-description: Connect a node to an existing GOST Relay server and choose an outbound for each connection.
+description: Connect a node to GOST Relay or Tailscale and choose an outbound for each connection.
 ---
 
 An outbound determines where the node sends client traffic. Outbound settings stay on the server and are excluded from subscriptions. Update the panel and the source node to a version that supports your outbound.
@@ -21,3 +21,16 @@ You need an existing server with a Relay handler. Each node can share one GOST R
 - Enable **MUX** for a multiplexed WebSocket listener and **UDP** if the server supports it. Disable WebSocket for regular Relay over TCP.
 
 The admin API supports `GET`, `PUT` and `DELETE` at `/api/v1/nodes/{id}/gost-relay` with an admin session. The password and additional headers are write-only. Re-enter or clear them when changing the destination, path or transport. To select the outbound, send `"outbound": "gost-relay"` in `PATCH /api/v1/inbounds/{id}`.
+
+## Tailscale
+
+Your tailnet needs an approved exit node for internet access. Each Hikari node can register one Tailscale device. The official image includes support. For a custom build use `go build -tags=with_gvisor ./cmd/mikan-node`.
+
+1. On the **Tailscale** tab, enter a device name without dots such as `hikari-1` and the IP address or name of the exit node.
+2. Leave the control server blank for Tailscale. For Headscale, enter its full HTTPS URL. Generate an auth key and enter only tags the device is allowed to use, such as `tag:server`.
+3. Enable UDP, subnet routes and local network access as needed. The node's block rules for private addresses still apply. Ephemeral devices need a valid key each time they register again.
+4. Save the profile and select **Tailscale** on a connection. The device connects on the first request. Check its registration and exit node permissions in your network's admin console.
+
+The admin session API supports `GET`, `PUT` and `DELETE` at `/api/v1/nodes/{id}/tailscale`. Use `"outbound": "tailscale"` in `PATCH /api/v1/inbounds/{id}`. The panel does not return the key in responses. To keep the device registration, omit `auth_key` when changing the exit node or UDP settings.
+
+Provide a valid key again when changing the device name, tags, control server or ephemeral mode. Each key submission starts a separate registration. Replacing or deleting a profile can leave old devices and their files under `mihomo/tailscale/` in the node data directory. Revoke unused devices in the admin console and remove only their old directories.

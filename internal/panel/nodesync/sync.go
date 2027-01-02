@@ -831,6 +831,7 @@ func stateKey(st nodeapi.DesiredState) string {
 		T  *nodeapi.TLSFiles
 		P  int
 		G  *nodeapi.GostRelay
+		TS *nodeapi.Tailscale
 		W  *nodeapi.Warp
 		R  *nodeapi.Relay
 		E  []nodeapi.Exit
@@ -841,7 +842,7 @@ func stateKey(st nodeapi.DesiredState) string {
 		H  *nodeapi.Shaping
 		D  *nodeapi.ExitDNS
 		V6 *bool
-	}{st.Inbounds, st.Slots, st.TLS, st.SelfStealPort, st.GostRelay, st.Warp, st.Relay, st.Exits, st.CascadeRules, st.RuleProviders, st.Torrent, st.Filters, st.Shaping, st.DNS, st.IPv6})
+	}{st.Inbounds, st.Slots, st.TLS, st.SelfStealPort, st.GostRelay, st.Tailscale, st.Warp, st.Relay, st.Exits, st.CascadeRules, st.RuleProviders, st.Torrent, st.Filters, st.Shaping, st.DNS, st.IPv6})
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }

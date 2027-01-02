@@ -3196,7 +3196,8 @@
               "direct",
               "warp",
               "node",
-              "gost-relay"
+              "gost-relay",
+              "tailscale"
             ],
             "type": "string"
           },
@@ -5669,7 +5670,8 @@
               "direct",
               "warp",
               "node",
-              "gost-relay"
+              "gost-relay",
+              "tailscale"
             ],
             "type": "string"
           },
@@ -7234,6 +7236,55 @@
         },
         "required": [
           "config"
+        ],
+        "type": "object"
+      },
+      "PutTailscaleInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_routes": {
+            "type": "boolean"
+          },
+          "advertise_tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "auth_key": {
+            "description": "Новый ключ регистрации. Для сохранения текущей регистрации не передавайте поле.",
+            "type": "string"
+          },
+          "control_url": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "ephemeral": {
+            "type": "boolean"
+          },
+          "exit_node": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "exit_node_allow_lan_access": {
+            "type": "boolean"
+          },
+          "hostname": {
+            "maxLength": 63,
+            "type": "string"
+          },
+          "udp": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hostname",
+          "exit_node",
+          "ephemeral",
+          "accept_routes",
+          "exit_node_allow_lan_access",
+          "udp"
         ],
         "type": "object"
       },
@@ -9075,6 +9126,82 @@
           "proc_rss",
           "net_rx_bps",
           "net_tx_bps"
+        ],
+        "type": "object"
+      },
+      "TailscaleOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_routes": {
+            "type": "boolean"
+          },
+          "advertise_tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "control_url": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "ephemeral": {
+            "type": "boolean"
+          },
+          "exit_node": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "exit_node_allow_lan_access": {
+            "type": "boolean"
+          },
+          "hostname": {
+            "maxLength": 63,
+            "type": "string"
+          },
+          "udp": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hostname",
+          "exit_node",
+          "ephemeral",
+          "accept_routes",
+          "exit_node_allow_lan_access",
+          "udp"
+        ],
+        "type": "object"
+      },
+      "TailscaleOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "has_auth_key": {
+            "type": "boolean"
+          },
+          "inbounds": {
+            "description": "Подключения, использующие этот выход",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/TailscaleOptions"
+          },
+          "supported": {
+            "description": "Поддержка в текущей сборке ноды. Нет значения, пока нода не ответила.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "has_auth_key",
+          "configured",
+          "inbounds"
         ],
         "type": "object"
       },
@@ -15506,6 +15633,137 @@
         "tags": [
           "node"
         ]
+      }
+    },
+    "/api/v1/nodes/{id}/tailscale": {
+      "delete": {
+        "operationId": "delete-node-tailscale",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Удалить Tailscale ноды",
+        "tags": [
+          "node"
+        ],
+        "x-session-only": true
+      },
+      "get": {
+        "operationId": "get-node-tailscale",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailscaleOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Настройки Tailscale ноды",
+        "tags": [
+          "node"
+        ],
+        "x-session-only": true
+      },
+      "put": {
+        "operationId": "put-node-tailscale",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutTailscaleInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailscaleOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Настроить Tailscale ноды",
+        "tags": [
+          "node"
+        ],
+        "x-session-only": true
       }
     },
     "/api/v1/nodes/{id}/traffic": {

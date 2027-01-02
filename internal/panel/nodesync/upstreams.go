@@ -21,6 +21,11 @@ func (s *Syncer) loadUpstream(ctx context.Context, st *nodeapi.DesiredState, kin
 			return nil
 		}
 		dest = &st.GostRelay
+	case nodeapi.TailscaleKind:
+		if st.Tailscale != nil {
+			return nil
+		}
+		dest = &st.Tailscale
 	default:
 		return errors.New("unknown outbound")
 	}

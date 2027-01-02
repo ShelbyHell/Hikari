@@ -25,9 +25,10 @@ type DesiredState struct {
 	TLS      *TLSFiles `json:"tls,omitempty"`
 	// SelfStealPort allows REALITY dest 127.0.0.1:<port> (the panel's own HTTPS).
 	SelfStealPort int `json:"self_steal_port,omitempty"`
-	// Warp is Cloudflare WARP as an outbound; nil: everything leaves directly.
+	// These profiles are only sent to nodes with listeners using them.
 	Warp      *Warp      `json:"warp,omitempty"`
 	GostRelay *GostRelay `json:"gost_relay,omitempty"`
+	Tailscale *Tailscale `json:"tailscale,omitempty"`
 	// Relay is the hidden listener other nodes send their chosen traffic out through;
 	// Exits are the other nodes this one sends chosen inbounds through (a cascade).
 	Relay *Relay `json:"relay,omitempty"`

@@ -42,3 +42,39 @@ func TestGostRelaySync(t *testing.T) {
 	}
 	t.Fatal("no enabled inbound")
 }
+
+func TestTailscaleSync(t *testing.T) {
+	s, _, st, _, _ := setup(t)
+	ctx := t.Context()
+	if err := st.Q.SaveNodeOutbound(ctx, db.SaveNodeOutboundParams{Kind: nodeapi.TailscaleKind, NodeID: s.id, Config: `{"hostname":"test","exit_node":"gateway","auth_key":"sample"}`}); err != nil {
+		t.Fatal(err)
+	}
+	before, err := s.desired(ctx)
+	if err != nil || before.Tailscale != nil {
+		t.Fatal("unused credentials", err)
+	}
+	ins, err := st.Q.ListNodeInbounds(ctx, s.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, in := range ins {
+		if in.Enabled == 0 {
+			continue
+		}
+		if err := st.Q.SetInboundExit(ctx, db.SetInboundExitParams{ID: in.ID, Outbound: nodeapi.TailscaleKind}); err != nil {
+			t.Fatal(err)
+		}
+		s.m.SlotsChanged()
+		after, err := s.desired(ctx)
+		if err != nil || after.Tailscale == nil || after.Tailscale.AuthKey != "sample" || after.GostRelay != nil {
+			t.Fatal("sync", err)
+		}
+		key := stateKey(after)
+		after.Tailscale.AuthKey = "rotated"
+		if key == stateKey(after) {
+			t.Fatal("rotation must invalidate sync key")
+		}
+		return
+	}
+	t.Fatal("no enabled inbound")
+}

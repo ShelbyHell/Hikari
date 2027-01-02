@@ -1396,6 +1396,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{id}/tailscale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Настройки Tailscale ноды */
+        get: operations["get-node-tailscale"];
+        /** Настроить Tailscale ноды */
+        put: operations["put-node-tailscale"];
+        post?: never;
+        /** Удалить Tailscale ноды */
+        delete: operations["delete-node-tailscale"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{id}/traffic": {
         parameters: {
             query?: never;
@@ -3939,7 +3958,7 @@ export interface components {
              * @description Выход в интернет с этой ноды
              * @enum {string}
              */
-            outbound: "direct" | "warp" | "node" | "gost-relay";
+            outbound: "direct" | "warp" | "node" | "gost-relay" | "tailscale";
             /**
              * Format: int64
              * @description Пул трафика, в который считается подключение; нет — основной трафик
@@ -4863,7 +4882,7 @@ export interface components {
              * @description Выход в интернет. Сначала настройте выбранный выход на ноде.
              * @enum {string}
              */
-            outbound?: "direct" | "warp" | "node" | "gost-relay";
+            outbound?: "direct" | "warp" | "node" | "gost-relay" | "tailscale";
             /**
              * Format: int64
              * @description Пул трафика; 0 — основной трафик
@@ -5475,6 +5494,18 @@ export interface components {
             /** @description #RRGGBB или пусто */
             brand_accent?: string;
             config: components["schemas"]["Page"];
+        };
+        PutTailscaleInputBody: {
+            accept_routes: boolean;
+            advertise_tags?: string[];
+            /** @description Новый ключ регистрации. Для сохранения текущей регистрации не передавайте поле. */
+            auth_key?: string;
+            control_url?: string;
+            ephemeral: boolean;
+            exit_node: string;
+            exit_node_allow_lan_access: boolean;
+            hostname: string;
+            udp: boolean;
         };
         ReachCheck: {
             /** Format: date-time */
@@ -6107,6 +6138,25 @@ export interface components {
             proc_cpu_percent?: number;
             /** Format: int64 */
             proc_rss: number;
+        };
+        TailscaleOptions: {
+            accept_routes: boolean;
+            advertise_tags?: string[];
+            control_url?: string;
+            ephemeral: boolean;
+            exit_node: string;
+            exit_node_allow_lan_access: boolean;
+            hostname: string;
+            udp: boolean;
+        };
+        TailscaleOutputBody: {
+            configured: boolean;
+            has_auth_key: boolean;
+            /** @description Подключения, использующие этот выход */
+            inbounds: string[];
+            settings?: components["schemas"]["TailscaleOptions"];
+            /** @description Поддержка в текущей сборке ноды. Нет значения, пока нода не ответила. */
+            supported?: boolean;
         };
         TariffBody: {
             /**
@@ -10166,6 +10216,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SpeedTestView"][];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-node-tailscale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailscaleOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "put-node-tailscale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutTailscaleInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailscaleOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-node-tailscale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

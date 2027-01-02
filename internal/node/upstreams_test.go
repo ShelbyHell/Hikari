@@ -118,3 +118,40 @@ func TestGostRelayWebSocket(t *testing.T) {
 		t.Fatalf("no upgrade: %v", err)
 	}
 }
+
+func TestTailscaleRouting(t *testing.T) {
+	if slices.Contains(supportedUpstreams(), nodeapi.TailscaleKind) != tailscaleSupported {
+		t.Fatal("incorrect capability")
+	}
+	st := gostState()
+	st.GostRelay = nil
+	st.Inbounds[0].Routed.Outbound = nodeapi.TailscaleKind
+	st.Tailscale = &nodeapi.Tailscale{
+		TailscaleOptions: nodeapi.TailscaleOptions{Hostname: "hikari-1", ExitNode: "gateway", UDP: true},
+		AuthKey:          "example", StateID: "0123456789abcdef0123456789abcdef",
+	}
+	cert := proto.Cert{CertPath: "/tmp/c.pem", KeyPath: "/tmp/k.pem"}
+	raw, rejected, err := buildConfig(st, cert, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !tailscaleSupported {
+		if len(rejected) != 1 || !slices.Contains(rules(st, false), "IN-NAME,in-anytls,REJECT") || strings.Contains(string(raw), "auth-key") {
+			t.Fatal("unsupported build must reject the listener and omit the profile")
+		}
+		return
+	}
+	if len(rejected) != 0 || !slices.Contains(rules(st, false), "IN-NAME,in-anytls,TAILSCALE") {
+		t.Fatal("missing tailscale route")
+	}
+	var ts tailscaleRuntime
+	cfg, changed, err := ts.parse(raw)
+	if err != nil || !changed || cfg.Proxies[tailscaleProxy] == nil || cfg.Proxies[tailscaleProxy].Type() != C.Tailscale {
+		t.Fatal("tailscale adapter", err)
+	}
+	defer ts.proxy.Close()
+	st.Tailscale.StateID = "../invalid"
+	if _, _, err := buildConfig(st, cert, false); err == nil {
+		t.Fatal("unsafe state directory")
+	}
+}

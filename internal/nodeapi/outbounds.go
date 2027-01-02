@@ -25,7 +25,7 @@ func (in Inbound) TemplateJSON() json.RawMessage {
 const GostRelayKind = "gost-relay"
 
 func IsUpstream(kind string) bool {
-	return kind == GostRelayKind
+	return kind == GostRelayKind || kind == TailscaleKind
 }
 
 // GostOptions is the public part of a node's relay configuration. Keep

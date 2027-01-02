@@ -110,6 +110,7 @@ type putGostRelayInput struct {
 }
 
 func (h *handlers) registerUpstreams() {
+	h.registerTailscale()
 	const path = "/api/v1/nodes/{id}/gost-relay"
 	huma.Register(h.api, upstreamOperation("get-node-gost", http.MethodGet, path, "Настройки GOST Relay ноды"), h.getGostRelay)
 	huma.Register(h.api, upstreamOperation("put-node-gost", http.MethodPut, path, "Настроить GOST Relay ноды"), h.putGostRelay)
