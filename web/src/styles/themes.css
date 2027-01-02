@@ -657,7 +657,7 @@
 }
 
 /* Semantic roles are recomputed on every theme preview as well as on the root. */
-:root, [data-tone] {
+:root, [data-tone], .sub-look {
   --md-primary: var(--mikan-700);
   --md-container: var(--mikan-100);
   --md-on-container: color-mix(in srgb, var(--ink-900), var(--md-primary) 42%);

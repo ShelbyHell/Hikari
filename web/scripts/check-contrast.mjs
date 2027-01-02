@@ -17,7 +17,7 @@ function block(selector) {
 
 const light = block(":root, [data-tone=\"light\"]");
 const dark = block("[data-tone=\"dark\"]");
-const material = block(":root, [data-tone]");
+const material = block(":root, [data-tone], .sub-look");
 const themes = [...css.matchAll(/^\[data-theme="([\w-]+)"\] \{/gm)].map((m) => m[1]);
 const darkThemes = new Set(["hikari-night", "amoled", "midnight", "graphite", "abyss", "ember", "plum", "moss", "terminal", "nord", "mocha", "tokyo", "dracula", "aurora", "cosmos"]);
 
