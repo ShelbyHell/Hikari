@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"mikan/internal/nodeapi"
 )
 
 // Routes is the admin's routing beyond the mode (Routing): where each service goes, the
@@ -84,10 +86,22 @@ func nodeOf(target string) (int64, bool) {
 // panel's own for that key. Servers are as mihomo writes them: an IP, or a URL such as
 // https://dns.alidns.com/dns-query, with "#<group>" to go through a group.
 type DNS struct {
-	Nameserver  []string    `json:"nameserver,omitempty"`
-	Default     []string    `json:"default_nameserver,omitempty"`
-	ProxyServer []string    `json:"proxy_server_nameserver,omitempty"`
-	Policy      []DNSPolicy `json:"policy,omitempty"`
+	nodeapi.DNSOptions
+	Nameserver           []string    `json:"nameserver,omitempty"`
+	Default              []string    `json:"default_nameserver,omitempty"`
+	ProxyServer          []string    `json:"proxy_server_nameserver,omitempty"`
+	Policy               []DNSPolicy `json:"policy,omitempty"`
+	ProxyPolicy          []DNSPolicy `json:"proxy_server_nameserver_policy,omitempty"`
+	RespectRules         bool        `json:"respect_rules,omitempty"`
+	DirectFollowPolicy   bool        `json:"direct_nameserver_follow_policy,omitempty"`
+	EnhancedMode         string      `json:"enhanced_mode,omitempty" enum:"fake-ip,redir-host,normal"`
+	FakeIPRange          string      `json:"fake_ip_range,omitempty"`
+	FakeIPRange6         string      `json:"fake_ip_range6,omitempty"`
+	FakeIPTTL            int         `json:"fake_ip_ttl,omitempty" minimum:"0" maximum:"86400"`
+	FakeIPFilterMode     string      `json:"fake_ip_filter_mode,omitempty" enum:"blacklist,whitelist,rule"`
+	FakeIPFilter         []string    `json:"fake_ip_filter,omitempty" maxItems:"1024"`
+	FakeIPDisableMapping bool        `json:"fake_ip_disable_mapping,omitempty"`
+	StoreFakeIP          bool        `json:"store_fake_ip,omitempty"`
 }
 
 // DNSPolicy resolves the names Match covers (mihomo's nameserver-policy keys: "+.cn",
@@ -95,10 +109,6 @@ type DNS struct {
 type DNSPolicy struct {
 	Match   string   `json:"match"`
 	Servers []string `json:"servers"`
-}
-
-func (d DNS) empty() bool {
-	return len(d.Nameserver) == 0 && len(d.Default) == 0 && len(d.ProxyServer) == 0 && len(d.Policy) == 0
 }
 
 // Match is one rule without its target: "GEOSITE,youtube" goes to wherever the service goes.
@@ -324,15 +334,27 @@ func (r Routes) Check(nodeExists func(int64) bool) error {
 			return errors.New("routes_direct")
 		}
 	}
-	for _, list := range [][]string{r.DNS.Nameserver, r.DNS.Default, r.DNS.ProxyServer} {
+	return r.DNS.check()
+}
+
+func (d DNS) check() error {
+	if err := d.DNSOptions.Check(); err != nil {
+		return err
+	}
+	for _, list := range [][]string{d.Nameserver, d.Default, d.ProxyServer, d.Direct, d.Fallback} {
 		for _, s := range list {
 			if !dnsServer(s) {
 				return errors.New("routes_dns")
 			}
 		}
 	}
-	for _, p := range r.DNS.Policy {
-		if p.Match == "" || strings.ContainsAny(p.Match, " \t\n") || len(p.Servers) == 0 {
+	for _, s := range d.Default {
+		if !nodeapi.DNSBootstrap(s) {
+			return errors.New("dns_bootstrap")
+		}
+	}
+	for _, p := range slices.Concat(d.Policy, d.ProxyPolicy) {
+		if !dnsPolicyMatch(p.Match) || len(p.Servers) == 0 {
 			return errors.New("routes_dns")
 		}
 		for _, s := range p.Servers {
@@ -341,7 +363,80 @@ func (r Routes) Check(nodeExists func(int64) bool) error {
 			}
 		}
 	}
+	if !slices.Contains([]string{"", "fake-ip", "redir-host", "normal"}, d.EnhancedMode) ||
+		d.FakeIPTTL < 0 || d.FakeIPTTL > 86400 || !fakeRange(d.FakeIPRange, 32) || !fakeRange(d.FakeIPRange6, 128) {
+		return errors.New("routes_fake_ip")
+	}
+	if !slices.Contains([]string{"", "blacklist", "whitelist", "rule"}, d.FakeIPFilterMode) ||
+		len(d.FakeIPFilter) > 1024 || len(d.FakeIPFilter) == 0 && (d.FakeIPFilterMode == "rule" || d.FakeIPFilterMode == "whitelist") {
+		return errors.New("routes_fake_filter")
+	}
+	for _, entry := range d.FakeIPFilter {
+		if d.FakeIPFilterMode == "rule" {
+			if !fakeRule(entry) {
+				return errors.New("routes_fake_filter")
+			}
+		} else if !nodeapi.DNSPattern(entry) {
+			return errors.New("routes_fake_filter")
+		}
+	}
 	return nil
+}
+
+func dnsPolicyMatch(s string) bool {
+	if strings.ContainsAny(s, " \t\r\n") {
+		return false
+	}
+	prefix, rest, special := strings.Cut(s, ":")
+	if special {
+		if !strings.EqualFold(prefix, "geosite") && !strings.EqualFold(prefix, "rule-set") {
+			return false
+		}
+		s = rest
+	}
+	for _, name := range strings.Split(s, ",") {
+		if name == "" || !special && !nodeapi.DNSPattern(name) {
+			return false
+		}
+	}
+	return true
+}
+
+// mihomo reserves the first four addresses and the last in each fake IP pool.
+func fakeRange(s string, bits int) bool {
+	if s == "" {
+		return true
+	}
+	p, err := netip.ParsePrefix(s)
+	return err == nil && !p.Addr().Is4In6() && p.Addr().BitLen() == bits && p.Bits() <= bits-3
+}
+
+// Only self-contained domain rules are safe across profiles. A RULE-SET
+// provider may be unavailable on some clients or in a different routing mode.
+func fakeRule(s string) bool {
+	if len(s) > 512 || strings.ContainsAny(s, " \t\r\n") {
+		return false
+	}
+	parts := strings.Split(s, ",")
+	if action := parts[len(parts)-1]; action != "real-ip" && action != "fake-ip" {
+		return false
+	}
+	if len(parts) == 2 {
+		return parts[0] == "MATCH"
+	}
+	if len(parts) != 3 || parts[1] == "" {
+		return false
+	}
+	switch parts[0] {
+	case "DOMAIN", "DOMAIN-SUFFIX":
+		return nodeapi.DNSPattern(parts[1]) && !strings.ContainsAny(parts[1], "*+")
+	case "DOMAIN-KEYWORD", "DOMAIN-WILDCARD":
+		return true
+	case "DOMAIN-REGEX":
+		_, err := regexp.Compile(parts[1])
+		return err == nil
+	}
+	return false
 }
 
 // dnsServer: an IP (with a port or not), or a URL of a scheme mihomo reads.
@@ -349,22 +444,30 @@ func dnsServer(s string) bool {
 	if s == "system" {
 		return true
 	}
-	if s == "" || strings.ContainsAny(s, " \t\n\"'") {
+	if s == "" || strings.ContainsAny(s, " \t\r\n\"'") {
 		return false
 	}
 	if _, err := netip.ParseAddr(s); err == nil {
 		return true
 	}
-	if _, err := netip.ParseAddrPort(s); err == nil {
-		return true
+	if ap, err := netip.ParseAddrPort(s); err == nil {
+		return ap.Port() != 0
 	}
 	u, err := url.Parse(s)
 	if err != nil {
 		return false
 	}
+	if strings.HasSuffix(u.Host, ":") {
+		return false
+	}
+	if u.Port() != "" {
+		if port, err := strconv.ParseUint(u.Port(), 10, 16); err != nil || port == 0 {
+			return false
+		}
+	}
 	switch u.Scheme {
 	case "udp", "tcp", "tls", "https", "h3", "quic", "dhcp":
-		return u.Host != ""
+		return u.Hostname() != ""
 	case "system":
 		return true
 	}
@@ -519,21 +622,100 @@ func (p Profile) serviceTarget(s Service, t string, g Groups, ps []proxy, taken 
 	return name
 }
 
-// apply puts the admin's resolvers over the panel's own.
-func (d DNS) apply(dns map[string]any) {
-	if d.empty() {
-		return
+// Older panels accepted h3://. mihomo expresses HTTP/3-only DoH as an
+// HTTPS URL with a fragment parameter. Keep the selected proxy and avoid
+// mutating slices shared by concurrent subscription requests.
+func mihomoServers(list []string) []string {
+	var out []string
+	for i, server := range list {
+		if len(server) < 5 || !strings.EqualFold(server[:5], "h3://") {
+			continue
+		}
+		if out == nil {
+			out = slices.Clone(list)
+		}
+		addr, params, _ := strings.Cut(server[5:], "#")
+		if params != "" {
+			params += "&"
+		}
+		out[i] = "https://" + addr + "#" + params + "h3=true"
 	}
+	if out == nil {
+		return list
+	}
+	return out
+}
+
+// apply puts the admin's resolvers over the panel's own.
+func (d DNS) apply(cfg, dns map[string]any, tune Tune, mihomo bool) {
 	for key, list := range map[string][]string{"nameserver": d.Nameserver, "default-nameserver": d.Default, "proxy-server-nameserver": d.ProxyServer} {
 		if len(list) > 0 {
+			if mihomo {
+				list = mihomoServers(list)
+			}
 			dns[key] = list
 		}
 	}
-	if len(d.Policy) > 0 {
+	setPolicy := func(key string, entries []DNSPolicy) {
+		if len(entries) == 0 {
+			return
+		}
 		policy := map[string]any{}
-		for _, x := range d.Policy {
+		for _, x := range entries {
+			if mihomo {
+				x.Servers = mihomoServers(x.Servers)
+			}
 			policy[x.Match] = x.Servers
 		}
-		dns["nameserver-policy"] = policy
+		dns[key] = policy
+	}
+	setPolicy("nameserver-policy", d.Policy)
+	if mihomo && d.EnhancedMode != "" {
+		dns["enhanced-mode"] = d.EnhancedMode
+	} else if tune.RealIP {
+		dns["enhanced-mode"] = "redir-host"
+	}
+	if dns["enhanced-mode"] != "fake-ip" {
+		delete(dns, "fake-ip-range")
+	}
+	if !mihomo {
+		return
+	}
+	d.Direct = mihomoServers(d.Direct)
+	d.Fallback = mihomoServers(d.Fallback)
+	d.DNSOptions.Apply(dns)
+	if d.RespectRules {
+		dns["respect-rules"] = true
+	}
+	if (d.RespectRules || len(d.ProxyPolicy) > 0) && dns["proxy-server-nameserver"] == nil {
+		dns["proxy-server-nameserver"] = slices.Clone(defaultNameservers)
+	}
+	setPolicy("proxy-server-nameserver-policy", d.ProxyPolicy)
+	if d.DirectFollowPolicy && len(d.Direct) > 0 {
+		dns["direct-nameserver-follow-policy"] = true
+	}
+	if dns["enhanced-mode"] != "fake-ip" {
+		return
+	}
+	if d.FakeIPRange != "" {
+		dns["fake-ip-range"] = d.FakeIPRange
+	}
+	if d.FakeIPRange6 != "" && tune.IPv6 {
+		dns["fake-ip-range6"] = d.FakeIPRange6
+	}
+	if d.FakeIPTTL > 0 {
+		dns["fake-ip-ttl"] = d.FakeIPTTL
+	}
+	if d.FakeIPFilterMode != "" {
+		dns["fake-ip-filter-mode"] = d.FakeIPFilterMode
+	}
+	if len(d.FakeIPFilter) > 0 {
+		dns["fake-ip-filter"] = d.FakeIPFilter
+	}
+	if d.FakeIPDisableMapping {
+		dns["fake-ip-disable-mapping"] = true
+	}
+	if d.StoreFakeIP {
+		cfg["profile"] = map[string]any{"store-fake-ip": true}
 	}
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"mikan/internal/nodeapi"
 	"mikan/internal/panel/exitdns"
 	"mikan/internal/panel/settings"
 	"mikan/internal/panel/store/db"
@@ -17,9 +18,10 @@ import (
 // themselves, so a site sees the node's country whatever DNS the user's device asked.
 
 type ExitDNSView struct {
-	Sniff    bool     `json:"sniff" doc:"Нода сама узнаёт, на какой сайт идёт пользователь (TLS, HTTP, QUIC на портах 443, 8443, 80, 8080–8880), и подключается к нему из своей страны: сайты видят страну ноды, а не пользователя"`
-	Resolver string   `json:"resolver" enum:"host,cloudflare,google,quad9,custom" doc:"DNS-сервер ноды: host — DNS самого сервера, cloudflare, google, quad9 — их DoH, custom — свой список"`
-	Servers  []string `json:"servers" maxItems:"8" doc:"Свои серверы для custom: 1.1.1.1, tls://dns.google, https://1.1.1.1/dns-query, quic://dns.adguard-dns.com; хранятся и при другом выборе"`
+	Advanced *nodeapi.ExitDNSOptions `json:"advanced,omitempty" doc:"Дополнительные параметры DNS ноды. Не применяются с системным DNS."`
+	Sniff    bool                    `json:"sniff" doc:"Нода сама узнаёт, на какой сайт идёт пользователь (TLS, HTTP, QUIC на портах 443, 8443, 80, 8080–8880), и подключается к нему из своей страны: сайты видят страну ноды, а не пользователя"`
+	Resolver string                  `json:"resolver" enum:"host,cloudflare,google,quad9,custom" doc:"DNS-сервер ноды: host — DNS самого сервера, cloudflare, google, quad9 — их DoH, custom — свой список"`
+	Servers  []string                `json:"servers" maxItems:"8" doc:"Свои серверы для custom: 1.1.1.1, tls://dns.google, https://1.1.1.1/dns-query, quic://dns.adguard-dns.com; хранятся и при другом выборе"`
 }
 
 type ExitDNSInfo struct {
@@ -38,7 +40,7 @@ func (h *handlers) registerExitDNS() {
 }
 
 func exitDNSInfo(c exitdns.Config) ExitDNSInfo {
-	return ExitDNSInfo{ExitDNSView: ExitDNSView{Sniff: c.Sniff, Resolver: c.Resolver, Servers: c.Servers}, Presets: exitdns.Presets}
+	return ExitDNSInfo{ExitDNSView: ExitDNSView{Sniff: c.Sniff, Resolver: c.Resolver, Servers: c.Servers, Advanced: c.Advanced}, Presets: exitdns.Presets}
 }
 
 func (h *handlers) getExitDNS(ctx context.Context, _ *struct{}) (*exitDNSOutput, error) {
@@ -50,7 +52,7 @@ func (h *handlers) getExitDNS(ctx context.Context, _ *struct{}) (*exitDNSOutput,
 }
 
 func (h *handlers) updateExitDNS(ctx context.Context, in *putExitDNSInput) (*exitDNSOutput, error) {
-	c := exitdns.Config{Sniff: in.Body.Sniff, Resolver: in.Body.Resolver, Servers: in.Body.Servers}
+	c := exitdns.Config{Sniff: in.Body.Sniff, Resolver: in.Body.Resolver, Servers: in.Body.Servers, Advanced: in.Body.Advanced}
 	if c.Servers == nil {
 		c.Servers = []string{}
 	}
@@ -59,7 +61,10 @@ func (h *handlers) updateExitDNS(ctx context.Context, in *putExitDNSInput) (*exi
 		if errors.As(err, &p) {
 			return nil, fieldErrValue("body.servers["+strconv.Itoa(p.Index)+"]", "exit_dns_server", p.Value)
 		}
-		return nil, fieldErr("body.servers", "exit_dns_servers")
+		if errors.Is(err, exitdns.ErrResolver) {
+			return nil, fieldErr("body.servers", "exit_dns_servers")
+		}
+		return nil, fieldErr("body.advanced", err.Error())
 	}
 	err := h.d.Store.Tx(ctx, func(q *db.Queries) error {
 		return settings.Set(ctx, settings.New(q), exitdns.KeyConfig, c)

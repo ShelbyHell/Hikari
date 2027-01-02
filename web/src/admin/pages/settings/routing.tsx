@@ -8,6 +8,7 @@ import { Button, ErrorState, Field, Pill, Segmented, Skeleton } from "../../../c
 import { t, useLocale } from "../../../i18n";
 import { useDraft } from "../../../lib/draft";
 import { CascadeRulesPanel } from "./cascade-rules";
+import { FakeIpOptions, ResolverOptions } from "./dns-options";
 import { RulesEditor } from "./rules";
 import { useSaveSettings } from "./shared";
 import { TemplateCard } from "./template";
@@ -60,7 +61,10 @@ function tidy(r: Routes): Routes {
   if (!out.lists?.length) delete out.lists;
   if (!out.servers?.auto && !out.servers?.interval && !out.servers?.no_countries) delete out.servers;
   if (!out.tune?.block_quic && !out.tune?.sniffer && !out.tune?.real_ip && !out.tune?.ipv6) delete out.tune;
-  if (!out.dns?.nameserver?.length && !out.dns?.proxy_server_nameserver?.length && !out.dns?.policy?.length) delete out.dns;
+  if (out.dns) {
+    out.dns = Object.fromEntries(Object.entries(out.dns).filter(([, v]) => v !== undefined && (!Array.isArray(v) || v.length)));
+    if (!Object.keys(out.dns).length) delete out.dns;
+  }
   return out;
 }
 
@@ -124,21 +128,36 @@ function SimpleRoutingView({ s }: { s: Schemas["SettingsView"] }) {
   const { draft, setDraft, dirty, reset } = useDraft({ mode: s.sub_routing, routes: s.sub_routes, rules: s.sub_rules });
   const routes = draft.routes;
   const setRoutes = (f: (r: Routes) => Routes) => setDraft((d) => ({ ...d, routes: tidy(f(d.routes)) }));
-  const dnsTextOf = (dns: DNS | undefined) => ({ nameserver: (dns?.nameserver ?? []).join("\n"), proxy: (dns?.proxy_server_nameserver ?? []).join("\n"), policy: policyText(dns?.policy) });
+  const dnsTextOf = (dns: DNS | undefined) => ({
+    nameserver: (dns?.nameserver ?? []).join("\n"),
+    proxy: (dns?.proxy_server_nameserver ?? []).join("\n"),
+    policy: policyText(dns?.policy),
+    proxyPolicy: policyText(dns?.proxy_server_nameserver_policy),
+  });
   const [dnsText, setDnsText] = useState(() => dnsTextOf(routes.dns));
   // The DNS fields keep their own text, so they are put back with the rest.
   const discard = () => {
+    save.reset();
     reset();
     setDnsText(dnsTextOf(s.sub_routes.dns));
   };
-  const setDns = (dns: DNS) => {
-    setRoutes((r) => ({ ...r, dns }));
-    setDnsText(dnsTextOf(dns));
+  const patchDns = (patch: DNS) => {
+    if (save.error) save.reset();
+    setRoutes((r) => ({
+      ...r,
+      dns: { ...r.dns, ...patch },
+      tune: patch.enhanced_mode ? { ...r.tune, real_ip: patch.enhanced_mode === "redir-host" || undefined } : r.tune,
+    }));
+  };
+  const setDns = (preset: DNS) => {
+    const dns = { nameserver: preset.nameserver, proxy_server_nameserver: preset.proxy_server_nameserver, policy: preset.policy };
+    patchDns(dns);
+    setDnsText(dnsTextOf({ ...routes.dns, ...dns }));
   };
   const editDns = (k: keyof typeof dnsText) => (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const next = { ...dnsText, [k]: e.target.value };
     setDnsText(next);
-    setRoutes((r) => ({ ...r, dns: { nameserver: lines(next.nameserver), proxy_server_nameserver: lines(next.proxy), policy: parsePolicy(next.policy) } }));
+    patchDns({ nameserver: lines(next.nameserver), proxy_server_nameserver: lines(next.proxy), policy: parsePolicy(next.policy), proxy_server_nameserver_policy: parsePolicy(next.proxyPolicy) });
   };
   const setService = (id: string, target: string) =>
     setRoutes((r) => {
@@ -162,11 +181,16 @@ function SimpleRoutingView({ s }: { s: Schemas["SettingsView"] }) {
   const setTune = (patch: Partial<NonNullable<Routes["tune"]>>) => setRoutes((r) => ({ ...r, tune: { ...(r.tune ?? {}), ...patch } }));
   const apiErr = save.error instanceof ApiError ? save.error : null;
   const errors = apiErr?.fields ?? {};
-  const error = errors.sub_routes;
+  const error = errors.sub_routes ?? Object.entries(errors).find(([k]) => k.startsWith("sub_routes.dns."))?.[1];
   const badLine = errors.sub_rules && typeof apiErr?.values.sub_rules === "number" ? apiErr.values.sub_rules : 0;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate({ sub_routing: draft.mode, sub_routes: draft.routes, sub_rules: draft.rules });
+    save.mutate({ sub_routing: draft.mode, sub_routes: draft.routes, sub_rules: draft.rules }, {
+      onSuccess: (saved) => {
+        // Go returns DNS fields in declaration order. Keep the saved draft in that order too.
+        setDraft((current) => current === draft ? { mode: saved.sub_routing, routes: saved.sub_routes, rules: saved.sub_rules } : current);
+      },
+    });
   };
   const nodeName = (n: { id: number; name: string; local: boolean }) => t("settings.routesOnServer", { name: n.name || (n.local ? t("settings.routesThisServer") : `#${n.id}`) });
   const routed = Object.keys(routes.services ?? {}).length + (routes.direct ?? []).length + (routes.lists ?? []).length;
@@ -193,7 +217,7 @@ function SimpleRoutingView({ s }: { s: Schemas["SettingsView"] }) {
     <WithPreview title={t("settings.routesPreview")} preview={(bare) => <PreviewCard mode={draft.mode} routes={draft.routes} rules={draft.rules} bare={bare} />}>
       {s.sub_template.trim() ? <div className="banner info">{t("settings.routesYamlLive")}</div> : null}
       <section className="card glass reveal" style={{ "--i": 1 } as React.CSSProperties}>
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit}>
           <div className="card-head">
             <div>
               <h2 className="card-title">{t("settings.routes")}</h2>
@@ -312,7 +336,6 @@ function SimpleRoutingView({ s }: { s: Schemas["SettingsView"] }) {
           <Disclosure title={t("settings.routesTune")} sub={t("common.forExperts")}>
             <SwitchRow label={t("settings.routesQuic")} sub={t("settings.routesQuicSub")} checked={!!tune.block_quic} onChange={(v) => setTune({ block_quic: v || undefined })} />
             <SwitchRow label={t("settings.routesSniffer")} sub={t("settings.routesSnifferSub")} checked={!!tune.sniffer} onChange={(v) => setTune({ sniffer: v || undefined })} />
-            <SwitchRow label={t("settings.routesRealIP")} sub={t("settings.routesRealIPSub")} checked={!!tune.real_ip} onChange={(v) => setTune({ real_ip: v || undefined })} />
             <SwitchRow label={t("settings.routesIPv6")} sub={t("settings.routesIPv6Sub")} checked={!!tune.ipv6} onChange={(v) => setTune({ ipv6: v || undefined })} />
           </Disclosure>
 
@@ -334,6 +357,19 @@ function SimpleRoutingView({ s }: { s: Schemas["SettingsView"] }) {
             <Field label={t("settings.routesDnsPolicy")} htmlFor="s-dns-policy" hint={t("settings.routesDnsPolicyHint")}>
               <textarea id="s-dns-policy" className="input mono min-h-[72px]" value={dnsText.policy} onChange={editDns("policy")} spellCheck={false} placeholder="+.cn: https://dns.alidns.com/dns-query" />
             </Field>
+          </Disclosure>
+
+          <Disclosure title={t("settings.dns.advanced")} sub="mihomo">
+            <ResolverOptions dns={routes.dns ?? {}} set={patchDns} />
+            <Field label={t("settings.dns.proxyPolicy")} htmlFor="s-dns-proxy-policy" hint={t("settings.routesDnsPolicyHint")}>
+              <textarea id="s-dns-proxy-policy" className="input mono min-h-[56px]" value={dnsText.proxyPolicy} onChange={editDns("proxyPolicy")} spellCheck={false} placeholder="+.example.org: 1.1.1.1" />
+            </Field>
+            <SwitchRow label={t("settings.dns.followPolicy")} checked={!!routes.dns?.direct_nameserver_follow_policy} disabled={!routes.dns?.direct_nameserver?.length} onChange={(v) => patchDns({ direct_nameserver_follow_policy: v || undefined })} />
+            <SwitchRow label={t("settings.dns.respectRules")} sub={t("settings.dns.respectHint")} checked={!!routes.dns?.respect_rules} onChange={(v) => patchDns({ respect_rules: v || undefined })} />
+          </Disclosure>
+
+          <Disclosure title={t("settings.dns.fake")} sub="mihomo">
+            <FakeIpOptions dns={routes.dns ?? {}} realIP={tune.real_ip} ipv6={tune.ipv6} set={patchDns} />
           </Disclosure>
 
           {error ? (

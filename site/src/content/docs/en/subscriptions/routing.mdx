@@ -21,9 +21,34 @@ For each service you can choose: "Like the rest" (follows the mode), "Through th
 
 ## DNS
 
-Empty: the panel's default DNS. Ready sets: "The panel's", "All through the VPN", "Russian domains by Yandex". Servers are written as in mihomo: an IP or `https://`, `tls://`, `quic://`, and `#PROXY` at the end sends the query through the VPN. You can also set DNS for the servers' addresses and your own DNS for domains, one per line like `+.cn: https://dns.alidns.com/dns-query`.
+In simple mode, keep the panel defaults, select a preset or enter your own servers. Use one IP address or `https://`, `tls://` or `quic://` URL per line. Append `#PROXY` to send a query through the VPN. To select a resolver for a domain and its subdomains, add a line such as `+.example.org: https://1.1.1.1/dns-query`.
 
-The **Show the profile** button shows what the app will get.
+### Advanced DNS settings
+
+The built-in mihomo profile and its preview use these settings. When you enable a custom YAML profile, its DNS configuration takes precedence.
+
+- **Bootstrap DNS** accepts IP addresses and IP-based URLs. For example, `1.1.1.1` can look up the IP address of `dns.google`.
+- **DNS for direct connections** can follow the domain DNS policies. VPN server addresses have their own policies. If you enable routing for DNS queries (`respect-rules`) or add VPN server policies, the panel fills in `proxy-server-nameserver` when needed.
+- **Fallback DNS servers** receive queries in parallel with the main servers. Enable lazy queries to use them only when needed. Domains in the filter go straight to fallback DNS. If a main server returns an address in a listed CIDR network, the client uses the fallback answer. The panel disables mihomo’s default China GeoIP filter.
+- For DNS over HTTPS, you can prefer HTTP/3. You can also configure profile and system hosts, LRU or ARC caching, cache size and IPv6 timeout. By default mihomo keeps up to 4096 entries and waits 100 ms for IPv6.
+
+### DNS mode and Fake-IP
+
+By default, `fake-ip` returns temporary addresses from `198.18.0.1/16` with a one-second TTL. If an app needs real addresses, select `redir-host` to remember their domains or `normal` to skip domain mapping. The old “Real addresses instead of fake-ip” setting corresponds to `redir-host`.
+
+Choose ranges that do not overlap your networks. Each pool needs at least eight addresses (up to `/29` for IPv4 or `/125` for IPv6). The IPv6 pool appears in profiles once you enable IPv6 in subscriptions. Clients can retain Fake-IP assignments across restarts. Disabling real IP to domain mapping leaves the Fake-IP pool active.
+
+In `blacklist` mode, listed domains receive real IP addresses. In `whitelist` mode, only listed domains receive Fake-IP addresses. Enter one pattern per line, such as `+.lan` or `+.local`. A custom list replaces mihomo’s built-in filter.
+
+In `rule` mode, the first match wins. Use `DOMAIN`, `DOMAIN-SUFFIX`, `DOMAIN-KEYWORD`, `DOMAIN-WILDCARD`, `DOMAIN-REGEX` or `MATCH`. This example keeps real addresses for local names.
+
+```text
+DOMAIN-SUFFIX,lan,real-ip
+DOMAIN-SUFFIX,local,real-ip
+MATCH,fake-ip
+```
+
+Use **Show the profile** to check the result before saving.
 
 ## DNS at the exit
 
@@ -34,7 +59,9 @@ Some apps (Happ, v2RayTun, v2rayNG and others on the Xray core) look up the site
 - **Find out the site on the server**: the node reads the site's name from the connection (TLS, HTTP and QUIC on ports 443, 8443, 80 and 8080–8880). Other ports are untouched.
 - **DNS server**: "The server's own" fits almost always. Ready presets: Cloudflare, Google and Quad9 (via DoH) and a custom list of up to 8 servers, e.g. `1.1.1.1`, `tls://dns.google`, `https://1.1.1.1/dns-query`, `quic://dns.adguard-dns.com`.
 
-Nodes older than 0.5.1.1 skip this setting; after `hikari update` it takes effect on its own.
+Select a preset or a custom list to open **Advanced DNS settings**. Set resolvers for bootstrap, other nodes and direct connections, fallback servers and filters, HTTP/3, hosts, caching and IPv6 timeout. Each list accepts up to eight servers. Omit query parameters and `#PROXY` on nodes. Choosing “The server’s own” keeps your advanced settings for later.
+
+Nodes apply changes on sync and use `normal` mode without opening a DNS port. Fake-IP is a client profile setting. Nodes older than 0.5.1.1 skip exit DNS. Update nodes with `hikari update` to use the new settings.
 
 ## Your own Clash profile
 

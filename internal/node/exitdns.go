@@ -45,7 +45,7 @@ func snifferConfig(d *nodeapi.ExitDNS) map[string]any {
 // dnsConfig is mihomo's resolver with the state's servers; without any, the host's own
 // (mihomo's DNS off). A server that does not parse is left out, as the egress rules are:
 // a broken or older panel must not take the node's users down with it. A resolver by
-// name finds its address with the host's resolver.
+// name defaults to the host's resolver for bootstrap.
 func dnsConfig(d *nodeapi.ExitDNS, ipv6 bool) map[string]any {
 	var servers []string
 	if d != nil {
@@ -58,13 +58,25 @@ func dnsConfig(d *nodeapi.ExitDNS, ipv6 bool) map[string]any {
 	if len(servers) == 0 {
 		return map[string]any{"enable": false}
 	}
-	return map[string]any{
+	cfg := map[string]any{
 		"enable":             true,
 		"ipv6":               ipv6,
 		"enhanced-mode":      "normal",
 		"default-nameserver": []string{"system://"},
 		"nameserver":         servers,
 	}
+	if d.Advanced != nil {
+		if o, err := d.Advanced.Canonical(); err == nil {
+			o.Apply(cfg)
+			if len(o.Default) > 0 {
+				cfg["default-nameserver"] = o.Default
+			}
+			if len(o.ProxyServer) > 0 {
+				cfg["proxy-server-nameserver"] = o.ProxyServer
+			}
+		}
+	}
+	return cfg
 }
 
 // exitDNSKey covers what applyExitDNS depends on.
@@ -91,6 +103,7 @@ func applyExitDNS(cfg *config.Config) error {
 
 	c := cfg.DNS
 	if !c.Enable {
+		resolver.UseSystemHosts = false
 		resolver.DefaultResolver = nil
 		resolver.DefaultHostMapper = nil
 		resolver.DefaultService = nil
@@ -100,12 +113,18 @@ func applyExitDNS(cfg *config.Config) error {
 	}
 	ipv6 := c.IPv6 && cfg.General.IPv6
 	r := dns.NewResolver(dns.Config{
-		Main:           c.NameServer,
-		IPv6:           ipv6,
-		IPv6Timeout:    c.IPv6Timeout,
-		Default:        c.DefaultNameserver,
-		CacheAlgorithm: c.CacheAlgorithm,
-		CacheMaxSize:   c.CacheMaxSize,
+		Main:                 c.NameServer,
+		Fallback:             c.Fallback,
+		FallbackIPFilter:     c.FallbackIPFilter,
+		FallbackDomainFilter: c.FallbackDomainFilter,
+		FallbackLazyQuery:    c.FallbackLazyQuery,
+		ProxyServer:          c.ProxyServerNameserver,
+		DirectServer:         c.DirectNameServer,
+		IPv6:                 ipv6,
+		IPv6Timeout:          c.IPv6Timeout,
+		Default:              c.DefaultNameserver,
+		CacheAlgorithm:       c.CacheAlgorithm,
+		CacheMaxSize:         c.CacheMaxSize,
 	})
 	m := dns.NewEnhancer(dns.EnhancerConfig{IPv6: ipv6, EnhancedMode: c.EnhancedMode, UseHosts: c.UseHosts})
 	if old, ok := resolver.DefaultHostMapper.(*dns.ResolverEnhancer); ok && old != nil {
@@ -115,7 +134,14 @@ func applyExitDNS(cfg *config.Config) error {
 	resolver.DefaultHostMapper = m
 	resolver.DefaultService = dns.NewService(r, m)
 	resolver.UseSystemHosts = c.UseSystemHosts
+	// mihomo's Invalid reports true for a resolver with usable upstreams.
 	resolver.ProxyServerHostResolver = r.Resolver
+	if r.ProxyResolver.Invalid() {
+		resolver.ProxyServerHostResolver = r.ProxyResolver
+	}
 	resolver.DirectHostResolver = r.Resolver
+	if r.DirectResolver.Invalid() {
+		resolver.DirectHostResolver = r.DirectResolver
+	}
 	return nil
 }

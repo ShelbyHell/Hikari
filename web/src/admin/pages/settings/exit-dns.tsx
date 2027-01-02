@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { api, unwrap, type Schemas } from "../../../api/client";
 import { qk, useExitDns } from "../../../api/hooks";
-import { FormActions } from "../../../components/layout";
+import { Disclosure, FormActions } from "../../../components/layout";
 import { QueryBoundary } from "../../../components/query";
 import { SwitchRow } from "../../../components/switch";
 import { useToast } from "../../../components/toast";
@@ -12,6 +12,7 @@ import { Field, Skeleton } from "../../../components/ui";
 import { t } from "../../../i18n";
 import { useDraft } from "../../../lib/draft";
 import { fieldErrors, onFormError } from "../../../lib/fields";
+import { ResolverOptions } from "./dns-options";
 
 type Info = Schemas["ExitDNSInfo"];
 type Resolver = Info["resolver"];
@@ -25,7 +26,7 @@ const lines = (s: string) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-const draftOf = (v: Info) => ({ sniff: v.sniff, resolver: v.resolver, servers: v.servers.join("\n") });
+const draftOf = (v: Info) => ({ sniff: v.sniff, resolver: v.resolver, servers: v.servers.join("\n"), advanced: v.advanced });
 
 export function ExitDnsCard() {
   const q = useExitDns();
@@ -52,15 +53,20 @@ function ExitDnsForm({ v }: { v: Info }) {
   });
   const errors = fieldErrors(save.error);
   const serversError = Object.entries(errors).find(([k]) => k === "servers" || k.startsWith("servers["))?.[1];
+  const advancedError = Object.entries(errors).find(([k]) => k === "advanced" || k.startsWith("advanced."))?.[1];
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
-    save.mutate({ sniff: draft.sniff, resolver: draft.resolver, servers: lines(draft.servers) });
+    save.mutate({ ...draft, servers: lines(draft.servers) });
+  };
+  const discard = () => {
+    save.reset();
+    reset();
   };
   const preset = v.presets[draft.resolver];
   const off = !draft.sniff && draft.resolver === "host";
   return (
     <section className="card glass reveal" style={{ "--i": 3 } as React.CSSProperties} aria-labelledby="exit-dns-title">
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} onChange={save.error ? () => save.reset() : undefined}>
         <div className="card-head">
           <div>
             <h2 className="card-title" id="exit-dns-title">
@@ -91,12 +97,25 @@ function ExitDnsForm({ v }: { v: Info }) {
             />
           </Field>
         ) : null}
+        {draft.resolver !== "host" && (
+          <Disclosure title={t("settings.dns.advanced")} open={!!advancedError}>
+            <ResolverOptions
+              exit
+              dns={draft.advanced ?? {}}
+              set={(patch) => setDraft((d) => {
+                const advanced = { ...d.advanced, ...patch };
+                return { ...d, advanced: Object.values(advanced).some((v) => v !== undefined) ? advanced : undefined };
+              })}
+            />
+          </Disclosure>
+        )}
+        {advancedError && <p role="alert" className="mb-3 text-xs text-[var(--berry-600)]">{advancedError}</p>}
         {off ? (
           <p className="mb-3 text-[13px] text-[var(--ink-600)]" role="status">
             {t("settings.exitDns.off")}
           </p>
         ) : null}
-        <FormActions dirty={dirty} saving={save.isPending} onReset={reset} />
+        <FormActions dirty={dirty} saving={save.isPending} onReset={discard} />
       </form>
     </section>
   );

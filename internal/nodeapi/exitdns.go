@@ -18,8 +18,9 @@ import (
 // the HTTP Host, QUIC's) and dials that name instead, resolved by the node. Servers are
 // the resolvers the node asks (CanonDNSServer); none: the host's own.
 type ExitDNS struct {
-	Sniff   bool     `json:"sniff"`
-	Servers []string `json:"servers,omitempty"`
+	Sniff    bool            `json:"sniff"`
+	Servers  []string        `json:"servers,omitempty"`
+	Advanced *ExitDNSOptions `json:"advanced,omitempty"`
 }
 
 // MaxDNSServers bounds the resolvers of a node.

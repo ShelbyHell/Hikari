@@ -2018,11 +2018,100 @@
       "DNS": {
         "additionalProperties": false,
         "properties": {
+          "cache_algorithm": {
+            "enum": [
+              "lru",
+              "arc"
+            ],
+            "type": "string"
+          },
+          "cache_max_size": {
+            "format": "int64",
+            "maximum": 65536,
+            "minimum": 0,
+            "type": "integer"
+          },
           "default_nameserver": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "direct_nameserver": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "direct_nameserver_follow_policy": {
+            "type": "boolean"
+          },
+          "enhanced_mode": {
+            "enum": [
+              "fake-ip",
+              "redir-host",
+              "normal"
+            ],
+            "type": "string"
+          },
+          "fake_ip_disable_mapping": {
+            "type": "boolean"
+          },
+          "fake_ip_filter": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "fake_ip_filter_mode": {
+            "enum": [
+              "blacklist",
+              "whitelist",
+              "rule"
+            ],
+            "type": "string"
+          },
+          "fake_ip_range": {
+            "type": "string"
+          },
+          "fake_ip_range6": {
+            "type": "string"
+          },
+          "fake_ip_ttl": {
+            "format": "int64",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fallback": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fallback_domain": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "fallback_ipcidr": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "fallback_lazy_query": {
+            "type": "boolean"
+          },
+          "ipv6_timeout": {
+            "format": "int64",
+            "maximum": 60000,
+            "minimum": 0,
+            "type": "integer"
           },
           "nameserver": {
             "items": {
@@ -2036,11 +2125,32 @@
             },
             "type": "array"
           },
+          "prefer_h3": {
+            "type": "boolean"
+          },
           "proxy_server_nameserver": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "proxy_server_nameserver_policy": {
+            "items": {
+              "$ref": "#/components/schemas/DNSPolicy"
+            },
+            "type": "array"
+          },
+          "respect_rules": {
+            "type": "boolean"
+          },
+          "store_fake_ip": {
+            "type": "boolean"
+          },
+          "use_hosts": {
+            "type": "boolean"
+          },
+          "use_system_hosts": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -2351,6 +2461,10 @@
       "ExitDNSInfo": {
         "additionalProperties": false,
         "properties": {
+          "advanced": {
+            "$ref": "#/components/schemas/ExitDNSOptions",
+            "description": "Дополнительные параметры DNS ноды. Не применяются с системным DNS."
+          },
           "presets": {
             "additionalProperties": {
               "items": {
@@ -2393,9 +2507,88 @@
         ],
         "type": "object"
       },
+      "ExitDNSOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_algorithm": {
+            "enum": [
+              "lru",
+              "arc"
+            ],
+            "type": "string"
+          },
+          "cache_max_size": {
+            "format": "int64",
+            "maximum": 65536,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "default_nameserver": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "direct_nameserver": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fallback": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fallback_domain": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "fallback_ipcidr": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "fallback_lazy_query": {
+            "type": "boolean"
+          },
+          "ipv6_timeout": {
+            "format": "int64",
+            "maximum": 60000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "prefer_h3": {
+            "type": "boolean"
+          },
+          "proxy_server_nameserver": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "use_hosts": {
+            "type": "boolean"
+          },
+          "use_system_hosts": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "ExitDNSView": {
         "additionalProperties": false,
         "properties": {
+          "advanced": {
+            "$ref": "#/components/schemas/ExitDNSOptions",
+            "description": "Дополнительные параметры DNS ноды. Не применяются с системным DNS."
+          },
           "resolver": {
             "description": "DNS-сервер ноды: host — DNS самого сервера, cloudflare, google, quad9 — их DoH, custom — свой список",
             "enum": [

@@ -42,7 +42,8 @@ type Config struct {
 	Sniff    bool   `json:"sniff"`
 	Resolver string `json:"resolver"`
 	// Servers are the admin's own resolvers, kept when another resolver is picked.
-	Servers []string `json:"servers"`
+	Servers  []string                `json:"servers"`
+	Advanced *nodeapi.ExitDNSOptions `json:"advanced,omitempty"`
 }
 
 func Default() Config {
@@ -97,6 +98,13 @@ func (c *Config) Validate() error {
 	if c.Resolver == ResolverCustom && len(c.Servers) == 0 {
 		return ErrResolver
 	}
+	if c.Advanced != nil {
+		opts, err := c.Advanced.Canonical()
+		if err != nil {
+			return err
+		}
+		c.Advanced = &opts
+	}
 	return nil
 }
 
@@ -117,5 +125,9 @@ func (c Config) State() *nodeapi.ExitDNS {
 	if !c.Sniff && len(servers) == 0 {
 		return nil
 	}
-	return &nodeapi.ExitDNS{Sniff: c.Sniff, Servers: slices.Clone(servers)}
+	d := &nodeapi.ExitDNS{Sniff: c.Sniff, Servers: slices.Clone(servers)}
+	if len(servers) > 0 {
+		d.Advanced = c.Advanced
+	}
+	return d
 }

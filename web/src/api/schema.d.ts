@@ -3552,10 +3552,38 @@ export interface components {
             tariff_id: number;
         };
         DNS: {
+            /** @enum {string} */
+            cache_algorithm?: "lru" | "arc";
+            /** Format: int64 */
+            cache_max_size?: number;
             default_nameserver?: string[];
+            direct_nameserver?: string[];
+            direct_nameserver_follow_policy?: boolean;
+            /** @enum {string} */
+            enhanced_mode?: "fake-ip" | "redir-host" | "normal";
+            fake_ip_disable_mapping?: boolean;
+            fake_ip_filter?: string[];
+            /** @enum {string} */
+            fake_ip_filter_mode?: "blacklist" | "whitelist" | "rule";
+            fake_ip_range?: string;
+            fake_ip_range6?: string;
+            /** Format: int64 */
+            fake_ip_ttl?: number;
+            fallback?: string[];
+            fallback_domain?: string[];
+            fallback_ipcidr?: string[];
+            fallback_lazy_query?: boolean;
+            /** Format: int64 */
+            ipv6_timeout?: number;
             nameserver?: string[];
             policy?: components["schemas"]["DNSPolicy"][];
+            prefer_h3?: boolean;
             proxy_server_nameserver?: string[];
+            proxy_server_nameserver_policy?: components["schemas"]["DNSPolicy"][];
+            respect_rules?: boolean;
+            store_fake_ip?: boolean;
+            use_hosts?: boolean;
+            use_system_hosts?: boolean;
         };
         DNSPolicy: {
             match: string;
@@ -3671,6 +3699,8 @@ export interface components {
             warp?: boolean;
         };
         ExitDNSInfo: {
+            /** @description Дополнительные параметры DNS ноды. Не применяются с системным DNS. */
+            advanced?: components["schemas"]["ExitDNSOptions"];
             /** @description Серверы готовых вариантов */
             presets: {
                 [key: string]: string[];
@@ -3685,7 +3715,27 @@ export interface components {
             /** @description Нода сама узнаёт, на какой сайт идёт пользователь (TLS, HTTP, QUIC на портах 443, 8443, 80, 8080–8880), и подключается к нему из своей страны: сайты видят страну ноды, а не пользователя */
             sniff: boolean;
         };
+        ExitDNSOptions: {
+            /** @enum {string} */
+            cache_algorithm?: "lru" | "arc";
+            /** Format: int64 */
+            cache_max_size?: number;
+            default_nameserver?: string[];
+            direct_nameserver?: string[];
+            fallback?: string[];
+            fallback_domain?: string[];
+            fallback_ipcidr?: string[];
+            fallback_lazy_query?: boolean;
+            /** Format: int64 */
+            ipv6_timeout?: number;
+            prefer_h3?: boolean;
+            proxy_server_nameserver?: string[];
+            use_hosts?: boolean;
+            use_system_hosts?: boolean;
+        };
         ExitDNSView: {
+            /** @description Дополнительные параметры DNS ноды. Не применяются с системным DNS. */
+            advanced?: components["schemas"]["ExitDNSOptions"];
             /**
              * @description DNS-сервер ноды: host — DNS самого сервера, cloudflare, google, quad9 — их DoH, custom — свой список
              * @enum {string}

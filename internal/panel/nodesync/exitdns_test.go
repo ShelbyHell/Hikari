@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"mikan/internal/nodeapi"
 	"mikan/internal/panel/exitdns"
 	"mikan/internal/panel/settings"
 )
@@ -33,6 +34,17 @@ func TestExitDNSInState(t *testing.T) {
 	}
 	if stateKey(on) == stateKey(google) {
 		t.Fatal("the resolver does not change the state key")
+	}
+	advanced := &nodeapi.ExitDNSOptions{Default: []string{"1.1.1.1"}}
+	set(exitdns.Config{Sniff: true, Resolver: exitdns.ResolverGoogle, Advanced: advanced})
+	custom, err := s.desired(ctx)
+	if err != nil || custom.DNS == nil || custom.DNS.Advanced == nil || !slices.Equal(custom.DNS.Advanced.Default, advanced.Default) || stateKey(custom) == stateKey(google) {
+		t.Fatalf("advanced DNS did not reach the state: %+v %v", custom.DNS, err)
+	}
+	set(exitdns.Config{Sniff: true, Resolver: exitdns.ResolverHost, Advanced: advanced})
+	host, err := s.desired(ctx)
+	if err != nil || host.DNS == nil || host.DNS.Advanced != nil {
+		t.Fatalf("host mode must ignore advanced DNS: %+v %v", host.DNS, err)
 	}
 	set(exitdns.Config{Resolver: exitdns.ResolverHost, Servers: []string{}})
 	off, err := s.desired(ctx)

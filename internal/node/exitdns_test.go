@@ -121,6 +121,51 @@ func TestExitDNSKey(t *testing.T) {
 	}
 }
 
+func TestAdvancedExitDNS(t *testing.T) {
+	st := cascadeState(t)
+	st.DNS = &nodeapi.ExitDNS{Servers: []string{"tls://dns.google"}}
+	key := exitDNSKey(st.DNS, true)
+	st.DNS.Advanced = &nodeapi.ExitDNSOptions{ProxyServer: []string{"https://1.1.1.1#PROXY"}}
+	if exitDNSKey(st.DNS, true) != key {
+		t.Fatal("invalid options from a broken panel changed the resolver")
+	}
+	off := false
+	st.DNS.Advanced = &nodeapi.ExitDNSOptions{
+		Default: []string{"9.9.9.9"}, ProxyServer: []string{"1.1.1.1"},
+		DNSOptions: nodeapi.DNSOptions{
+			Direct: []string{"8.8.8.8"}, Fallback: []string{"https://1.0.0.1"},
+			FallbackDomain: []string{"+.example.org"}, FallbackIPCIDR: []string{"2001:db8::/32"},
+			FallbackLazy: true, UseSystemHosts: &off, PreferH3: true, CacheAlgorithm: "arc", IPv6Timeout: 320,
+		},
+	}
+	if exitDNSKey(st.DNS, true) == key {
+		t.Fatal("new options must change the hot reload key")
+	}
+	raw, _, err := buildConfig(st, proto.Cert{CertPath: "/tmp/c.pem", KeyPath: "/tmp/k.pem"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := executor.ParseWithBytes(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := cfg.DNS
+	if d.Listen != "" || d.EnhancedMode != C.DNSNormal || d.FakeIPPool != nil || len(d.DefaultNameserver) != 1 ||
+		d.DefaultNameserver[0].Addr != "9.9.9.9:53" || len(d.Fallback) != 1 || len(d.FallbackIPFilter) != 1 ||
+		len(d.FallbackDomainFilter) != 1 || !d.FallbackLazyQuery || !d.PreferH3 || d.CacheAlgorithm != "arc" || d.IPv6Timeout != 320 {
+		t.Fatalf("DNS options not passed through: %+v", d)
+	}
+	if err := applyExitDNS(cfg); err != nil {
+		t.Fatal(err)
+	}
+	cfg.DNS.Enable = false
+	defer func() { _ = applyExitDNS(cfg) }()
+	if resolver.UseSystemHosts || resolver.ProxyServerHostResolver == nil || resolver.DirectHostResolver == nil ||
+		resolver.ProxyServerHostResolver == resolver.DirectHostResolver {
+		t.Fatal("hot reload did not install separate direct and proxy resolvers")
+	}
+}
+
 // applyExitDNS swaps mihomo's sniffer and resolver both ways.
 func TestApplyExitDNS(t *testing.T) {
 	apply := func(d *nodeapi.ExitDNS) {

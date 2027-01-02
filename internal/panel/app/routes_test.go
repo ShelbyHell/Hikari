@@ -40,12 +40,18 @@ func TestRoutesOverHTTP(t *testing.T) {
 	}
 
 	routes := map[string]any{"services": map[string]string{"youtube": "vpn", "ads": "block", "telegram": "node:1"}, "direct": []string{"ru"}}
+	routes["dns"] = map[string]any{
+		"enhanced_mode": "fake-ip", "fake_ip_range": "198.19.0.1/16", "fake_ip_ttl": 15,
+		"fake_ip_filter_mode": "whitelist", "fake_ip_filter": []string{"+.example.org"},
+		"cache_algorithm": "arc", "use_hosts": false,
+	}
 	resp, body = h.do(http.MethodPost, api+"/routes/preview", map[string]any{"sub_routing": "blocked", "sub_routes": routes}, csrf)
 	var pv struct {
 		Profile string `json:"profile"`
 	}
 	if resp.StatusCode != http.StatusOK || json.Unmarshal(body, &pv) != nil || !strings.Contains(pv.Profile, "GEOSITE,category-ads-all,REJECT") ||
-		!strings.Contains(pv.Profile, "MATCH,DIRECT") || !strings.Contains(pv.Profile, "00000000-0000-0000-0000-000000000000") {
+		!strings.Contains(pv.Profile, "MATCH,DIRECT") || !strings.Contains(pv.Profile, "00000000-0000-0000-0000-000000000000") ||
+		!strings.Contains(pv.Profile, "198.19.0.1/16") || !strings.Contains(pv.Profile, "use-hosts: false") {
 		t.Fatalf("preview: %d %s", resp.StatusCode, body)
 	}
 	// The preview saves nothing.
@@ -54,8 +60,10 @@ func TestRoutesOverHTTP(t *testing.T) {
 	}
 
 	for body, code := range map[string]string{
-		`{"sub_routes":{"services":{"youtube":"node:99"}}}`: "routes_target",
-		`{"sub_routes":{"dns":{"nameserver":["ftp://x"]}}}`: "routes_dns",
+		`{"sub_routes":{"services":{"youtube":"node:99"}}}`:                                        "routes_target",
+		`{"sub_routes":{"dns":{"nameserver":["ftp://x"]}}}`:                                        "routes_dns",
+		`{"sub_routes":{"dns":{"fake_ip_range":"192.0.2.1/32"}}}`:                                  "routes_fake_ip",
+		`{"sub_routes":{"dns":{"fake_ip_filter_mode":"rule","fake_ip_filter":["MATCH,invalid"]}}}`: "routes_fake_filter",
 	} {
 		var b map[string]any
 		_ = json.Unmarshal([]byte(body), &b)
@@ -87,6 +95,7 @@ func TestRoutesOverHTTP(t *testing.T) {
 		Rules []string `json:"rules"`
 	}
 	if resp.StatusCode != http.StatusOK || unmarshalProfile(body, &cfg) != nil || cfg.Rules[len(cfg.Rules)-1] != "MATCH,DIRECT" ||
+		!strings.Contains(string(body), "fake-ip-ttl: 15") || !strings.Contains(string(body), "cache-algorithm: arc") ||
 		!strings.Contains(strings.Join(cfg.Rules, "\n"), "RULE-SET,mikan-ru-apps,DIRECT") {
 		t.Fatalf("profile: %d %s", resp.StatusCode, body)
 	}

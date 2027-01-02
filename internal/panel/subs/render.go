@@ -463,11 +463,7 @@ func mihomoConfigOf(p Profile, g Groups, r Routing, ps []proxy) map[string]any {
 		dns["proxy-server-nameserver"] = slices.Clone(defaultNameservers)
 		dns["nameserver-policy"] = map[string]any{"geosite:category-ru": []string{"77.88.8.8", "77.88.8.1"}}
 	}
-	p.Routes.DNS.apply(dns)
-	if tune.RealIP {
-		dns["enhanced-mode"] = "redir-host"
-		delete(dns, "fake-ip-range")
-	}
+	p.Routes.DNS.apply(cfg, dns, tune, p.routable())
 	if tune.Sniffer {
 		cfg["sniffer"] = map[string]any{"enable": true, "parse-pure-ip": true,
 			"sniff": map[string]any{"HTTP": map[string]any{"ports": []any{80, "8080-8880"}}, "TLS": map[string]any{"ports": []any{443, 8443}},
