@@ -5,7 +5,7 @@
   }
   .sidebar {
     position: sticky; top: 0; height: 100dvh; padding: 20px 14px; display: flex;
-    flex-direction: column; gap: 28px; background: var(--md-low); overflow: hidden;
+    flex-direction: column; gap: 28px; background: color-mix(in srgb, var(--md-surface), var(--md-primary) 8%); overflow: hidden;
   }
   .brand, .profile-btn, .utilities, .search-trigger, .nav-item, .update-chip, .node-top, .node-indicator {
     display: flex; align-items: center;
@@ -111,6 +111,7 @@
     .quick-input { gap: 7px; padding: 8px 10px 8px 16px; }
   }
   @media (max-width: 550px) {
+    .utilities .lang-switch { margin-left: auto; }
     .search-trigger { width: 44px; flex: none; justify-content: center; }
     .search-trigger .truncate { display: none; }
   }

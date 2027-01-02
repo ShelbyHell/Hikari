@@ -45,20 +45,22 @@
   font-style: normal;
   font-weight: 400;
 }
-.md-symbol {
-  display: inline-block;
-  flex: none;
-  width: 1em;
-  height: 1em;
-  overflow: hidden;
-  font: normal 400 24px/1 "Material Symbols Rounded";
-  font-variant-ligatures: common-ligatures;
-  font-variation-settings: "FILL" 0;
-  text-transform: none;
-  letter-spacing: normal;
-  white-space: nowrap;
-  direction: ltr;
-  user-select: none;
-  transition: font-variation-settings 180ms;
+@layer base {
+  .md-symbol {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    font: normal 400 24px/1 "Material Symbols Rounded";
+    font-variant-ligatures: common-ligatures;
+    font-variation-settings: "FILL" 0;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+    direction: ltr;
+    user-select: none;
+    transition: font-variation-settings 180ms;
+  }
+  .md-symbol[data-filled], .active > .md-symbol, [aria-current="page"] .md-symbol { font-variation-settings: "FILL" 1; }
 }
-.md-symbol[data-filled], .active > .md-symbol, [aria-current="page"] .md-symbol { font-variation-settings: "FILL" 1; }

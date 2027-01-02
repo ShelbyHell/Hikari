@@ -108,11 +108,6 @@
   /* data */
   .bar { height: 6px; border-radius: 999px; background: var(--ink-100); overflow: hidden; }
   .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--ink-700); transition: width 0.6s var(--ease-out); }
-  .kpi { display: flex; flex-direction: column; gap: 8px; min-height: 132px; }
-  .kpi-label { font-size: 13px; color: var(--ink-500); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .kpi-value { font: 500 32px/40px var(--font-display-stack); letter-spacing: -0.03em; }
-  .kpi-value small { font: 500 16px/20px var(--font-display-stack); color: var(--ink-500); margin-left: 4px; letter-spacing: -0.01em; }
-  .kpi-foot { margin-top: auto; font-size: 12px; color: var(--ink-500); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   /* A page's few sections (up to four): one bar as wide as the content, equal parts, no scrolling. */
   .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 26px; background: var(--md-low); width: 100%; }
   .tabs button { min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 24px; font-size: 13px; font-weight: 500; color: var(--ink-600); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
@@ -416,13 +411,12 @@
   .bulk-bar, .savebar, .toast-region { bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 760px) {
-  .kpi-value { font-size: 26px; line-height: 32px; }
   .search-field { min-width: 0; flex: 1; }
   .tabs button { padding: 0 8px; }
   .tabs button svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-delay: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-delay: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
   .glow { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
