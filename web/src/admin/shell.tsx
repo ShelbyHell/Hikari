@@ -179,6 +179,7 @@ function NodeCard() {
 
 function AdminRow() {
   const me = useQuery(meQuery);
+  const release = useUpdates().data;
   const qc = useQueryClient();
   const navigate = useNavigate();
   const logout = useMutation({
@@ -204,6 +205,11 @@ function AdminRow() {
             <strong className="truncate">{name}</strong>
             <span>{me.data?.admin.totp_enabled ? t("shell.twoFactorOn") : t("shell.owner")}</span>
           </Menu.Label>
+          {release?.available && (
+            <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "system" }, hash: "updates" })}>
+              <SymbolIcon name="download" size={20} /> {t("shell.update", { v: release.latest })}
+            </Menu.Item>
+          )}
           <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "security" } })}>
             <SymbolIcon name="manage_accounts" size={20} /> {t("nav.settings")}
           </Menu.Item>
@@ -220,7 +226,7 @@ function QuickSearch() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
-      if ((!e.metaKey && !e.ctrlKey) || e.key.toLowerCase() !== "k") return;
+      if ((!e.metaKey && !e.ctrlKey) || (e.code !== "KeyK" && e.key.toLowerCase() !== "k")) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       e.preventDefault();
       setOpen(true);
@@ -230,7 +236,7 @@ function QuickSearch() {
   }, []);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="search-trigger" aria-keyshortcuts="Control+k Meta+k" aria-label={t("material.search")}>
+      <Dialog.Trigger className="search-trigger" aria-keyshortcuts="Control+k Meta+k" aria-label={t("material.search")} title={t("material.searchHint")}>
         <SymbolIcon name="search" size={23} />
         <span className="truncate">{t("material.search")}</span>
         <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>

@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { t } from "../i18n";
+import { useMediaQuery } from "../lib/media";
 import { Button, Field } from "./ui";
 
 /** Side sheet on desktop, bottom sheet on phones. Title is required for screen readers. */
@@ -30,7 +31,7 @@ export function Drawer({
   wide?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const bottom = window.matchMedia("(max-width: 640px)").matches;
+  const bottom = useMediaQuery("(max-width: 640px)");
   const hidden = reduce ? { opacity: 0 } : bottom ? { y: "105%" } : { x: "110%" };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
