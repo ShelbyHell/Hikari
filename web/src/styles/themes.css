@@ -16,6 +16,7 @@
 
 :root, [data-tone="light"] {
   color-scheme: light;
+  --md-on-primary: #fff;
   --font-display-stack: "Onest Variable", system-ui, sans-serif;
   --font-ui-stack: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono-stack: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -70,6 +71,10 @@
 
 [data-tone="dark"] {
   color-scheme: dark;
+  --md-on-primary: #18151d;
+  --surface: var(--surface-solid); --surface-soft: var(--md-low); --surface-hover: var(--md-high);
+  --glass: var(--surface-solid); --glass-strong: var(--surface-solid);
+  --glass-edge: var(--hairline); --glass-highlight: var(--hover);
   --on-danger: #161a24;
   --code-bg: #080b10; --code-fg: #e7e9ed;
   --leaf-50: #173326; --leaf-500: #45c487; --leaf-700: #73dca8;
@@ -579,12 +584,11 @@
   --pattern: repeating-linear-gradient(0deg, rgba(74, 240, 127, 0.05) 0 1px, transparent 1px 3px);
   --pattern-size: auto; --pattern-opacity: 1;
 }
-/* Unbounded's tight tracking squeezes a monospace face. */
+/* Loosen the tracking on the monospace face. */
 [data-theme="terminal"] :is(.page-title, .kpi-value, .kpi-value small, .brand-name, .dr-title h2, .dialog h2, .state-box h2, .gauge-label b, .metric-value) { letter-spacing: -0.01em; }
 
 /* ---------- what every dark theme does to the components ---------- */
 
-[data-tone="dark"] .btn-primary:hover:not(:disabled) { background: var(--fill-hover); }
 /* An accent at 45% over a dark card reads as mud: a disabled primary button goes grey. */
 [data-tone="dark"] .btn-primary:disabled { opacity: 1; background: var(--ink-100); color: var(--ink-400); box-shadow: none; }
 /* Pastel avatars with light initials: the colour moves to the letter, the circle gets a tint of it. */
@@ -655,7 +659,6 @@
 /* Semantic roles are recomputed on every theme preview as well as on the root. */
 :root, [data-tone] {
   --md-primary: var(--mikan-700);
-  --md-on-primary: #fff;
   --md-container: var(--mikan-100);
   --md-on-container: color-mix(in srgb, var(--ink-900), var(--md-primary) 42%);
   --md-surface: var(--surface-solid);
@@ -664,4 +667,3 @@
   --md-outline: color-mix(in srgb, var(--ink-500) 40%, var(--md-surface));
   --md-spring: linear(0, .08 5%, .49 18%, .85 32%, 1.013 48%, 1.038 57%, 1.01 80%, 1);
 }
-[data-tone="dark"] { --md-on-primary: #18151d; }

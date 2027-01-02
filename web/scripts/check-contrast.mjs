@@ -17,6 +17,7 @@ function block(selector) {
 
 const light = block(":root, [data-tone=\"light\"]");
 const dark = block("[data-tone=\"dark\"]");
+const material = block(":root, [data-tone]");
 const themes = [...css.matchAll(/^\[data-theme="([\w-]+)"\] \{/gm)].map((m) => m[1]);
 const darkThemes = new Set(["hikari-night", "amoled", "midnight", "graphite", "abyss", "ember", "plum", "moss", "terminal", "nord", "mocha", "tokyo", "dracula", "aurora", "cosmos"]);
 
@@ -56,6 +57,7 @@ const pairs = [
   ["--ink-500", "--bg", 4.5],
   ["--ink-400", "--surface-solid", 3],
   ["--on-fill", "--fill", 4.5],
+  ["--md-on-primary", "--md-primary", 4.5],
   ["--mikan-700", "--surface-solid", 4.5],
   // The focus ring and the active icons; --mikan-500 fills bars that always have a number beside them.
   ["--mikan-600", "--surface-solid", 3],
@@ -70,7 +72,7 @@ const pairs = [
 let failed = 0;
 const rows = [];
 for (const name of ["mikan", ...themes]) {
-  const tokens = { ...light, ...(darkThemes.has(name) ? dark : {}), ...block(`[data-theme="${name}"]`) };
+  const tokens = { ...light, ...material, ...(darkThemes.has(name) ? dark : {}), ...block(`[data-theme="${name}"]`) };
   let worst = Infinity;
   for (const [fg, bg, min] of pairs) {
     const r = ratio(hex(tokens, fg), hex(tokens, bg));
@@ -86,4 +88,4 @@ if (failed) {
   console.error(`contrast: ${failed} pair(s) below WCAG AA`);
   process.exit(1);
 }
-console.log(`contrast: AA in every theme (closest to the limit: ${rows.join(", ")})`);
+console.log(`contrast: AA in every fixed theme (closest to the limit: ${rows.join(", ")})`);
