@@ -641,6 +641,17 @@
     "oauthTokenFailed": "Failed to obtain GitHub authorization token.",
     "oauthUserFailed": "Failed to load GitHub user profile."
   },
+  "dashboardLayout": {
+    "customize": "Customize overview",
+    "summary": "Key metrics",
+    "hint": "Drag the rows or use the arrows to change their order. Choose which widgets to show in this browser.",
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "position": "{name}, position {position} of {total}",
+    "reset": "Restore defaults",
+    "empty": "All widgets are hidden",
+    "storageError": "Layout applied. This browser couldn’t save it for your next visit."
+  },
   "dashboard": {
     "title": "Overview",
     "statusOk": "everything works",
