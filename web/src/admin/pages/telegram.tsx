@@ -170,12 +170,12 @@ function BotSummary({ v, onConnect }: { v: View; onConnect: () => void }) {
   const toast = useToast();
   const st = botStatus(v, STATUS_WORDS);
   return (
-    <section className="card glass reveal" aria-label={t("telegram.summary")}>
+    <section className="card bot-summary reveal" aria-label={t("telegram.summary")}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--hover)] text-[var(--ink-700)]" aria-hidden>
-          <Bot size={20} />
+        <span className="bot-mark" aria-hidden>
+          <Bot size={28} />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="bot-info min-w-0 flex-1">
           {v.token_set && v.bot ? (
             <a className="font-semibold text-[var(--ink-900)] hover:underline" href={`https://t.me/${encodeURIComponent(v.bot.username)}`} target="_blank" rel="noreferrer noopener">
               @{v.bot.username}
@@ -183,7 +183,7 @@ function BotSummary({ v, onConnect }: { v: View; onConnect: () => void }) {
           ) : (
             <div className="font-semibold">{t("telegram.notConnected")}</div>
           )}
-          <div className="truncate text-xs text-[var(--ink-500)]">
+          <div className="bot-caption">
             {v.token_set ? (
               <>
                 {t("telegram.stats", { linked: v.linked, accounts: v.accounts })}
@@ -196,7 +196,7 @@ function BotSummary({ v, onConnect }: { v: View; onConnect: () => void }) {
           </div>
         </div>
         {v.token_set ? (
-          <div className="flex items-center gap-3">
+          <div className="bot-actions">
             <Pill tone={st.tone}>{st.text}</Pill>
             <Switch checked={v.enabled} label={t("telegram.enabled")} disabled={patch.isPending} onChange={(on) => patch.mutate({ enabled: on }, { onError: (e) => toast.error(errorText(e)) })} />
           </div>

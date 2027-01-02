@@ -1,6 +1,8 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, MoreHorizontal, type LucideIcon } from "lucide-react";
+import "./addons.css";
+import { SymbolIcon } from "../../components/symbol";
+import { ArrowLeft, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Pill, Skeleton } from "../../components/ui";
 import { t } from "../../i18n";
@@ -35,9 +37,9 @@ export function Row({
   menu?: ReactNode;
 }) {
   return (
-    <li className="addon-row">
+    <li className="addon-row" data-state={state?.tone}>
       <span className="addon-row-icon" aria-hidden>
-        <Icon size={20} />
+        <Icon size={23} />
       </span>
       <div className="min-w-0">
         <div className="addon-row-title">
@@ -56,7 +58,7 @@ export function Row({
         <span className="addon-row-actions">
           {actions}
           {/* Rows without a menu keep its place, so the buttons stand in one column. */}
-          {menu ?? <span className="w-9 shrink-0" aria-hidden />}
+          {menu ?? <span className="addon-placeholder w-9 shrink-0" aria-hidden />}
         </span>
       </div>
     </li>
@@ -68,7 +70,7 @@ export function RowMenu({ name, children }: { name: string; children: ReactNode 
     <Menu.Root>
       <Menu.Trigger asChild>
         <button type="button" className="icon-btn shrink-0" aria-label={t("addons.moreActions", { name })}>
-          <MoreHorizontal size={18} aria-hidden />
+          <SymbolIcon name="more_horiz" size={22} />
         </button>
       </Menu.Trigger>
       <Menu.Portal>
@@ -93,7 +95,7 @@ export function Group({ title, i, children }: { title: string; i: number; childr
   return (
     <section className="reveal" style={{ "--i": i } as CSSProperties} aria-label={title}>
       <h2 className="addon-group-title">{title}</h2>
-      <ul className="addon-list card glass">{children}</ul>
+      <ul className="addon-list">{children}</ul>
     </section>
   );
 }

@@ -101,7 +101,7 @@ export function CatalogTab({
   return (
     <>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label={t("addons.filterKind")}>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("addons.filterKind")}>
           {([undefined, ...ADDON_KINDS] as const).map((k) => (
             <button key={k ?? "all"} type="button" className="chip shrink-0" aria-pressed={kind === k} onClick={() => onSearch({ kind: k })}>
               {k ? t(`addons.kinds.${k}`) : t("addons.kinds.all")}
@@ -194,10 +194,10 @@ function CatalogCard({ item: i, index, m, p, queued, act }: { item: Item; index:
     else update.mutate(e);
   };
   return (
-    <li className="addon-card card glass reveal" style={{ "--i": Math.min(index, 8) } as React.CSSProperties}>
+    <li className="addon-card card glass reveal" data-kind={i.kind} style={{ "--i": Math.min(index, 8) } as React.CSSProperties}>
       <div className="flex items-start gap-3">
         <span className="addon-row-icon" aria-hidden>
-          <Icon size={20} />
+          <Icon size={24} />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="addon-card-title">{i.name}</h3>
