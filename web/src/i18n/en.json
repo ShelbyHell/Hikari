@@ -2170,7 +2170,7 @@
       "font": "Font",
       "fontSample": "Aa Subscription",
       "fonts": {
-        "default": "Unbounded and Onest, like the panel",
+        "default": "Unbounded and Onest",
         "onest": "Onest only, calmer",
         "system": "The device's system font",
         "rounded": "Rounded system font"

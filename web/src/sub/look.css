@@ -8,6 +8,7 @@
  * data-theme and data-tone, and the blocks below marked :not([data-theme]) stand aside.
  */
 .sub-look {
+  --font-display-stack: "Unbounded Variable", "Onest Variable", system-ui, sans-serif;
   --r-md: 12px;
   --sub-r: 28px;
   --sub-r-inner: 16px;
@@ -42,7 +43,6 @@
   --shadow-sm: 0 1px 2px rgba(22, 26, 36, 0.05);
   --shadow-md: 0 1px 2px rgba(22, 26, 36, 0.04), 0 12px 32px -14px rgba(22, 26, 36, 0.16);
   --shadow-lg: 0 2px 8px rgba(22, 26, 36, 0.06), 0 32px 64px -24px rgba(22, 26, 36, 0.28);
-  --font-display-stack: var(--font-ui-stack);
   --font-ui-stack: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fill-hover: color-mix(in srgb, var(--fill) 92%, var(--on-fill));
   --ring: color-mix(in srgb, var(--mikan-500) 20%, transparent);

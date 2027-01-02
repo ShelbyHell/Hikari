@@ -2170,7 +2170,7 @@
       "font": "Шрифт",
       "fontSample": "Аа Подписка",
       "fonts": {
-        "default": "Unbounded и Onest, как в панели",
+        "default": "Unbounded и Onest",
         "onest": "Только Onest, спокойнее",
         "system": "Системный шрифт устройства",
         "rounded": "Скруглённый системный"
