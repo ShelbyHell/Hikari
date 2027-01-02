@@ -3,6 +3,20 @@
 Each release has a section in English and in Russian; the release workflow puts them in
 the signed manifest, and the panel shows the one in its language.
 
+## 0.5.1.5-rc.4
+### en
+- **GOST Relay** is now available over WebSocket or TCP with optional TLS and UDP. For WebSocket, you can set the path, Host header, extra headers and multiplexing.
+- **Tailscale** can route traffic through an approved exit node in your tailnet. You can also use a Headscale control server. Replacing the auth key creates a new device registration. Revoke unused devices in the admin console.
+- **Outbound settings** are available under Nodes → ⋯ → Outbound settings. Update the source node, configure GOST Relay or Tailscale, then select the outbound for each connection under Protocols. Credentials stay out of client subscriptions.
+- **DNS and Fake-IP** settings for mihomo profiles now include IPv4 and IPv6 pools, TTL, filters and persistence across restarts. Client profiles and nodes can use separate resolvers for direct connections and proxy addresses, fallback servers with filters, HTTP/3 and configurable caching.
+- **Hysteria2 imports** now handle bracketed IPv6 addresses and port ranges in external subscriptions. Both `hy2://` and `hysteria2://` links accept a port list in the address or in `mport`. An invalid range affects only that entry.
+### ru
+- **GOST Relay** поддерживает WebSocket и TCP. Можно включить TLS и UDP. Для WebSocket настраиваются путь, заголовок Host, дополнительные заголовки и мультиплексирование.
+- **Tailscale** позволяет направить трафик через разрешённый выходной узел вашей сети. Можно использовать сервер управления Headscale. Замена ключа создаёт новую регистрацию устройства. Отзовите старые устройства в консоли управления, если они больше не нужны.
+- **Настройки выходов** доступны в меню «Ноды → ⋯ → Настройки выходов». Обновите исходную ноду, настройте GOST Relay или Tailscale и выберите выход для каждого подключения в разделе «Протоколы». Данные авторизации не попадают в подписки клиентов.
+- **DNS и Fake-IP** в профилях mihomo теперь позволяют задать диапазоны IPv4 и IPv6, TTL, фильтры и сохранение адресов между запусками. Для клиентов и нод можно настроить отдельные DNS-серверы для прямых подключений и адресов прокси, резервные серверы с фильтрами, HTTP/3 и кэш.
+- **Импорт Hysteria2** из внешних подписок теперь распознаёт IPv6 в квадратных скобках и диапазоны портов. В ссылках `hy2://` и `hysteria2://` список портов можно указать в адресе или параметре `mport`. При ошибке в диапазоне панель пропустит только эту запись.
+
 ## 0.5.1.5-rc.3
 ### en
 - **Node monitoring** shows server CPU and RAM usage over 24 hours, 7 days or 30 days. The panel starts recording samples after the upgrade and keeps them for 31 days.
