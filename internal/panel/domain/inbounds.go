@@ -109,7 +109,7 @@ type InboundPatch struct {
 	Listen     *string
 	AutoPort   *bool
 	AutoSNI    *bool
-	Outbound   *string // direct, warp or node
+	Outbound   *string // direct, warp, node or a configured upstream
 	ExitNodeID *int64  // for Outbound node
 	PoolID     *int64  // 0: the main traffic
 
@@ -254,6 +254,8 @@ func (s *Inbounds) Update(ctx context.Context, id int64, p InboundPatch) (prev, 
 	return db.Inbound{}, db.Inbound{}, ErrInboundChanged
 }
 
+var ErrMissingOutbound = errors.New("outbound_missing")
+
 func (s *Inbounds) update(ctx context.Context, id int64, p InboundPatch) (prev, next db.Inbound, err error) {
 	fail := func(err error) (db.Inbound, db.Inbound, error) { return db.Inbound{}, db.Inbound{}, err }
 	prev, err = s.st.Q.GetInbound(ctx, id)
@@ -372,6 +374,15 @@ func (s *Inbounds) update(ctx context.Context, id int64, p InboundPatch) (prev, 
 			if _, err := q.GetTrafficPool(ctx, next.PoolID.Int64); errors.Is(err, sql.ErrNoRows) {
 				return ErrUnknownPool
 			} else if err != nil {
+				return err
+			}
+		}
+		if p.Outbound != nil && nodeapi.IsUpstream(next.Outbound) {
+			_, err := q.GetNodeOutbound(ctx, db.GetNodeOutboundParams{NodeID: prev.NodeID, Kind: next.Outbound})
+			if errors.Is(err, sql.ErrNoRows) {
+				return ErrMissingOutbound
+			}
+			if err != nil {
 				return err
 			}
 		}

@@ -1269,6 +1269,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{id}/gost-relay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Настройки GOST Relay ноды */
+        get: operations["get-node-gost"];
+        /** Настроить GOST Relay ноды */
+        put: operations["put-node-gost"];
+        post?: never;
+        /** Удалить GOST Relay ноды */
+        delete: operations["delete-node-gost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{id}/history": {
         parameters: {
             query?: never;
@@ -3763,6 +3782,29 @@ export interface components {
             url?: string;
             version?: string;
         };
+        GostOptions: {
+            host?: string;
+            mux: boolean;
+            path?: string;
+            /** Format: int64 */
+            port: number;
+            server: string;
+            sni?: string;
+            tls: boolean;
+            udp: boolean;
+            username?: string;
+            ws: boolean;
+        };
+        GostRelayOutputBody: {
+            configured: boolean;
+            has_headers: boolean;
+            has_password: boolean;
+            /** @description Подключения, использующие этот выход */
+            inbounds: string[];
+            settings?: components["schemas"]["GostOptions"];
+            /** @description Поддержка в текущей сборке ноды. Нет значения, пока нода не ответила. */
+            supported?: boolean;
+        };
         GrantInputBody: {
             /**
              * Format: int64
@@ -3894,10 +3936,10 @@ export interface components {
             /** @description Hysteria2: salamander, gecko или пусто (без обфускации); у других типов поля нет */
             obfs?: string;
             /**
-             * @description Выход в интернет: напрямую с сервера, через WARP ноды или через другую ноду (каскад)
+             * @description Выход в интернет с этой ноды
              * @enum {string}
              */
-            outbound: "direct" | "warp" | "node";
+            outbound: "direct" | "warp" | "node" | "gost-relay";
             /**
              * Format: int64
              * @description Пул трафика, в который считается подключение; нет — основной трафик
@@ -4818,10 +4860,10 @@ export interface components {
              */
             obfs?: "salamander" | "gecko";
             /**
-             * @description Выход в интернет: напрямую, через WARP ноды или через другую ноду
+             * @description Выход в интернет. Сначала настройте выбранный выход на ноде.
              * @enum {string}
              */
-            outbound?: "direct" | "warp" | "node";
+            outbound?: "direct" | "warp" | "node" | "gost-relay";
             /**
              * Format: int64
              * @description Пул трафика; 0 — основной трафик
@@ -5404,6 +5446,25 @@ export interface components {
             naive?: components["schemas"]["NaiveTuning"];
             snell?: components["schemas"]["SnellTuning"];
             sudoku?: components["schemas"]["SudokuV2Tuning"];
+        };
+        PutGostRelayInputBody: {
+            /** @description Дополнительные заголовки WebSocket. Пустой объект удаляет их. Значения не возвращаются. */
+            headers?: {
+                [key: string]: string;
+            };
+            host?: string;
+            mux: boolean;
+            /** @description Не указывайте, чтобы сохранить пароль. Пустая строка удаляет его. */
+            password?: string;
+            path?: string;
+            /** Format: int64 */
+            port: number;
+            server: string;
+            sni?: string;
+            tls: boolean;
+            udp: boolean;
+            username?: string;
+            ws: boolean;
         };
         PutSubImageInputBody: {
             /** @description Картинка в base64: PNG, JPEG или WebP; логотип до 512 КБ, фон до 2 МБ. SVG не принимается */
@@ -9820,6 +9881,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RussiaView"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-node-gost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GostRelayOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "put-node-gost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutGostRelayInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GostRelayOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-node-gost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

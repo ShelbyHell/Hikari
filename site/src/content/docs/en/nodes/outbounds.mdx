@@ -1,0 +1,23 @@
+---
+title: Outbound settings
+description: Connect a node to an existing GOST Relay server and choose an outbound for each connection.
+---
+
+An outbound determines where the node sends client traffic. Outbound settings stay on the server and are excluded from subscriptions. Update the panel and the source node to a version that supports your outbound.
+
+1. Open **Nodes → ⋯ → Outbound settings** on the source node. Fill in the settings and save them.
+2. Under **Protocols**, edit a connection on that node and choose its outbound.
+3. Save the connection. The outbound settings now list the connections that use it. Before deleting an outbound, switch all of them to another route, including disabled connections.
+
+The node's block rules and cascade rules retain priority. If the node build lacks support for an outbound, the affected listener stays closed. Other listeners continue to use their own routes.
+
+## GOST Relay
+
+You need an existing server with a Relay handler. Each node can share one GOST Relay outbound among multiple connections.
+
+- Enter a server address without a scheme or port, such as `relay.example.org` or `2001:db8::1`. Set the port separately. Enter a username and password if required.
+- Enable **WebSocket** and set the path for a WebSocket listener. The default path is `/ws`. You can override **Host** and enter extra headers, one per line. The adapter sets the upgrade headers automatically.
+- **TLS** enables encryption and certificate verification. For WSS enable both WebSocket and TLS. Set **SNI** when the server certificate uses a different name. Without TLS, the connection from the node to GOST is unencrypted.
+- Enable **MUX** for a multiplexed WebSocket listener and **UDP** if the server supports it. Disable WebSocket for regular Relay over TCP.
+
+The admin API supports `GET`, `PUT` and `DELETE` at `/api/v1/nodes/{id}/gost-relay` with an admin session. The password and additional headers are write-only. Re-enter or clear them when changing the destination, path or transport. To select the outbound, send `"outbound": "gost-relay"` in `PATCH /api/v1/inbounds/{id}`.

@@ -26,7 +26,8 @@ type DesiredState struct {
 	// SelfStealPort allows REALITY dest 127.0.0.1:<port> (the panel's own HTTPS).
 	SelfStealPort int `json:"self_steal_port,omitempty"`
 	// Warp is Cloudflare WARP as an outbound; nil: everything leaves directly.
-	Warp *Warp `json:"warp,omitempty"`
+	Warp      *Warp      `json:"warp,omitempty"`
+	GostRelay *GostRelay `json:"gost_relay,omitempty"`
 	// Relay is the hidden listener other nodes send their chosen traffic out through;
 	// Exits are the other nodes this one sends chosen inbounds through (a cascade).
 	Relay *Relay `json:"relay,omitempty"`
@@ -88,6 +89,9 @@ type Inbound struct {
 	Listen string          `json:"listen"`
 	Port   string          `json:"port"`             // "443" or a range "20000-20100"
 	Config json.RawMessage `json:"config,omitempty"` // proto.Template as JSON
+	// An older node must reject the listener instead of ignoring its exit
+	// and leaking traffic through DIRECT. Only Routed carries its template.
+	Routed *RoutedInbound `json:"routed,omitempty"`
 	// Preset and Settings are the format of Hikari ≤ 0.1.2; the node still reads them
 	// from a saved state, the panel no longer sends them.
 	Preset   string          `json:"preset,omitempty"`
@@ -233,6 +237,7 @@ type PortStatus struct {
 }
 
 type Health struct {
+	Outbounds []string         `json:"outbounds,omitempty"` // supported upstream types
 	Version   string           `json:"version"`
 	Core      string           `json:"core"`
 	Revision  int64            `json:"revision"`

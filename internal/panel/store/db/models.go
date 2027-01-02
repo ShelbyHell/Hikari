@@ -273,6 +273,12 @@ type Node struct {
 	SniByKey    int64
 }
 
+type NodeOutbound struct {
+	NodeID int64
+	Kind   string
+	Config string
+}
+
 type NodeRelay struct {
 	NodeID     int64
 	Port       string

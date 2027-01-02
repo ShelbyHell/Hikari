@@ -82,7 +82,7 @@ func routesOf(rt *nodeapi.SNIRouter, inbounds []nodeapi.Inbound) map[string]name
 	for _, in := range inbounds {
 		ports[in.Name] = in.Port
 		if rt.ByKey {
-			if k := realityKeyOf(in.Config); k != nil {
+			if k := realityKeyOf(in.TemplateJSON()); k != nil {
 				keys[in.Name] = k
 			}
 		}

@@ -250,6 +250,13 @@ func (s *Syncer) desiredPin(ctx context.Context) (st nodeapi.DesiredState, pin s
 			continue
 		}
 		ni := nodeapi.Inbound{Name: in.Name, Listen: in.Listen, Port: in.Port, Config: t.JSON()}
+		if nodeapi.IsUpstream(in.Outbound) {
+			if err := s.loadUpstream(ctx, &st, in.Outbound); err != nil {
+				return st, "", err
+			}
+			ni.Routed = &nodeapi.RoutedInbound{Outbound: in.Outbound, Config: ni.Config}
+			ni.Config = nil
+		}
 		if in.PoolID.Valid {
 			ni.Pool = strconv.FormatInt(in.PoolID.Int64, 10)
 		}
@@ -823,6 +830,7 @@ func stateKey(st nodeapi.DesiredState) string {
 		S  []nodeapi.Slot
 		T  *nodeapi.TLSFiles
 		P  int
+		G  *nodeapi.GostRelay
 		W  *nodeapi.Warp
 		R  *nodeapi.Relay
 		E  []nodeapi.Exit
@@ -833,7 +841,7 @@ func stateKey(st nodeapi.DesiredState) string {
 		H  *nodeapi.Shaping
 		D  *nodeapi.ExitDNS
 		V6 *bool
-	}{st.Inbounds, st.Slots, st.TLS, st.SelfStealPort, st.Warp, st.Relay, st.Exits, st.CascadeRules, st.RuleProviders, st.Torrent, st.Filters, st.Shaping, st.DNS, st.IPv6})
+	}{st.Inbounds, st.Slots, st.TLS, st.SelfStealPort, st.GostRelay, st.Warp, st.Relay, st.Exits, st.CascadeRules, st.RuleProviders, st.Torrent, st.Filters, st.Shaping, st.DNS, st.IPv6})
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }
@@ -1069,7 +1077,7 @@ func sniRouter(inbounds []nodeapi.Inbound, nodeDomain string) *nodeapi.SNIRouter
 	busy := false
 	origin := ""
 	for _, in := range inbounds {
-		t, err := proto.Parse(string(in.Config))
+		t, err := proto.Parse(string(in.TemplateJSON()))
 		if err != nil {
 			continue
 		}

@@ -39,6 +39,7 @@ func rules(st nodeapi.DesiredState, allowPrivate bool) []string {
 	r = append(r, egressRules(st.Filters)...)
 	r = append(r, cascadeRules(st)...)
 	r = append(r, exitRules(st)...)
+	r = append(r, upstreamRules(st)...)
 	r = append(r, warpRules(st)...)
 	if st.IPv6 != nil && !*st.IPv6 {
 		r = append(r, "IP-CIDR6,::/0,REJECT,no-resolve")
@@ -46,7 +47,7 @@ func rules(st nodeapi.DesiredState, allowPrivate bool) []string {
 	return append(r, "MATCH,DIRECT")
 }
 
-// outbounds are the proxies besides DIRECT: WARP and the other nodes used as exits.
+// outbounds are the proxies available to this node besides DIRECT.
 func outbounds(st nodeapi.DesiredState) ([]any, error) {
 	out := []any{}
 	if st.Warp != nil {
@@ -63,7 +64,7 @@ func outbounds(st nodeapi.DesiredState) ([]any, error) {
 		}
 		out = append(out, p)
 	}
-	return out, nil
+	return upstreamProxies(st, out)
 }
 
 // buildConfig renders the mihomo config as JSON, which mihomo's YAML parser accepts.
@@ -88,6 +89,10 @@ func buildConfig(st nodeapi.DesiredState, cert proto.Cert, allowPrivate bool) (r
 		listeners = append(listeners, l)
 	}
 	for _, in := range st.Inbounds {
+		if in.Routed != nil && (!safeRuleValue(in.Name) || upstreamName(st, in.Routed.Outbound) == "") {
+			rejected = append(rejected, nodeapi.ListenerStatus{Name: in.Name, Error: "outbound unavailable"})
+			continue
+		}
 		l, err := listenerFor(in, st.Slots, cert, proto.Options{SelfStealPort: st.SelfStealPort})
 		// Routed listeners accept only the loopback SNI router and trust its PROXY header.
 		if err == nil && st.Router != nil && st.Router.Routed(in.Name) {
@@ -183,8 +188,8 @@ func sharedListeners(st nodeapi.DesiredState) []string {
 // template reads the inbound's listener template; states saved by Hikari ≤ 0.1.2 carry
 // a preset with its settings instead.
 func template(in nodeapi.Inbound) (proto.Template, error) {
-	if len(in.Config) > 0 {
-		return proto.FromJSON(in.Config)
+	if in.Routed != nil || len(in.Config) > 0 {
+		return proto.FromJSON(in.TemplateJSON())
 	}
 	return proto.FromPreset(in.Preset, in.Settings)
 }

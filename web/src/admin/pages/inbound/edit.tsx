@@ -316,30 +316,28 @@ export function EditDrawer({ inbound, onClose }: { inbound: Inbound | null; onCl
               ) : null}
               <Field
                 label={t("inbounds.outbound")}
-                error={errors.exit_node_id}
+                error={errors.outbound ?? errors.exit_node_id}
                 hint={
-                  outbound === "node"
-                    ? t("inbounds.outboundNodeHint")
-                    : outbound === "warp" && warp.data && (!warp.data.configured || !warp.data.enabled)
-                      ? t("inbounds.outboundNoWarp")
-                      : outbound === "warp"
-                        ? t("inbounds.outboundWarpHint")
-                        : t("inbounds.outboundDirectHint")
+                  outbound === "gost-relay"
+                    ? t("outbounds.selectHint")
+                    : outbound === "node"
+                      ? t("inbounds.outboundNodeHint")
+                      : outbound === "warp" && warp.data && (!warp.data.configured || !warp.data.enabled)
+                        ? t("inbounds.outboundNoWarp")
+                        : outbound === "warp"
+                          ? t("inbounds.outboundWarpHint")
+                          : t("inbounds.outboundDirectHint")
                 }
               >
-                <Segmented
-                  label={t("inbounds.outbound")}
-                  value={outbound}
-                  onChange={(v) => {
-                    setOutbound(v);
-                    setErrors(({ exit_node_id: _, ...rest }) => rest);
-                  }}
-                  options={[
-                    { value: "direct", label: t("inbounds.outboundDirect") },
-                    { value: "warp", label: "WARP" },
-                    { value: "node", label: t("inbounds.outboundNode") },
-                  ]}
-                />
+                <select className="input" aria-label={t("inbounds.outbound")} value={outbound} onChange={(e) => {
+                  setOutbound(e.target.value as Inbound["outbound"]);
+                  setErrors(({ exit_node_id: _, outbound: _old, ...rest }) => rest);
+                }}>
+                  <option value="direct">{t("inbounds.outboundDirect")}</option>
+                  <option value="warp">WARP</option>
+                  <option value="node">{t("inbounds.outboundNode")}</option>
+                  <option value="gost-relay">GOST Relay</option>
+                </select>
                 {outbound === "node" ? (
                   <select
                     className="input mt-2 max-w-[320px]"

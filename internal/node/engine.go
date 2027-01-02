@@ -109,11 +109,12 @@ type Engine struct {
 // routesKey covers what the outbound side of the config depends on.
 func routesKey(st nodeapi.DesiredState, allowPrivate bool) string {
 	raw, _ := json.Marshal(struct {
+		G  *nodeapi.GostRelay
 		W  *nodeapi.Warp
 		E  []nodeapi.Exit
 		R  []string
 		RP []nodeapi.RuleProvider
-	}{st.Warp, st.Exits, rules(st, allowPrivate), st.RuleProviders})
+	}{st.GostRelay, st.Warp, st.Exits, rules(st, allowPrivate), st.RuleProviders})
 	return string(raw)
 }
 
@@ -457,7 +458,8 @@ func (e *Engine) Health() nodeapi.Health {
 		ls, rev = append(ls, sh.listeners...), sh.revision
 	}
 	h := nodeapi.Health{
-		Version: e.version, Core: "mihomo " + mihomoVersion(), Revision: rev, StartedAt: e.started,
+		Outbounds: supportedUpstreams(),
+		Version:   e.version, Core: "mihomo " + mihomoVersion(), Revision: rev, StartedAt: e.started,
 		Listeners: ls, Conns: e.Reg.ConnCount(), System: e.sys.last(), Update: e.UpdateStatus(), Host: e.host.get(), Time: time.Now(),
 	}
 	if r := e.routerStatus.Load(); r != nil {

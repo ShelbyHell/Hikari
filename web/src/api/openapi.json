@@ -2739,6 +2739,93 @@
         ],
         "type": "object"
       },
+      "GostOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "host": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "mux": {
+            "type": "boolean"
+          },
+          "path": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "port": {
+            "format": "int64",
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "server": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "sni": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "tls": {
+            "type": "boolean"
+          },
+          "udp": {
+            "type": "boolean"
+          },
+          "username": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "ws": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "server",
+          "port",
+          "ws",
+          "tls",
+          "mux",
+          "udp"
+        ],
+        "type": "object"
+      },
+      "GostRelayOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "has_headers": {
+            "type": "boolean"
+          },
+          "has_password": {
+            "type": "boolean"
+          },
+          "inbounds": {
+            "description": "Подключения, использующие этот выход",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/GostOptions"
+          },
+          "supported": {
+            "description": "Поддержка в текущей сборке ноды. Нет значения, пока нода не ответила.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "has_password",
+          "has_headers",
+          "configured",
+          "inbounds"
+        ],
+        "type": "object"
+      },
       "GrantInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -3104,11 +3191,12 @@
             "type": "string"
           },
           "outbound": {
-            "description": "Выход в интернет: напрямую с сервера, через WARP ноды или через другую ноду (каскад)",
+            "description": "Выход в интернет с этой ноды",
             "enum": [
               "direct",
               "warp",
-              "node"
+              "node",
+              "gost-relay"
             ],
             "type": "string"
           },
@@ -5576,11 +5664,12 @@
             "type": "string"
           },
           "outbound": {
-            "description": "Выход в интернет: напрямую, через WARP ноды или через другую ноду",
+            "description": "Выход в интернет. Сначала настройте выбранный выход на ноде.",
             "enum": [
               "direct",
               "warp",
-              "node"
+              "node",
+              "gost-relay"
             ],
             "type": "string"
           },
@@ -7047,6 +7136,69 @@
             "$ref": "#/components/schemas/SudokuV2Tuning"
           }
         },
+        "type": "object"
+      },
+      "PutGostRelayInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Дополнительные заголовки WebSocket. Пустой объект удаляет их. Значения не возвращаются.",
+            "type": "object"
+          },
+          "host": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "mux": {
+            "type": "boolean"
+          },
+          "password": {
+            "description": "Не указывайте, чтобы сохранить пароль. Пустая строка удаляет его.",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "port": {
+            "format": "int64",
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "server": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "sni": {
+            "maxLength": 253,
+            "type": "string"
+          },
+          "tls": {
+            "type": "boolean"
+          },
+          "udp": {
+            "type": "boolean"
+          },
+          "username": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "ws": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "server",
+          "port",
+          "ws",
+          "tls",
+          "mux",
+          "udp"
+        ],
         "type": "object"
       },
       "PutSubImageInputBody": {
@@ -14933,6 +15085,137 @@
         "tags": [
           "node"
         ]
+      }
+    },
+    "/api/v1/nodes/{id}/gost-relay": {
+      "delete": {
+        "operationId": "delete-node-gost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Удалить GOST Relay ноды",
+        "tags": [
+          "node"
+        ],
+        "x-session-only": true
+      },
+      "get": {
+        "operationId": "get-node-gost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GostRelayOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Настройки GOST Relay ноды",
+        "tags": [
+          "node"
+        ],
+        "x-session-only": true
+      },
+      "put": {
+        "operationId": "put-node-gost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutGostRelayInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GostRelayOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Настроить GOST Relay ноды",
+        "tags": [
+          "node"
+        ],
+        "x-session-only": true
       }
     },
     "/api/v1/nodes/{id}/history": {

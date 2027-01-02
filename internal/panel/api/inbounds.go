@@ -49,7 +49,7 @@ type InboundView struct {
 	AutoPort       bool           `json:"auto_port" doc:"Панель сама переносит подключение на другой порт, если его блокируют (и включено в настройках)"`
 	AutoSNI        bool           `json:"auto_sni" doc:"Панель сама меняет сайт маскировки REALITY, если он перестал подходить (и включено в настройках)"`
 	Auto           AutoView       `json:"auto"`
-	Outbound       string         `json:"outbound" enum:"direct,warp,node" doc:"Выход в интернет: напрямую с сервера, через WARP ноды или через другую ноду (каскад)"`
+	Outbound       string         `json:"outbound" enum:"direct,warp,node,gost-relay" doc:"Выход в интернет с этой ноды"`
 	ExitNodeID     *int64         `json:"exit_node_id,omitempty" doc:"Нода, через которую выходит трафик, если outbound=node"`
 	PoolID         *int64         `json:"pool_id,omitempty" doc:"Пул трафика, в который считается подключение; нет — основной трафик"`
 	Client         ClientEndpoint `json:"client" doc:"Куда подключаются клиенты, если не к ноде напрямую (mikan.client в шаблоне)"`
@@ -120,7 +120,7 @@ type patchInboundInput struct {
 		Client      *ClientEndpoint `json:"client,omitempty" doc:"Куда подключаются клиенты: адрес, порт и SNI прокси перед нодой; заменяет все три"`
 		AutoPort    *bool           `json:"auto_port,omitempty" doc:"Нельзя включить, пока у подключения свой адрес (listen)"`
 		AutoSNI     *bool           `json:"auto_sni,omitempty" doc:"Нельзя включить, пока у подключения свой адрес (listen)"`
-		Outbound    *string         `json:"outbound,omitempty" enum:"direct,warp,node" doc:"Выход в интернет: напрямую, через WARP ноды или через другую ноду"`
+		Outbound    *string         `json:"outbound,omitempty" enum:"direct,warp,node,gost-relay" doc:"Выход в интернет. Сначала настройте выбранный выход на ноде."`
 		ExitNodeID  *int64          `json:"exit_node_id,omitempty" minimum:"1" doc:"Для outbound=node: через какую ноду"`
 		PoolID      *int64          `json:"pool_id,omitempty" minimum:"0" doc:"Пул трафика; 0 — основной трафик"`
 		SNI443      *bool           `json:"sni443,omitempty" doc:"Поставить за SNI-роутер ноды на 443 (true) или вернуть на свой порт (false)"`
@@ -318,6 +318,21 @@ func (h *handlers) updateInbound(ctx context.Context, in *patchInboundInput) (*i
 		}
 		p.Client = &domain.ClientEndpoint{Server: c.Server, Port: c.Port, SNI: c.SNI}
 	}
+	if b.Outbound != nil && nodeapi.IsUpstream(*b.Outbound) {
+		if err := requireSession(ctx, "outbound"); err != nil {
+			return nil, err
+		}
+		cur, err := h.d.Store.Q.GetInbound(ctx, in.ID)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, huma.Error404NotFound("not_found")
+		}
+		if err != nil {
+			return nil, err
+		}
+		if supported := h.upstreamSupport(cur.NodeID, *b.Outbound); supported != nil && !*supported {
+			return nil, fieldErr("body.outbound", "outbound_unsupported")
+		}
+	}
 	prev, row, err := h.d.Inbounds.Update(ctx, in.ID, p)
 	if err != nil {
 		return nil, inboundError(err, b.Dest != nil)
@@ -373,6 +388,8 @@ func inboundError(err error, dest bool) error {
 		return huma.Error422UnprocessableEntity("auto_sni_listen", &huma.ErrorDetail{Location: "body.auto_sni", Message: "auto_sni_listen"})
 	case errors.Is(err, domain.ErrInboundChanged):
 		return huma.Error409Conflict("inbound_changed")
+	case errors.Is(err, domain.ErrMissingOutbound):
+		return fieldErr("body.outbound", "outbound_missing")
 	case errors.Is(err, domain.ErrUnknownPool):
 		return fieldErr("body.pool_id", "pool_not_found")
 	case errors.As(err, &name):

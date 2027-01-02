@@ -21,6 +21,7 @@ import { SpeedDrawer } from "./node-speed";
 import { Link } from "@tanstack/react-router";
 import { NodeStatus } from "./node-status";
 import { NodeTrafficDrawer } from "./node-traffic";
+import { UpstreamDrawer } from "./node-upstreams";
 import { WarpDrawer } from "./node-warp";
 
 type Node = Schemas["NodeInfo"];
@@ -44,6 +45,7 @@ export function NodesPage() {
   const [rekeying, setRekeying] = useState<Node | null>(null);
   const [removing, setRemoving] = useState<Node | null>(null);
   const [joined, setJoined] = useState<Joined | null>(null);
+  const [upstreamOf, setUpstreamOf] = useState<Node | null>(null);
   const [warpOf, setWarpOf] = useState<Node | null>(null);
   const [speedOf, setSpeedOf] = useState<Node | null>(null);
   const [trafficOf, setTrafficOf] = useState<Node | null>(null);
@@ -204,7 +206,7 @@ export function NodesPage() {
                 </p>
               ) : null}
               {list.map((n, idx) => (
-                <NodeCard key={n.id} n={n} idx={idx} total={list.length} ordering={ordering} sorting={order.isPending} moving={order.isPending && order.variables.moved === n.id} onMove={(by) => move(list, idx, by)} updating={update.isPending && update.variables === n.id} busy={update.isPending} onUpdate={() => setUpdateOf(n)} onEdit={() => setEditing(n)} onWarp={() => setWarpOf(n)} onSpeed={() => setSpeedOf(n)} onTraffic={() => setTrafficOf(n)} onCascade={() => setCascadeOf(n)} onCert={() => setCertOf(n)} onCheck={() => setCheckOf(n)} onRekey={() => setRekeying(n)} onRemove={() => setRemoving(n)} />
+                <NodeCard key={n.id} n={n} idx={idx} total={list.length} ordering={ordering} sorting={order.isPending} moving={order.isPending && order.variables.moved === n.id} onMove={(by) => move(list, idx, by)} updating={update.isPending && update.variables === n.id} busy={update.isPending} onUpdate={() => setUpdateOf(n)} onEdit={() => setEditing(n)} onUpstream={() => setUpstreamOf(n)} onWarp={() => setWarpOf(n)} onSpeed={() => setSpeedOf(n)} onTraffic={() => setTrafficOf(n)} onCascade={() => setCascadeOf(n)} onCert={() => setCertOf(n)} onCheck={() => setCheckOf(n)} onRekey={() => setRekeying(n)} onRemove={() => setRemoving(n)} />
               ))}
             </div>
           )
@@ -221,6 +223,7 @@ export function NodesPage() {
       <EditNodeDrawer node={editing} onClose={() => setEditing(null)} />
       <KeyDrawer joined={joined} onClose={() => setJoined(null)} actions={fixesFor(joinedNode, () => setJoined(null))} />
       <NodeCheckDrawer node={checkOf} onClose={() => setCheckOf(null)} actions={fixesFor(checkOf ?? undefined, () => setCheckOf(null))} />
+      <UpstreamDrawer node={upstreamOf} onClose={() => setUpstreamOf(null)} />
       <WarpDrawer node={warpOf ? { id: warpOf.id, name: nodeLabel(warpOf) } : null} onClose={() => setWarpOf(null)} />
       <SpeedDrawer node={speedOf ? { id: speedOf.id, name: nodeLabel(speedOf) } : null} onClose={() => setSpeedOf(null)} />
       <NodeTrafficDrawer node={trafficOf ? { id: trafficOf.id, name: nodeLabel(trafficOf) } : null} onClose={() => setTrafficOf(null)} />
@@ -270,6 +273,7 @@ function NodeCard({
   busy,
   onUpdate,
   onEdit,
+  onUpstream,
   onWarp,
   onSpeed,
   onTraffic,
@@ -296,6 +300,7 @@ function NodeCard({
   busy: boolean;
   onUpdate: () => void;
   onEdit: () => void;
+  onUpstream: () => void;
   onWarp: () => void;
   onSpeed: () => void;
   onTraffic: () => void;
@@ -435,6 +440,9 @@ function NodeCard({
               </Menu.Item>
               <Menu.Item className="menu-item" onSelect={onCheck}>
                 <Stethoscope size={16} aria-hidden /> {t("nodeCheck.button")}
+              </Menu.Item>
+              <Menu.Item className="menu-item" onSelect={onUpstream}>
+                <Waypoints size={16} aria-hidden /> {t("outbounds.title")}
               </Menu.Item>
               <Menu.Item className="menu-item" onSelect={onWarp}>
                 <Cloud size={16} aria-hidden /> WARP
