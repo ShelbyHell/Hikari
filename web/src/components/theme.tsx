@@ -1,7 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
-import { DARK_THEMES, isDarkTheme, LIGHT_THEMES, THEMES, type Theme } from "../lib/themes";
+import { DARK_THEMES, LIGHT_THEMES } from "../lib/themes";
 
 /*
  * The panel's theme, kept in this browser. The palettes themselves are in styles/themes.css;
@@ -9,10 +9,12 @@ import { DARK_THEMES, isDarkTheme, LIGHT_THEMES, THEMES, type Theme } from "../l
  * is in public/theme-boot.js, which applies the theme before the first paint.
  */
 
-const LIGHT = LIGHT_THEMES;
-const DARK = DARK_THEMES;
-/** What the admin picks: a theme, or the device's light or dark (Mikan or Midnight). */
-type ThemeChoice = Theme | "system";
+const LIGHT = ["hikari", "matcha", "dynamic", ...LIGHT_THEMES] as const;
+const DARK = ["hikari-night", "amoled", "dynamic-dark", ...DARK_THEMES] as const;
+const THEMES = [...LIGHT, ...DARK];
+type PanelTheme = (typeof THEMES)[number];
+/** What the admin picks: a theme, or the device's light or dark (Hikari in light or dark mode). */
+export type ThemeChoice = PanelTheme | "system";
 
 const KEY = "mikan-theme";
 
@@ -20,42 +22,60 @@ function valid(value: string | null): value is ThemeChoice {
   return value === "system" || (value !== null && (THEMES as readonly string[]).includes(value));
 }
 
-const isDark = (theme: Theme) => isDarkTheme(theme);
+const isDark = (theme: PanelTheme) => (DARK as readonly string[]).includes(theme);
+const dynamic = (theme: ThemeChoice) => theme === "dynamic" || theme === "dynamic-dark";
+const base = (theme: PanelTheme) => dynamic(theme) ? isDark(theme) ? "hikari-night" : "hikari" : theme;
+const HUE_KEY = "hikari.hue";
+function readHue() {
+  try {
+    const hue = window.localStorage.getItem(HUE_KEY);
+    if (hue && /^\d{1,3}$/.test(hue) && Number(hue) <= 359) return Number(hue);
+  } catch { /* private window */ }
+  return 292;
+}
+function updateHue(hue: number) {
+  document.documentElement.style.setProperty("--hikari-hue", String(hue));
+  try { localStorage.setItem(HUE_KEY, String(hue)); } catch { /* preview only */ }
+  apply(resolve(selection ?? getTheme()));
+}
 
 export function getTheme(): ThemeChoice {
-  if (typeof window === "undefined") return "mikan";
+  if (typeof window === "undefined") return "hikari";
   try {
     const value = window.localStorage.getItem(KEY);
-    return valid(value) ? value : "mikan";
+    return valid(value) ? value : "hikari";
   } catch {
-    return "mikan";
+    return "hikari";
   }
 }
 
 const darkQuery = () => window.matchMedia?.("(prefers-color-scheme: dark)");
 
-function resolve(choice: ThemeChoice): Theme {
+function resolve(choice: ThemeChoice): PanelTheme {
   if (choice !== "system") return choice;
-  return darkQuery()?.matches ? "midnight" : "mikan";
+  return darkQuery()?.matches ? "hikari-night" : "hikari";
 }
 
-function apply(theme: Theme) {
+function apply(theme: PanelTheme) {
   const root = document.documentElement;
-  root.dataset.theme = theme;
+  root.dataset.theme = base(theme);
+  if (dynamic(theme)) root.dataset.palette = "dynamic";
+  else delete root.dataset.palette;
   root.dataset.tone = isDark(theme) ? "dark" : "light";
   // The browser's own bars (Android, Safari) take the page's colour.
-  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#fbf1e8");
+  const bg = getComputedStyle(document.body).backgroundColor;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#f6f4fc");
 }
 
+let selection: ThemeChoice | undefined;
 let following: MediaQueryList | undefined;
 const onSchemeChange = () => {
-  if (getTheme() === "system") apply(resolve("system"));
+  if (selection === "system") apply(resolve("system"));
 };
 
 /** Applies a choice to the page and keeps it; "system" also follows the device from now on. */
 export function setTheme(choice: ThemeChoice, opts: { animate?: boolean; keep?: boolean } = {}) {
-  const next: ThemeChoice = valid(choice) ? choice : "mikan";
+  const next: ThemeChoice = valid(choice) ? choice : "hikari";
   // keep: false only shows it. Another tab's choice is applied without writing it back, so
   // two tabs of different versions never overwrite each other's theme.
   if (opts.keep !== false) {
@@ -65,6 +85,8 @@ export function setTheme(choice: ThemeChoice, opts: { animate?: boolean; keep?: 
       // Storage can be unavailable in private/restricted browser contexts.
     }
   }
+  selection = next;
+  window.dispatchEvent(new CustomEvent("hikari:theme", { detail: next }));
   const mq = darkQuery();
   if (next === "system" && mq && following !== mq) {
     mq.addEventListener("change", onSchemeChange);
@@ -78,6 +100,18 @@ export function setTheme(choice: ThemeChoice, opts: { animate?: boolean; keep?: 
   } else {
     apply(theme);
   }
+}
+
+// Keep the shell in sync even when no theme picker is open.
+export function initTheme() {
+  const load = () => {
+    document.documentElement.style.setProperty("--hikari-hue", String(readHue()));
+    setTheme(getTheme(), { keep: false });
+  };
+  load();
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === KEY || event.key === HUE_KEY) load();
+  });
 }
 
 type Option = { id: ThemeChoice; label: string };
@@ -127,7 +161,8 @@ export function ThemesToggle({ open, total, onToggle }: { open: boolean; total: 
 }
 
 export function ThemeCard() {
-  const [choice, set] = useState<ThemeChoice>(getTheme);
+  const [choice, set] = useState<ThemeChoice>(() => selection ?? getTheme());
+  const [hue, setHue] = useState(readHue);
   const [open, setOpen] = useState(false);
   const [rows, perRow] = useTilesPerRow();
   const refs = useRef(new Map<ThemeChoice, HTMLButtonElement>());
@@ -165,16 +200,13 @@ export function ThemeCard() {
     requestAnimationFrame(() => refs.current.get(to)?.focus());
   };
 
-  // Another tab may change the theme: follow it here too.
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== KEY) return;
-      const next = getTheme();
-      set(next);
-      setTheme(next, { keep: false });
+    const onTheme = (event: Event) => {
+      set((event as CustomEvent<ThemeChoice>).detail);
+      setHue(readHue());
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener("hikari:theme", onTheme);
+    return () => window.removeEventListener("hikari:theme", onTheme);
   }, []);
 
   return (
@@ -185,6 +217,16 @@ export function ThemeCard() {
           <div className="card-sub">{t("settings.themeSub")}</div>
         </div>
       </div>
+      {dynamic(choice) && (
+        <label className="hue-setting">
+          {t("material.accent")}
+          <input type="range" min="0" max="359" value={hue} onChange={(event) => {
+            const n = event.currentTarget.valueAsNumber;
+            setHue(n);
+            updateHue(n);
+          }} />
+        </label>
+      )}
       <div ref={rows} role="radiogroup" aria-label={t("settings.theme")} className="flex flex-col gap-4">
         {groups.map((g) => (
           <div key={g.label} role="group" aria-label={g.label}>
@@ -210,8 +252,8 @@ export function ThemeCard() {
                   >
                     {o.id === "system" ? (
                       <span className="theme-mock-split" aria-hidden>
-                        <Mock theme="mikan" />
-                        <Mock theme="midnight" />
+                        <Mock theme="hikari" />
+                        <Mock theme="hikari-night" />
                       </span>
                     ) : (
                       <Mock theme={o.id} />
@@ -233,8 +275,14 @@ export function ThemeCard() {
 }
 
 /** Every theme's name, in the admin's language. */
-export function themeNames(): Record<Theme, string> {
+export function themeNames(): Record<PanelTheme, string> {
   return {
+    hikari: "Hikari",
+    "hikari-night": t("material.night"),
+    matcha: "Matcha",
+    amoled: "AMOLED",
+    dynamic: t("material.dynamic"),
+    "dynamic-dark": t("material.dynamicDark"),
     mikan: t("settings.themeMikan"),
     ocean: t("settings.themeOcean"),
     sakura: t("settings.themeSakura"),
@@ -260,9 +308,9 @@ export function themeNames(): Record<Theme, string> {
 }
 
 /** A small panel drawn from a theme's own tokens: its backdrop, sidebar, a card, the accent. */
-export function Mock({ theme }: { theme: Theme }) {
+export function Mock({ theme }: { theme: PanelTheme }) {
   return (
-    <span className="theme-mock" data-theme={theme} data-tone={isDark(theme) ? "dark" : "light"} aria-hidden>
+    <span className="theme-mock" data-theme={base(theme)} data-palette={dynamic(theme) ? "dynamic" : undefined} data-tone={isDark(theme) ? "dark" : "light"} aria-hidden>
       <span className="tm-side">
         <i className="on" />
         <i />

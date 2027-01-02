@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { useEffect, useState } from "react";
-import logo from "../assets/logo.svg";
 
 /**
  * The backdrop behind the glass, "dawn": warm light from the left — amber, rose,
@@ -59,7 +58,13 @@ function useIdle(): boolean {
   return idle;
 }
 
-/** The painted mark on a transparent ground: it reads the same in every theme. */
-export function Logo({ size = 32 }: { size?: number }) {
-  return <img src={logo} width={size} height={size} alt="" aria-hidden decoding="async" draggable={false} className="shrink-0" />;
+/** Hikari's bar and H share the active theme with the surrounding controls. */
+export function Logo({ size = 34 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 40" width={size} height={size} className="hikari-mark shrink-0">
+      <rect width="40" height="40" rx="14" fill="var(--md-primary)" />
+      <path d="M13 11v16m14-16v16M13 19h14" fill="none" stroke="var(--md-on-primary)" strokeWidth="5" strokeLinecap="round" />
+      <rect x="15" y="31" width="10" height="2.5" rx="1.25" fill="var(--mark-line, #95efcf)" />
+    </svg>
+  );
 }

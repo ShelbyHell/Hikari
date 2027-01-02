@@ -1,0 +1,72 @@
+/* Shared Material controls use semantic colours so branded customer pages
+   and theme previews can resolve their own palettes. */
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 42px; padding-inline: 18px; border-radius: 32px; font-weight: 570;
+    white-space: nowrap; user-select: none; letter-spacing: -.012em;
+    transition: transform .26s var(--md-spring), border-radius .26s var(--md-spring), background .18s, color .18s, box-shadow .2s;
+  }
+  .btn:active:not(:disabled), .icon-btn:active:not(:disabled) { transform: scale(.96); border-radius: 12px; }
+  .btn:disabled, .icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--md-primary); color: var(--md-on-primary); }
+  .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--md-primary), var(--md-on-primary) 8%); box-shadow: var(--shadow-sm); }
+  .btn-glass { background: var(--md-high); color: var(--md-on-container); }
+  .btn-glass:hover:not(:disabled) { background: var(--md-container); }
+  .btn-ghost { color: var(--md-primary); }
+  .btn-ghost:hover:not(:disabled) { background: var(--hover); }
+  .btn.danger { color: var(--berry-600); }
+  .btn.danger:hover:not(:disabled) { background: var(--berry-50); }
+  .btn-danger-solid { background: var(--berry-600); color: var(--on-danger); }
+  .btn-danger-solid:hover:not(:disabled) { background: color-mix(in srgb, var(--berry-600), var(--ink-900) 12%); }
+  .btn-sm { height: 34px; padding-inline: 13px; font-size: 13px; }
+  .btn-block { width: 100%; }
+  .icon-btn {
+    display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+    color: var(--ink-600); transition: background .2s, border-radius .24s var(--md-spring), transform .22s;
+  }
+  .icon-btn:hover:not(:disabled) { background: var(--md-high); color: var(--md-primary); }
+  .link-btn { color: var(--md-primary); font-weight: 570; }
+  .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .spin { animation: spin .8s linear infinite; }
+  .btn .spin { animation: shape-load 1.8s ease-in-out infinite; fill: currentColor; background: currentColor; }
+  .btn .spin path, .btn .spin circle { visibility: hidden; }
+  @keyframes shape-load {
+    0% { transform: rotate(0); border-radius: 50% 15% 50% 50%; }
+    33% { transform: rotate(120deg); border-radius: 25%; }
+    67% { transform: rotate(240deg); border-radius: 55% 10% 55% 10%; }
+    100% { transform: rotate(360deg); border-radius: 50% 15% 50% 50%; }
+  }
+  .switch {
+    position: relative; width: 48px; height: 28px; border-radius: 20px; flex: none;
+    background: var(--ink-100); box-shadow: inset 0 0 0 2px var(--ink-400); transition: background .2s, box-shadow .2s;
+  }
+  .switch[data-state="checked"] { background: var(--md-primary); box-shadow: none; }
+  .switch .thumb {
+    position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink-500); transform: scale(.72);
+    transition: transform .32s var(--md-spring), background .15s, box-shadow .15s;
+  }
+  .switch[data-state="checked"] .thumb { transform: translateX(20px); background: var(--md-on-primary); }
+  .switch:active .thumb { box-shadow: 0 0 0 6px var(--ring); }
+  .hue-setting { display: grid; gap: 10px; padding: 16px; background: var(--md-low); border-radius: 20px; margin-bottom: 18px; }
+  .hue-setting input {
+    appearance: none; height: 20px; border-radius: 16px; cursor: ew-resize; accent-color: var(--md-primary);
+    background: linear-gradient(90deg in oklch longer hue, oklch(75% .16 0), oklch(75% .16 359));
+  }
+  .hue-setting input::-webkit-slider-thumb { appearance: none; width: 24px; height: 30px; background: var(--md-primary); border: 3px solid var(--md-surface); border-radius: 12px; box-shadow: var(--shadow-sm); }
+  .hue-setting input::-moz-range-thumb { width: 20px; height: 26px; background: var(--md-primary); border: 3px solid var(--md-surface); border-radius: 12px; }
+}
+[data-tone="dark"] { --mark-line: #286769; }
+@media (max-width: 640px) {
+  .drawer, .drawer.wide {
+    inset: auto 0 0; width: 100%; max-height: calc(100dvh - max(16px, env(safe-area-inset-top)));
+    padding-bottom: env(safe-area-inset-bottom); border-radius: 28px 28px 0 0;
+  }
+  .drawer::before { content: ""; width: 34px; height: 4px; margin: 10px auto 0; flex: none; border-radius: 4px; background: var(--ink-300); }
+  .drawer .dr-head { padding: 12px 16px; }
+  .drawer .dr-body { padding-inline: 16px; }
+  .drawer .dr-foot { flex-wrap: wrap; padding: 12px 16px; }
+  .drawer .dr-title h2 { white-space: normal; overflow-wrap: anywhere; font-size: 20px; line-height: 25px; }
+  .field input, .field select, .field textarea { font-size: 16px; }
+}

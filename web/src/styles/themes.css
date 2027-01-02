@@ -1,6 +1,5 @@
 /*
- * The panel's colour themes. A theme is a whole palette, not an accent: the page and its
- * backdrop, the glass, the inks, the accent ramp and, on a dark theme, the status colours.
+ * Shared palettes. Older backdrop tokens remain available for subscriber branding.
  *
  * Three layers, in this order, every selector one attribute so the later one wins:
  *  1. the light base (:root and [data-tone="light"]): Mikan, every token;
@@ -17,7 +16,7 @@
 
 :root, [data-tone="light"] {
   color-scheme: light;
-  --font-display-stack: "Unbounded Variable", "Onest Variable", system-ui, sans-serif;
+  --font-display-stack: "Onest Variable", system-ui, sans-serif;
   --font-ui-stack: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono-stack: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
@@ -53,7 +52,7 @@
   --shadow-sm: 0 1px 2px rgba(22, 26, 36, 0.05);
   --shadow-md: 0 1px 2px rgba(22, 26, 36, 0.04), 0 12px 32px -14px rgba(22, 26, 36, 0.16);
   --shadow-lg: 0 2px 8px rgba(22, 26, 36, 0.06), 0 32px 64px -24px rgba(22, 26, 36, 0.28);
-  --r-md: 12px; --r-lg: 20px; --r-xl: 24px;
+  --r-md: 14px; --r-lg: 26px; --r-xl: 30px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.3, 1.3, 0.6, 1);
 
@@ -590,3 +589,79 @@
 [data-tone="dark"] .btn-primary:disabled { opacity: 1; background: var(--ink-100); color: var(--ink-400); box-shadow: none; }
 /* Pastel avatars with light initials: the colour moves to the letter, the circle gets a tint of it. */
 [data-tone="dark"] .avatar { background: color-mix(in srgb, var(--av, #ede7e1) 20%, var(--surface-solid)); color: var(--av, #ede7e1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--av, #ede7e1) 25%, transparent); }
+
+/* Additional local admin palettes. They never change a customer's page settings. */
+[data-theme="hikari"] {
+  --bg: #f6f4fc;
+  --ink-900: #211d30; --ink-800: #302b3f; --ink-700: #443e56; --ink-600: #58536a;
+  --ink-500: #69647b; --ink-400: #827c93; --ink-300: #afa9c2; --ink-200: #d5d0e2;
+  --ink-100: #ece9f5; --ink-50: #f6f4fb;
+  --fill: #6842cc; --fill-hover: #5734b6; --on-fill: #fff;
+  --mikan-50: #f3efff; --mikan-100: #e6deff; --mikan-200: #d3c3ff; --mikan-400: #a886ff;
+  --mikan-500: #8157e7; --mikan-600: #734de0; --mikan-700: #6842cc;
+  --lagoon-500: #159f94; --lagoon-50: #d8f7ef; --lagoon-600: #08695d;
+  --leaf-50: #d7f6e5; --leaf-500: #299e71; --leaf-700: #116846;
+  --hairline: #e7e3ee; --hover: #5f399b0e; --glow-opacity: 0;
+}
+
+[data-theme="matcha"] {
+  --bg: #eff5e6; --fill: #45652a; --on-fill: #ffffff; --fill-hover: #344f1a;
+  --mikan-50: #eff6dc; --mikan-100: #d5ecbb; --mikan-200: #bdd898; --mikan-400: #93bf61;
+  --mikan-500: #74a444; --mikan-600: #557f2c; --mikan-700: #45652a; --glow-opacity: 0;
+}
+
+[data-theme="hikari-night"] {
+  --bg: #14121c; --ink-900: #f4efff; --ink-800: #e7e2f4; --ink-700: #d2cbdf;
+  --ink-600: #c2bcd2; --ink-500: #aba6bc; --ink-400: #928ca5; --ink-300: #756f87;
+  --ink-200: #4d475c; --ink-100: #383348; --ink-50: #2c2839;
+  --mikan-50: #34284d; --mikan-100: #47376b; --mikan-200: #604793; --mikan-400: #997cdb;
+  --mikan-500: #ad91ff; --mikan-600: #b69bff; --mikan-700: #cbb7ff;
+  --fill: #cbb7ff; --on-fill: #30165e; --fill-hover: #ddcfff;
+  --surface-solid: #211e2c; --raised: #332f41; --glow-opacity: 0;
+  --lagoon-500: #4ed4c2;
+}
+
+[data-theme="amoled"] {
+  --bg: #000000; --ink-900: #faf8ff; --ink-800: #e8e5ef; --ink-700: #d1cddd;
+  --ink-600: #c4bfcf; --ink-500: #aca8b8; --ink-400: #928e9f; --ink-300: #706c7a;
+  --ink-200: #393640; --ink-100: #27252b; --ink-50: #1a181e;
+  --mikan-50: #2e2445; --mikan-100: #3b2e56; --mikan-200: #504073; --mikan-400: #9d86cf;
+  --mikan-500: #aa8aff; --mikan-600: #ba9fff; --mikan-700: #d4c2ff;
+  --fill: #d4c2ff; --on-fill: #1c1036; --fill-hover: #ede5ff;
+  --surface-solid: #101013; --raised: #242228; --glow-opacity: 0;
+}
+
+/* Keep accent lightness bounded as hue changes. The slider controls the hue of
+   both modes and the neutral tones follow at lower chroma. */
+[data-palette="dynamic"] {
+  --h: var(--hikari-hue, 292);
+  --bg: oklch(96.8% .014 var(--h));
+  --ink-900: oklch(23% .035 var(--h)); --ink-700: oklch(39% .035 var(--h));
+  --mikan-50: oklch(96% .026 var(--h)); --mikan-100: oklch(91% .05 var(--h));
+  --mikan-200: oklch(84% .08 var(--h)); --mikan-400: oklch(69% .14 var(--h));
+  --mikan-500: oklch(58% .175 var(--h)); --mikan-600: oklch(52% .17 var(--h));
+  --mikan-700: oklch(46% .16 var(--h)); --fill: var(--mikan-700);
+  --fill-hover: color-mix(in srgb, var(--fill), var(--on-fill) 9%);
+}
+[data-palette="dynamic"][data-tone="dark"] {
+  --bg: oklch(17% .017 var(--h)); --surface-solid: oklch(24% .022 var(--h));
+  --ink-900: oklch(97% .014 var(--h)); --ink-700: oklch(87% .034 var(--h));
+  --mikan-50: oklch(28% .047 var(--h)); --mikan-100: oklch(35% .063 var(--h));
+  --mikan-200: oklch(44% .09 var(--h)); --mikan-400: oklch(65% .13 var(--h));
+  --mikan-500: oklch(73% .145 var(--h)); --mikan-600: oklch(80% .13 var(--h));
+  --mikan-700: oklch(84% .12 var(--h)); --on-fill: oklch(23% .05 var(--h));
+}
+
+/* Semantic roles are recomputed on every theme preview as well as on the root. */
+:root, [data-tone] {
+  --md-primary: var(--mikan-700);
+  --md-on-primary: #fff;
+  --md-container: var(--mikan-100);
+  --md-on-container: color-mix(in srgb, var(--ink-900), var(--md-primary) 42%);
+  --md-surface: var(--surface-solid);
+  --md-low: color-mix(in srgb, var(--md-surface), var(--md-primary) 5%);
+  --md-high: color-mix(in srgb, var(--md-surface), var(--md-primary) 10%);
+  --md-outline: color-mix(in srgb, var(--ink-500) 40%, var(--md-surface));
+  --md-spring: linear(0, .08 5%, .49 18%, .85 32%, 1.013 48%, 1.038 57%, 1.01 80%, 1);
+}
+[data-tone="dark"] { --md-on-primary: #18151d; }

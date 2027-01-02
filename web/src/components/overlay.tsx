@@ -5,7 +5,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { t } from "../i18n";
 import { Button, Field } from "./ui";
 
-/** Side sheet on desktop, full-height sheet on phones. Title is required for screen readers. */
+/** Side sheet on desktop, bottom sheet on phones. Title is required for screen readers. */
 export function Drawer({
   open,
   onOpenChange,
@@ -30,6 +30,8 @@ export function Drawer({
   wide?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const bottom = window.matchMedia("(max-width: 640px)").matches;
+  const hidden = reduce ? { opacity: 0 } : bottom ? { y: "105%" } : { x: "110%" };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
@@ -41,10 +43,10 @@ export function Drawer({
             <Dialog.Content asChild forceMount aria-describedby={undefined} onEscapeKeyDown={keepOpenForLocalEscape}>
               <motion.aside
                 className={wide ? "drawer wide glass-strong" : "drawer glass-strong"}
-                initial={reduce ? { opacity: 0 } : { x: "110%" }}
-                animate={reduce ? { opacity: 1 } : { x: 0 }}
-                exit={reduce ? { opacity: 0 } : { x: "110%" }}
-                transition={{ type: "spring", stiffness: 380, damping: 40 }}
+                initial={hidden}
+                animate={reduce ? { opacity: 1 } : { x: 0, y: 0 }}
+                exit={hidden}
+                transition={{ type: "spring", stiffness: 370, damping: 34 }}
               >
                 <header className="dr-head">
                   {lead}

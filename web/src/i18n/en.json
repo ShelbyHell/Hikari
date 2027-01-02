@@ -49,6 +49,24 @@
     "addons": "Addons",
     "payments": "Payments"
   },
+  "material": {
+    "night": "Hikari Night",
+    "dynamic": "Custom color",
+    "dynamicDark": "Custom color · dark",
+    "accent": "Palette hue",
+    "search": "Search users and pages",
+    "goTo": "Go to page",
+    "searchUser": "Search users",
+    "searchHint": "Open search",
+    "appearance": "Appearance",
+    "resources": "Server resources",
+    "network": "Network speed",
+    "protocols": "Protocol status",
+    "profile": "Administrator profile",
+    "refresh": "Refresh data",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
   "shell": {
     "update": "{v} is out",
     "updateHint": "Update in the settings",
@@ -1531,7 +1549,7 @@
     "serviceSub": "Name, server address and support",
     "theme": "Theme",
     "themeSub": "The panel color scheme is saved in this browser.",
-    "themeMikan": "Hikari",
+    "themeMikan": "Mikan",
     "themeMidnight": "Midnight",
     "themeOcean": "Ocean",
     "themeSakura": "Sakura",
