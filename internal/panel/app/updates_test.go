@@ -119,7 +119,7 @@ func TestUpdatesGoals(t *testing.T) {
 		o.DataDir = t.TempDir()
 		o.Releases = func(context.Context, updates.Query) (updates.Found, error) {
 			return updates.Found{Manifest: release.Manifest{Version: "0.0.1", Published: time.Unix(1_800_000_000, 0), Image: "ghcr.io/shelbyhell/hikari", Digest: "sha256:" + strings.Repeat("a", 64)},
-				Goals: release.Goals{Donate: "https://web.tribute.tg/d/REA", Items: []release.Goal{{ID: "utm", Title: map[string]string{"ru": "Метки"}, Target: 150, Raised: 40, Currency: "USD", Status: release.GoalOpen}}}}, nil
+				Goals: release.Goals{Donate: "https://t.me/tribute/app?startapp=dhSW", Items: []release.Goal{{ID: "utm", Title: map[string]string{"ru": "Метки"}, Target: 150, Raised: 40, Currency: "USD", Status: release.GoalOpen}}}}, nil
 		}
 	})
 	if resp, _ := h.login(password, ""); resp.StatusCode != http.StatusOK {
@@ -146,7 +146,7 @@ func TestUpdatesGoals(t *testing.T) {
 	if v := read(h.do(http.MethodGet, api, nil, nil)); v.Goals == nil || len(v.Goals) != 0 || !v.ShowGoals {
 		t.Fatalf("before a check: %+v", v)
 	}
-	if v := read(h.do(http.MethodPost, api+"/check", nil, csrf)); len(v.Goals) != 1 || v.Goals[0].Raised != 40 || v.Donate != "https://web.tribute.tg/d/REA" {
+	if v := read(h.do(http.MethodPost, api+"/check", nil, csrf)); len(v.Goals) != 1 || v.Goals[0].Raised != 40 || v.Donate != "https://t.me/tribute/app?startapp=dhSW" {
 		t.Fatalf("after a check: %+v", v)
 	}
 	if v := read(h.do(http.MethodPatch, api, map[string]any{"show_goals": false}, csrf)); v.ShowGoals {

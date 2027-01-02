@@ -6,7 +6,7 @@ export const links = {
 	releases: 'https://github.com/ShelbyHell/Hikari/releases',
 	issues: 'https://github.com/ShelbyHell/Hikari/issues',
 	license: 'https://github.com/ShelbyHell/Hikari/blob/main/LICENSE',
-	sponsor: 'https://web.tribute.tg/d/REA',
+	sponsor: 'https://t.me/tribute/app?startapp=dhSW',
 	mihomo: 'https://github.com/MetaCubeX/mihomo',
 };
 

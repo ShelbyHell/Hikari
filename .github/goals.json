@@ -1,5 +1,5 @@
 {
-  "donate": "https://web.tribute.tg/d/REA",
+  "donate": "https://t.me/tribute/app?startapp=dhSW",
   "items": [
     {
       "id": "panel-move",
@@ -8,7 +8,7 @@
         "ru": "Сейчас на новом сервере можно восстановить панель из резервной копии. Цель — перенести клиентов, тарифы, ноды и настройки одной командой, сохранив ссылки подписок.",
         "en": "You can already restore a backup on a new server. The goal is to move clients, plans, nodes and settings in one command while keeping subscription links working."
       },
-      "target": 100, "raised": 21, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6qS"
+      "target": 100, "raised": 21, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "utm",
@@ -17,7 +17,7 @@
         "ru": "Ссылки на бота с меткой кампании и статистика: сколько людей пришло, купило и продлило по каждой рекламе.",
         "en": "Bot links tagged by campaign, with stats: how many came, bought and renewed from each ad."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6qW"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "grace-access",
@@ -26,7 +26,7 @@
         "ru": "После окончания подписки клиент ещё сутки может открыть Telegram через один сервер, чтобы продлить её в боте.",
         "en": "After the subscription ends, a client keeps Telegram on one server for a day to renew it in the bot."
       },
-      "target": 50, "raised": 4, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6qX"
+      "target": 50, "raised": 4, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "node-clients",
@@ -35,7 +35,7 @@
         "ru": "Панель уже показывает число активных пользователей по протоколам. На каждой ноде нужен список клиентов со временем последнего подключения и расходом трафика. В карточке клиента нужна разбивка трафика по нодам.",
         "en": "Each node already shows active user counts by protocol. The next step is to list clients with their last connection time and traffic on each node, and show traffic by node in each client’s profile."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r1"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "inbound-copy",
@@ -44,7 +44,7 @@
         "ru": "С версии 0.5.1.5-rc.2 можно копировать подключения между нодами. Осталось добавить копирование на той же ноде, чтобы создать ещё одно подключение с другим портом или SNI.",
         "en": "Version 0.5.1.5-rc.2 added copying between nodes. We plan to let you copy a connection on the same node and change its port or SNI."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r0"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "pay-demo",
@@ -53,7 +53,7 @@
         "ru": "Платёжные системы при подключении проверяют, как в боте устроены тарифы и оплата. Демо-режим показывает тарифы, цены и порядок оплаты заранее, а кнопка оплаты честно пишет, что оплата скоро заработает.",
         "en": "Payment systems check how plans and payment work in the bot before they connect it. The demo mode shows the plans, prices and payment steps in advance, and the pay button says plainly that payment is coming soon."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r3"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "ai-key",
@@ -62,7 +62,7 @@
         "ru": "В панели уже есть API-ключи для чтения. Планируем добавить отдельные права для ИИ-агентов с ограничениями на изменение и удаление данных, а также MCP-сервер для подключения ChatGPT и других агентов.",
         "en": "Read-only API keys are already available. The goal is to add permissions for AI agents that restrict changes and deletions, along with an MCP server for ChatGPT and other agents."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r4"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "support-tickets",
@@ -71,7 +71,7 @@
         "ru": "Клиент пишет в поддержку прямо в Mini App или в боте, а вы отвечаете из админки: переписка по тикетам, статусы и уведомления.",
         "en": "A client writes to support right in the Mini App or the bot, and you answer from the admin panel: conversations by ticket, statuses and notifications."
       },
-      "target": 200, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rS"
+      "target": 200, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "referrals",
@@ -80,7 +80,7 @@
         "ru": "Личная ссылка у каждого клиента: за приглашённых друзей, которые купили подписку, он получает бонусные дни.",
         "en": "A personal link for every client: they get bonus days for each invited friend who buys a subscription."
       },
-      "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rT"
+      "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "gift-subs",
@@ -89,7 +89,7 @@
         "ru": "Оплатить доступ другому человеку в боте или Mini App и отправить ему ссылку-подарок, которую он активирует у себя.",
         "en": "Pay for someone else's access in the bot or the Mini App and send them a gift link they activate on their own account."
       },
-      "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rU"
+      "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "status-page",
@@ -98,7 +98,7 @@
         "ru": "С версии 0.5.1.5-rc.3 на странице /status видно, какие ноды доступны сейчас. Историю доступности видит администратор. Хотим показывать клиентам процент доступности каждой публичной ноды за последние дни.",
         "en": "The public /status page has shown which nodes are online since 0.5.1.5-rc.3. Admins can already view uptime history. We plan to show clients each public node’s uptime percentage over the past few days."
       },
-      "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rV"
+      "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "email",
@@ -107,7 +107,7 @@
         "ru": "Письма клиентам о сроке и трафике, о продлении и рассылки, как в боте, для тех, кто не пользуется Telegram.",
         "en": "E-mails to clients about the term and traffic, renewals and broadcasts, as in the bot, for those who do not use Telegram."
       },
-      "target": 150, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rW"
+      "target": 150, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "awg",
@@ -116,7 +116,7 @@
         "ru": "AmneziaWG (AWG) как протокол на нодах: WireGuard с маскировкой от блокировок, ключи создаются сами, как у остальных протоколов.",
         "en": "AmneziaWG (AWG) as a protocol on the nodes: WireGuard disguised against blocking, with keys made automatically like for the other protocols."
       },
-      "target": 200, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rX"
+      "target": 200, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "vk-turn",
@@ -125,7 +125,7 @@
         "ru": "Подключение через TURN-серверы звонков VK: трафик выглядит как обычный звонок и проходит там, где режут всё остальное.",
         "en": "A connection through the TURN servers of VK calls: the traffic looks like an ordinary call and gets through where everything else is cut."
       },
-      "target": 200, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rY"
+      "target": 200, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "cascade-routes",
@@ -134,7 +134,7 @@
         "ru": "В панели можно собрать цепочку нод и проверить задержку на каждом переходе. Цель — сохранять несколько маршрутов и переключаться между ними одной кнопкой без перенастройки протоколов.",
         "en": "You can already set up a chain of nodes and see the latency between hops. The next step is to save multiple routes and switch between them in one click without reconfiguring protocols."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rZ"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "auto-renew",
@@ -143,7 +143,7 @@
         "ru": "Подписка продлевается сама: клиент один раз соглашается на автоплатёж, и в день окончания с карты (ЮKassa) или Stars (подписка Telegram) списывается оплата за следующий срок. Отключить можно в боте и Mini App.",
         "en": "The subscription renews itself: the client agrees to autopay once, and on the last day the next term is charged to the card (YooKassa) or in Stars (a Telegram subscription). It can be turned off in the bot and the Mini App."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6ta"
+      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "franchise",
@@ -152,7 +152,7 @@
         "ru": "Дайте партнёру свою витрину на ваших серверах: его бот, бренд, тарифы и цены, а вы видите его продажи и получаете свою долю с каждой оплаты.",
         "en": "Give a partner a shop of their own on your servers: their bot, brand, plans and prices, while you see their sales and take your share of every payment."
       },
-      "target": 150, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6tb"
+      "target": 150, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "external-subs",
@@ -161,7 +161,7 @@
         "ru": "Добавить чужую подписку по ссылке: панель сама подтягивает её серверы, обновляет их и раздаёт клиентам под вашим названием. Для перепродажи.",
         "en": "Add someone else's subscription by link: the panel pulls its servers, keeps them updated and hands them to your clients under your name. For resellers."
       },
-      "target": 300, "raised": 300, "currency": "USD", "status": "done", "version": "0.5.1.1", "url": "https://t.me/tribute/app?startapp=g6qT"
+      "target": 300, "raised": 300, "currency": "USD", "status": "done", "version": "0.5.1.1", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "admin-bot",
@@ -170,7 +170,7 @@
         "ru": "Команда /admin в боте: клиенты, подписки, устройства и ноды прямо из Telegram, без входа в панель.",
         "en": "An /admin command in the bot: clients, subscriptions, devices and nodes right from Telegram, without opening the panel."
       },
-      "target": 200, "raised": 200, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.5", "url": "https://t.me/tribute/app?startapp=g6qU"
+      "target": 200, "raised": 200, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.5", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "device-addon",
@@ -179,7 +179,7 @@
         "ru": "В боте и Mini App можно купить ещё одно место для устройства. Срок подписки и лимит трафика сохраняются.",
         "en": "Subscribers can buy an extra device slot in the bot and Mini App. The subscription end date and traffic allowance stay the same."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.9", "url": "https://t.me/tribute/app?startapp=g6qV"
+      "target": 50, "raised": 0, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.9", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "sub-domain",
@@ -188,7 +188,7 @@
         "ru": "Отдельный домен или поддомен для ссылок подписки, отдельно от панели и серверов. Ссылки не меняются при переезде панели.",
         "en": "A separate domain or subdomain for subscription links, apart from the panel and the servers. Links stay the same when the panel moves."
       },
-      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.4", "url": "https://t.me/tribute/app?startapp=g6qY"
+      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.4", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "inbound-order",
@@ -197,7 +197,7 @@
         "ru": "В разделе «Протоколы» можно перетаскивать подключения разных нод или менять их порядок стрелками. Внешние подписки остаются в конце списка.",
         "en": "Under Protocols, you can drag connections from different nodes into the order you want or use the arrows. External subscriptions stay at the end of the list."
       },
-      "target": 50, "raised": 0, "currency": "USD", "status": "done", "version": "0.5.1.5-rc.2", "url": "https://t.me/tribute/app?startapp=g6r2"
+      "target": 50, "raised": 0, "currency": "USD", "status": "done", "version": "0.5.1.5-rc.2", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "xray-auto",
@@ -206,7 +206,7 @@
         "ru": "Группа автовыбора со своим названием, как в Clash-приложениях, и для Happ, v2RayTun и других приложений на Xray: приложение само держит самый быстрый рабочий сервер.",
         "en": "An auto choice group with your own name, as in Clash apps, for Happ, v2RayTun and other Xray apps too: the app keeps the fastest working server by itself."
       },
-      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.7", "url": "https://t.me/tribute/app?startapp=g6s0"
+      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.7", "url": "https://t.me/tribute/app?startapp=dhSW"
     },
     {
       "id": "vless-tls",
@@ -215,7 +215,7 @@
         "ru": "Протокол VLESS с обычным TLS и настоящим сертификатом домена вашей панели, как у обычного сайта. Ещё один вариант подключения рядом с REALITY.",
         "en": "VLESS with plain TLS and the real certificate of your panel domain, like any website. One more way to connect next to REALITY."
       },
-      "target": 10, "raised": 10, "currency": "USD", "status": "done", "version": "0.5.0.3", "url": "https://t.me/tribute/app?startapp=g6qZ"
+      "target": 10, "raised": 10, "currency": "USD", "status": "done", "version": "0.5.0.3", "url": "https://t.me/tribute/app?startapp=dhSW"
     }
   ]
 }

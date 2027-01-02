@@ -164,7 +164,7 @@ func TestGoalsIntoIndex(t *testing.T) {
 	if err := makeIndex([]string{"-version", "0.5.0.1", "-from", "0.4.5", "-seed", "-out", first}); err != nil {
 		t.Fatal(err)
 	}
-	goals := f.write("goals.json", `{"donate": "https://web.tribute.tg/d/REA", "items": [
+	goals := f.write("goals.json", `{"donate": "https://t.me/tribute/app?startapp=dhSW", "items": [
 		{"id": "device-addon", "title": {"ru": "Продажа +1 устройства", "en": "Selling +1 device"}, "target": 150, "raised": 40, "currency": "USD", "status": "open"},
 		{"id": "singbox", "title": {"en": "sing-box profiles"}, "target": 100, "raised": 100, "currency": "USD", "status": "done", "version": "0.5.0.3"}]}`)
 	withGoals := filepath.Join(f.dir, "goals")
@@ -172,7 +172,7 @@ func TestGoalsIntoIndex(t *testing.T) {
 		t.Fatal(err)
 	}
 	ix := f.readIndex(withGoals)
-	if len(ix.Goals.Items) != 2 || ix.Goals.Items[0].Raised != 40 || ix.Goals.Items[1].Version != "0.5.0.3" || ix.Goals.Donate != "https://web.tribute.tg/d/REA" {
+	if len(ix.Goals.Items) != 2 || ix.Goals.Items[0].Raised != 40 || ix.Goals.Items[1].Version != "0.5.0.3" || ix.Goals.Donate != "https://t.me/tribute/app?startapp=dhSW" {
 		t.Fatalf("goals: %+v", ix.Goals)
 	}
 	if got := versions(ix); got != "0.4.5/stable/0.4.0 0.5.0.0/stable/0.4.5 0.5.0.1/stable/0.4.5" {

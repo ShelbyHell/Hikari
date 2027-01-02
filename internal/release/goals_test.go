@@ -6,7 +6,7 @@ import "testing"
 // with goals it cannot read at all, still gives its releases.
 func TestIndexGoalsLenient(t *testing.T) {
 	ix, err := DecodeIndex([]byte(`{"schema":1,"releases":[{"version":"0.5.0.1","channel":"stable","manifest":"https://x/m.json","from":"0.4.5"}],
-		"goals":{"donate":"https://web.tribute.tg/d/REA","items":[
+		"goals":{"donate":"https://t.me/tribute/app?startapp=dhSW","items":[
 			{"id":"ok","title":{"ru":"Цель"},"target":100,"raised":10,"currency":"USD","status":"open"},
 			{"id":"ok","title":{"ru":"Дубль"},"target":100,"currency":"USD","status":"open"},
 			{"id":"bad status","title":{"ru":"x"},"target":100,"currency":"USD","status":"maybe"},
