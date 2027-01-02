@@ -3,6 +3,22 @@
 Each release has a section in English and in Russian; the release workflow puts them in
 the signed manifest, and the panel shows the one in its language.
 
+## 0.5.1.5-rc.5
+### en
+- **Material 3 Expressive** brings a new look to the admin panel, from sign-in and two-factor verification to plans, payments, addons and settings. On phones, the main sections are in the bottom bar and forms open from the bottom of the screen.
+- **Quick search** opens with Ctrl+K or ⌘K. Type a client name or a section title, then use the arrow keys and Enter to open a result.
+- **Appearance** is available on the sign-in screen and in the top bar. Choose from 25 presets, follow the system theme or pick your own accent in light or dark mode. The browser remembers your choice.
+- **Overview and monitoring** show CPU and memory gauges, network speeds and node availability over time. Use the arrow keys to explore the traffic chart. You can also filter nodes by status.
+- **Client management** has updated filters and bulk actions. The Protocols page marks the selected preset with a checkmark and has redesigned controls for copying connections and changing their order in subscriptions.
+- **Subscriptions and the Telegram Mini App** have new layouts for checking traffic, managing devices and choosing a plan or payment method. The public status page, website, documentation and README banners now match the panel.
+### ru
+- **Панель в стиле Material 3 Expressive.** Обновили экраны входа и двухфакторной проверки, тарифы, платежи, аддоны и настройки. На телефоне основные разделы доступны на нижней панели, а формы открываются снизу.
+- **Быстрый поиск** открывается по Ctrl+K или ⌘K. Введите имя клиента или название раздела, выберите результат стрелками и нажмите Enter.
+- **Оформление** можно изменить на экране входа и в верхней панели. Доступны 25 готовых тем, системный режим и выбор своего оттенка для светлой и тёмной темы. Браузер запоминает выбор.
+- **Обзор и мониторинг** показывают загрузку процессора, использование памяти, скорость сети и историю доступности нод. Точки на графике трафика можно выбирать стрелками. В списке нод появился фильтр по состоянию.
+- **В разделе «Клиенты»** обновлены фильтры и массовые действия. В разделе «Протоколы» выбранный пресет теперь отмечен галочкой. Обновили формы копирования подключений и настройки их порядка в подписке.
+- **На странице подписки и в Telegram Mini App** обновлены экраны расхода трафика, управления устройствами, выбора тарифа и способа оплаты. В стиле панели также оформлены публичная страница статуса, сайт, документация и баннеры README.
+
 ## 0.5.1.5-rc.4
 ### en
 - **GOST Relay** is now available over WebSocket or TCP with optional TLS and UDP. For WebSocket, you can set the path, Host header, extra headers and multiplexing.
