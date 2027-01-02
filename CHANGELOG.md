@@ -3,6 +3,22 @@
 Each release has a section in English and in Russian; the release workflow puts them in
 the signed manifest, and the panel shows the one in its language.
 
+## 0.5.1.5-rc.6
+### en
+- **Customize Overview** with the sliders next to **New client**. Hide widgets, drag them into place or use the arrows to reorder them. The browser saves each administrator’s layout separately. You can restore the default layout at any time.
+- **Notifications** under the bell show offline nodes, protocol failures, subscriptions expiring within seven days and panel or node update issues. The bell also tells you when a new Hikari version is available. Open an alert to go to the affected node or list of clients. Read status is saved in this browser.
+- **Quick actions** are available in search. Press Ctrl+K or ⌘K and type `>`, or tap **Actions only** on your phone. Open a form to add a client, plan, node or protocol, or jump to expiring subscriptions.
+- **Install Hikari** from the profile menu to open the admin panel in its own window. On iPhone and iPad, use **Share** → **Add to Home Screen** in Safari. Installation requires HTTPS with a trusted certificate. The app needs a connection to the server.
+- **Page transitions** now animate when you switch sections. Changing a filter or tab keeps the page in place. The panel respects your system’s reduced motion setting.
+- **The English and Russian READMEs** now show Overview and Clients on desktop and mobile. GitHub Actions compares both layouts against these screenshots on pull requests.
+### ru
+- **Настройка обзора** открывается по нажатию на значок с ползунками рядом с кнопкой «Новый клиент». Скройте лишние виджеты, перетащите остальные или поменяйте их порядок стрелками. Браузер сохраняет раскладку отдельно для каждого администратора. В любой момент можно вернуть исходный порядок и видимость виджетов.
+- **Центр уведомлений** открывается по нажатию на колокольчик. Он сообщает о недоступных нодах, сбоях протоколов, новых версиях Hikari и ошибках обновления панели или нод. Здесь же видно, у скольких клиентов подписка истекает в ближайшие семь дней. Из уведомления можно перейти к нужной ноде или списку клиентов. Отметки о прочтении сохраняются в этом браузере.
+- **Быстрые действия** появились в поиске. Нажмите Ctrl+K или ⌘K и введите `>`. На телефоне выберите «Только действия». Можно открыть форму добавления клиента, тарифа, ноды или протокола либо перейти к истекающим подпискам.
+- **Установить Hikari** можно из меню профиля. Панель будет открываться в отдельном окне. На iPhone и iPad в Safari нажмите «Поделиться» → «На экран „Домой“». Для установки нужен HTTPS с доверенным сертификатом, для работы — подключение к серверу.
+- **Переходы между разделами** стали плавными. При смене фильтра или вкладки страница остаётся на месте. Если в системе включено сокращение движения, панель отключает анимацию переходов.
+- **В обеих версиях README** появились скриншоты разделов «Обзор» и «Клиенты» на компьютере и телефоне. При проверке пул-реквестов GitHub Actions сравнивает обе версии интерфейса с этими снимками.
+
 ## 0.5.1.5-rc.5
 ### en
 - **Material 3 Expressive** brings a new look to the admin panel, from sign-in and two-factor verification to plans, payments, addons and settings. On phones, the main sections are in the bottom bar and forms open from the bottom of the screen.
