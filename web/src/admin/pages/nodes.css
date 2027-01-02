@@ -1,0 +1,86 @@
+.nodes-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 408px), 1fr)); }
+.node-filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.node-filters button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px 8px 16px;
+  border-radius: 16px;
+  color: var(--ink-700);
+  background: var(--md-surface);
+  font-weight: 560;
+  font-size: 13px;
+  transition: background .18s, border-radius .22s var(--ease-out);
+}
+.node-filters button:hover { background: var(--md-high); }
+.node-filters button[aria-pressed="true"] { background: var(--md-container); color: var(--md-on-container); border-radius: 28px; }
+.node-filters i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-300); }
+.node-filters [data-state="online"] i { background: var(--leaf-500); }
+.node-filters [data-state="offline"] i { background: var(--berry-600); }
+.node-filters [data-state="checking"] i { background: var(--honey-500); }
+.node-filters .num { background: var(--md-low); padding: 2px 8px; border-radius: 20px; margin-left: auto; }
+
+.node-tile.card {
+  border-radius: 28px;
+  container-type: inline-size;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--md-surface);
+  overflow-wrap: anywhere;
+}
+.node-identity, .node-state, .node-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.node-name { flex: 1 1 160px; min-width: 0; }
+.node-name h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.03em; font-weight: 640; margin-bottom: 4px; }
+.node-state { gap: 4px; }
+.node-state:has(button) { flex-basis: 100%; padding: 6px; background: var(--md-low); border-radius: 18px; }
+.node-state:has(button) .pill { margin-right: auto; }
+.node-numbers, .node-resources { display: grid; gap: 6px; font-size: 13px; }
+.node-numbers { grid-template-columns: 1.4fr 1fr 1.2fr; margin-top: 18px; }
+.node-numbers > div {
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: space-between;
+  background: var(--md-low);
+}
+.node-numbers > div:first-child { border-radius: 20px 8px 8px 20px; }
+.node-numbers > div:last-child { border-radius: 8px 20px 20px 8px; }
+.node-numbers dd { font-size: 17px; font-weight: 620; line-height: 1.25; }
+.node-numbers > div:first-child dd { font-size: 14px; }
+.node-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-block: 18px; }
+.node-resources dt { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--ink-600); font-weight: 540; }
+.node-resources .bar { height: 8px; }
+.node-resources .bar > i { background: var(--md-primary); }
+.node-resources > div + div .bar > i { background: var(--lagoon-500); }
+.node-details { font-size: 13px; }
+.node-details > div { display: grid; align-items: baseline; grid-template-columns: minmax(88px, 25%) minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--hairline); }
+.node-details .mono { font-size: 12px; }
+.node-controls { margin-top: 14px; gap: 6px; }
+.node-controls :is(.btn, .icon-btn) { min-height: 40px; }
+.node-controls .icon-btn { min-width: 40px; border-radius: 50%; color: var(--md-on-container); background: var(--md-low); }
+.node-controls .icon-btn:hover { background: var(--md-container); }
+.node-controls .node-monitor { margin-left: auto; }
+.node-controls .node-monitor + .icon-btn { margin-left: 0; }
+.node-controls .btn-glass:first-of-type { background: var(--md-container); color: var(--md-on-container); }
+@container (max-width: 390px) {
+  .node-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .node-numbers > div:first-child { border-radius: 20px 8px 8px; }
+  .node-numbers > div:nth-child(2) { border-radius: 8px 20px 8px 8px; }
+  .node-numbers > div:last-child { border-radius: 8px 8px 20px 20px; grid-column: 1/-1; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .node-resources { gap: 12px; }
+  .node-controls .btn[title] { width: 40px; padding: 0; }
+  .node-controls .btn[title] span { display: none; }
+}
+@container (max-width: 300px) {
+  .node-state { flex-basis: 100%; }
+  .node-details > div { display: flex; flex-direction: column; gap: 2px; }
+}
+@media (max-width: 600px) {
+  .node-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .node-filters button { padding-inline: 11px; font-size: 12px; gap: 6px; }
+}

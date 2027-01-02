@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Activity, ArrowDown, ArrowUp, ArrowUpCircle, ArrowUpDown, Check, Cloud, Copy, Gauge, KeyRound, LoaderCircle, MoreHorizontal, Pencil, Plus, ShieldCheck, Stethoscope, Trash2, Waypoints } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, ArrowUpCircle, ArrowUpDown, Check, Cloud, Copy, Gauge, KeyRound, LoaderCircle, MoreHorizontal, Pencil, ShieldCheck, Stethoscope, Trash2, Waypoints } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, errorText, unwrap, type Schemas } from "../../api/client";
 import { onFormError } from "../../lib/fields";
@@ -8,6 +8,7 @@ import { qk, useNodes, useSpeedTests } from "../../api/hooks";
 import { NodeCertDrawer, NodeCertRow } from "./node-certificate";
 import { Confirm, Drawer, DrawerFooter } from "../../components/overlay";
 import { QueryBoundary } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { useToast } from "../../components/toast";
 import { Bar, Button, EmptyState, Field, PageHeader, Pill, Skeleton } from "../../components/ui";
 import { Switch } from "../../components/switch";
@@ -19,10 +20,12 @@ import { CascadeDrawer } from "./node-cascade";
 import { HelloLine, JoinProgress, NodeCheckDrawer, NodeProblem, SkewLine, type FixActions } from "./node-check";
 import { SpeedDrawer } from "./node-speed";
 import { Link } from "@tanstack/react-router";
-import { NodeStatus } from "./node-status";
+import { NodeStatus, nodeState } from "./node-status";
 import { NodeTrafficDrawer } from "./node-traffic";
 import { UpstreamDrawer } from "./node-upstreams";
 import { WarpDrawer } from "./node-warp";
+import "./fleet.css";
+import "./nodes.css";
 
 type Node = Schemas["NodeInfo"];
 type Joined = { id: number; name: string; key: string; command: string };
@@ -54,6 +57,7 @@ export function NodesPage() {
   const [checkOf, setCheckOf] = useState<Node | null>(null);
   // The arrows that order the nodes show only while ordering: most of the time they are noise.
   const [ordering, setOrdering] = useState(false);
+  const [filter, setFilter] = useState<ReturnType<typeof nodeState> | "all">("all");
   const many = (nodes.data?.length ?? 0) > 1;
   const [updateOf, setUpdateOf] = useState<Node | "all" | null>(null);
   const refresh = () => {
@@ -158,19 +162,19 @@ export function NodesPage() {
         actions={
           <>
             {many ? (
-              <Button aria-pressed={ordering} onClick={() => setOrdering((o) => !o)} aria-label={ordering ? t("nodes.orderDone") : t("nodes.orderEdit")}>
+              <Button aria-pressed={ordering} onClick={() => { setFilter("all"); setOrdering((o) => !o); }} aria-label={ordering ? t("nodes.orderDone") : t("nodes.orderEdit")}>
                 {ordering ? <Check size={18} aria-hidden /> : <ArrowUpDown size={18} aria-hidden />}
                 <span className="max-[760px]:hidden">{ordering ? t("nodes.orderDone") : t("nodes.orderEdit")}</span>
               </Button>
             ) : null}
             {toUpdate.length > 1 ? (
-              <Button loading={update.isPending && update.variables === "all"} disabled={update.isPending || toUpdate.some(updating)} onClick={() => setUpdateOf("all")}>
+              <Button aria-label={t("nodes.updateAll", { n: toUpdate.length })} loading={update.isPending && update.variables === "all"} disabled={update.isPending || toUpdate.some(updating)} onClick={() => setUpdateOf("all")}>
                 <ArrowUpCircle size={18} aria-hidden />
                 <span className="max-[760px]:hidden">{t("nodes.updateAll", { n: toUpdate.length })}</span>
               </Button>
             ) : null}
-            <Button variant="primary" onClick={() => setAdding(true)}>
-              <Plus size={18} aria-hidden />
+            <Button className="fleet-create" variant="primary" aria-label={t("nodes.add")} onClick={() => setAdding(true)}>
+              <SymbolIcon name="add" size={24} />
               <span className="max-[760px]:hidden">{t("nodes.add")}</span>
             </Button>
           </>
@@ -179,33 +183,54 @@ export function NodesPage() {
       <QueryBoundary
         query={nodes}
         pending={
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+          <div className="nodes-grid">
             {[0, 1].map((i) => (
-              <Skeleton key={i} style={{ height: 220, borderRadius: 20 }} />
+              <Skeleton key={i} style={{ height: 380, borderRadius: 28 }} />
             ))}
           </div>
         }
-        wrap={(state) => <section className="card glass">{state}</section>}
+        wrap={(state) => <section className="card">{state}</section>}
       >
         {(list) =>
           list.length === 0 ? (
-            <section className="card glass">
+            <section className="card">
               <EmptyState title={t("nodes.emptyTitle")} text={t("nodes.emptyText")} />
             </section>
           ) : (
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+            <div className="nodes-grid">
+              {list.length > 1 && !ordering && (
+                <div className="node-filters" role="group" aria-label={t("nav.nodes")}>
+                  {(["all", "online", "offline", "disabled", "checking"] as const).map((key) => {
+                    const count = key === "all" ? list.length : list.filter((n) => nodeState(n) === key).length;
+                    if (key === "checking" && !count && filter !== key) return null;
+                    return (
+                      <button key={key} type="button" data-state={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                        {key === "all" ? <SymbolIcon name="dns" size={19} /> : <i aria-hidden />}
+                        {key === "all" ? t("users.filters.all") : t(`nodes.${key}`)}
+                        <span className="num">{num(count)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               {list.length > 1 && list.some((n) => n.local && !n.name) ? (
-                <div className="banner warn lg:col-span-2" role="status">
+                <div className="banner warn col-span-full" role="status">
                   <Pencil size={18} className="shrink-0" aria-hidden />
                   <span>{t("nodes.nameLocalHint")}</span>
                 </div>
               ) : null}
               {ordering && list.length > 1 ? (
-                <p className="banner info lg:col-span-2" role="status">
+                <p className="banner info col-span-full" role="status">
                   {t("nodes.orderHint")}
                 </p>
               ) : null}
-              {list.map((n, idx) => (
+              {filter !== "all" && list.length > 1 && !list.some((n) => nodeState(n) === filter) && (
+                <div className="card col-span-full flex flex-wrap items-center justify-between gap-3">
+                  <span role="status">{t(`nodes.${filter}`)} · 0</span>
+                  <Button onClick={() => setFilter("all")}>{t("users.resetFilter")}</Button>
+                </div>
+              )}
+              {list.map((n, idx) => list.length > 1 && filter !== "all" && nodeState(n) !== filter ? null : (
                 <NodeCard key={n.id} n={n} idx={idx} total={list.length} ordering={ordering} sorting={order.isPending} moving={order.isPending && order.variables.moved === n.id} onMove={(by) => move(list, idx, by)} updating={update.isPending && update.variables === n.id} busy={update.isPending} onUpdate={() => setUpdateOf(n)} onEdit={() => setEditing(n)} onUpstream={() => setUpstreamOf(n)} onWarp={() => setWarpOf(n)} onSpeed={() => setSpeedOf(n)} onTraffic={() => setTrafficOf(n)} onCascade={() => setCascadeOf(n)} onCert={() => setCertOf(n)} onCheck={() => setCheckOf(n)} onRekey={() => setRekeying(n)} onRemove={() => setRemoving(n)} />
               ))}
             </div>
@@ -311,24 +336,22 @@ function NodeCard({
   onRemove: () => void;
 }) {
   const mem = n.mem_total ? Math.round((n.mem_used / n.mem_total) * 100) : 0;
+  const state = nodeState(n);
   return (
-    <section className="card glass reveal flex min-w-0 flex-col" style={{ "--i": idx } as React.CSSProperties}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display truncate text-lg font-medium tracking-tight">{nodeLabel(n)}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-500)]">
-            <span className="mono min-w-0 break-all">{n.host || "—"}</span>
-            <span>·</span>
+    <section className="card node-tile reveal" style={{ "--i": idx } as React.CSSProperties}>
+      <div className="node-identity">
+        <span className="fleet-mark" data-shape={state === "offline" ? "error" : state !== "online" ? "muted" : n.local ? undefined : "mint"}>
+          <SymbolIcon name={n.local ? "dns" : state === "offline" ? "cloud_off" : "cloud"} size={26} filled />
+        </span>
+        <div className="node-name">
+          <h2>{nodeLabel(n)}</h2>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-600)]">
             <span>{n.local ? t("nodes.kindLocal") : t("nodes.kindRemote")}</span>
-            {!n.ipv6 ? (
-              <>
-                <span>·</span>
-                <span className="text-[var(--honey-600)]">{t("nodes.ipv6Off")}</span>
-              </>
-            ) : null}
+            <span className="mono min-w-0 break-all">{n.host || "—"}</span>
+            {!n.ipv6 && <span className="text-[var(--honey-600)]">{t("nodes.ipv6Off")}</span>}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="node-state">
           <NodeStatus n={n} />
           {total > 1 && ordering ? (
             <>
@@ -348,7 +371,7 @@ function NodeCard({
       {n.status === "error" && n.enabled ? <NodeProblem n={n} onCheck={onCheck} actions={{ rekey: onRekey, update: updatable(n) ? onUpdate : undefined, edit: onEdit }} /> : null}
       {n.status === "ok" ? <SkewLine n={n} /> : null}
       <HelloLine n={n} actions={{ edit: onEdit }} />
-      <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px] [&>div]:min-w-0">
+      <dl className="node-numbers">
         <div>
           <dt className="text-xs text-[var(--ink-500)]">{t("nodes.protocols")}</dt>
           <dd className="num">{n.status === "ok" ? t("nodes.listeners", { ok: n.listeners_ok, total: n.listeners }) : num(n.inbounds)}</dd>
@@ -358,7 +381,13 @@ function NodeCard({
           <dd className="num">{n.status === "ok" ? num(n.conns) : "—"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-[var(--ink-500)]">{t("nodes.cpu")}</dt>
+          <dt className="text-xs text-[var(--ink-500)]">{t("nodes.traffic24h")}</dt>
+          <dd className="num">{bytes(n.traffic_24h)}</dd>
+        </div>
+      </dl>
+      <dl className="node-resources">
+        <div>
+          <dt><SymbolIcon name="memory" size={17} />{t("nodes.cpu")}</dt>
           <dd>
             {n.status === "ok" ? (
               <>
@@ -377,26 +406,27 @@ function NodeCard({
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-[var(--ink-500)]">{t("nodes.memory")}</dt>
+          <dt><SymbolIcon name="storage" size={17} />{t("nodes.memory")}</dt>
           <dd>
             {n.status === "ok" && n.mem_total ? (
-              <div className="flex items-center gap-2" title={`${bytes(n.mem_used)} / ${bytes(n.mem_total)}`}>
-                <Bar pct={mem} className="flex-1" label={t("nodes.memory")} />
-                <span className="num w-10 text-right">{mem}%</span>
-              </div>
+              <>
+                <div className="flex items-center gap-2">
+                  <Bar pct={mem} className="flex-1" label={t("nodes.memory")} />
+                  <span className="num w-10 text-right">{mem}%</span>
+                </div>
+                <div className="num mt-1 text-xs text-[var(--ink-500)]">{bytes(n.mem_used)} / {bytes(n.mem_total)}</div>
+              </>
             ) : (
               "—"
             )}
           </dd>
         </div>
-        <div className="col-span-2">
-          <dt className="text-xs text-[var(--ink-500)]">{t("nodes.traffic24h")}</dt>
-          <dd className="num">{bytes(n.traffic_24h)}</dd>
-        </div>
+      </dl>
+      <dl className="node-details">
         {!n.local ? (
           <div className="col-span-2">
             <dt className="text-xs text-[var(--ink-500)]">{t("nodes.api")}</dt>
-            <dd className="mono truncate">{n.address}</dd>
+            <dd className="mono">{n.address}</dd>
           </div>
         ) : null}
         {n.version ? (
@@ -413,7 +443,7 @@ function NodeCard({
       <NodeUpdate n={n} />
       {/* The actions stay at the card's bottom, level with the card beside it. */}
       <div className="flex-1" aria-hidden />
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--hairline)] pt-4">
+      <div className="node-controls">
         {updatable(n) ? (
           <Button size="sm" variant="primary" loading={asking || updating(n)} disabled={busy || updating(n)} onClick={onUpdate}>
             <ArrowUpCircle size={16} aria-hidden /> {updating(n) ? t("nodes.updatingShort") : t("nodes.update")}
@@ -422,9 +452,12 @@ function NodeCard({
         <Button size="sm" onClick={onEdit}>
           <Pencil size={16} aria-hidden /> {t("nodes.configure")}
         </Button>
-        <Button size="sm" onClick={onTraffic}>
-          <Activity size={16} aria-hidden /> {t("nodeTraffic.button")}
+        <Button size="sm" onClick={onTraffic} aria-label={t("nodeTraffic.button")} title={t("nodeTraffic.button")}>
+          <Activity size={16} aria-hidden /> <span>{t("nodeTraffic.button")}</span>
         </Button>
+        <Link className="icon-btn node-monitor" to="/monitoring" search={{ node: n.id }} aria-label={`${t("nav.monitoring")} · ${nodeLabel(n)}`} title={t("nav.monitoring")}>
+          <SymbolIcon name="monitoring" size={21} />
+        </Link>
         <Menu.Root>
           <Menu.Trigger asChild>
             <button type="button" className="icon-btn ml-auto" aria-label={t("nodes.moreActions", { name: nodeLabel(n) })}>
