@@ -4,6 +4,7 @@ import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-route
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useRef, useState } from "react";
 import { SymbolIcon } from "../components/symbol";
+import { InstallApp, InstallHelp } from "./install";
 import { Appearance } from "./appearance";
 import "./shell.css";
 import { api, unwrap } from "../api/client";
@@ -178,6 +179,8 @@ function NodeCard() {
 }
 
 function AdminRow() {
+  const profileButton = useRef<HTMLButtonElement>(null);
+  const [installHelp, setInstallHelp] = useState(false);
   const me = useQuery(meQuery);
   const release = useUpdates().data;
   const qc = useQueryClient();
@@ -191,34 +194,38 @@ function AdminRow() {
   });
   const name = me.data?.admin.username ?? "…";
   return (
-    <Menu.Root>
-      <Menu.Trigger asChild>
-        <button className="profile-btn" aria-label={t("material.profile")} title={name}>
-          <Avatar name={name} seed={4} />
-          <span className="truncate">{name}</span>
-          <SymbolIcon name="expand_more" size={18} />
-        </button>
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Content className="menu glass-strong" align="end" sideOffset={10} collisionPadding={12}>
-          <Menu.Label className="profile-label">
-            <strong className="truncate">{name}</strong>
-            <span>{me.data?.admin.totp_enabled ? t("shell.twoFactorOn") : t("shell.owner")}</span>
-          </Menu.Label>
-          {release?.available && (
-            <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "system" }, hash: "updates" })}>
-              <SymbolIcon name="download" size={20} /> {t("shell.update", { v: release.latest })}
+    <>
+      <Menu.Root>
+        <Menu.Trigger asChild>
+          <button ref={profileButton} className="profile-btn" aria-label={t("material.profile")} title={name}>
+            <Avatar name={name} seed={4} />
+            <span className="truncate">{name}</span>
+            <SymbolIcon name="expand_more" size={18} />
+          </button>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Content className="menu glass-strong" align="end" sideOffset={10} collisionPadding={12}>
+            <Menu.Label className="profile-label">
+              <strong className="truncate">{name}</strong>
+              <span>{me.data?.admin.totp_enabled ? t("shell.twoFactorOn") : t("shell.owner")}</span>
+            </Menu.Label>
+            <InstallApp onHelp={() => setInstallHelp(true)} />
+            {release?.available && (
+              <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "system" }, hash: "updates" })}>
+                <SymbolIcon name="download" size={20} /> {t("shell.update", { v: release.latest })}
+              </Menu.Item>
+            )}
+            <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "security" } })}>
+              <SymbolIcon name="manage_accounts" size={20} /> {t("nav.settings")}
             </Menu.Item>
-          )}
-          <Menu.Item className="menu-item" onSelect={() => void navigate({ to: "/settings", search: { tab: "security" } })}>
-            <SymbolIcon name="manage_accounts" size={20} /> {t("nav.settings")}
-          </Menu.Item>
-          <Menu.Item className="menu-item danger" onSelect={() => logout.mutate()} disabled={logout.isPending}>
-            <SymbolIcon name="logout" size={20} /> {t("shell.logout")}
-          </Menu.Item>
-        </Menu.Content>
-      </Menu.Portal>
-    </Menu.Root>
+            <Menu.Item className="menu-item danger" onSelect={() => logout.mutate()} disabled={logout.isPending}>
+              <SymbolIcon name="logout" size={20} /> {t("shell.logout")}
+            </Menu.Item>
+          </Menu.Content>
+        </Menu.Portal>
+      </Menu.Root>
+      <InstallHelp returnFocus={profileButton} open={installHelp} onOpenChange={setInstallHelp} />
+    </>
   );
 }
 

@@ -49,6 +49,17 @@
     "addons": "Addons",
     "payments": "Payments"
   },
+  "installApp": {
+    "action": "Install Hikari",
+    "description": "Open the panel in its own window. You’ll still need a network connection.",
+    "insecure": "To install Hikari, open the panel over HTTPS with a trusted certificate.",
+    "appleTitle": "iPhone and iPad",
+    "apple": "Open the panel in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if prompted and tap Add.",
+    "androidTitle": "Android",
+    "android": "Open the Chrome menu (⋮), select Add to Home screen and tap Install.",
+    "desktopTitle": "Computer",
+    "desktop": "In Chrome or Edge, click the install icon in the address bar. In Safari on Mac, select File → Add to Dock."
+  },
   "material": {
     "night": "Hikari Night",
     "dynamic": "Custom color",
