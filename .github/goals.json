@@ -3,39 +3,12 @@
   "items": [
     {
       "id": "panel-move",
-      "title": {"ru": "Переезд панели на другой сервер", "en": "Moving the panel to another server"},
+      "title": {"ru": "Переезд панели на другой сервер одной командой", "en": "Move the panel to another server with one command"},
       "about": {
-        "ru": "Перенос панели на новый сервер одной командой: клиенты, тарифы, ноды и настройки переезжают, ссылки подписок продолжают работать.",
-        "en": "Move the panel to a new server with one command: clients, plans, nodes and settings come along, subscription links keep working."
+        "ru": "Сейчас на новом сервере можно восстановить панель из резервной копии. Цель — перенести клиентов, тарифы, ноды и настройки одной командой, сохранив ссылки подписок.",
+        "en": "You can already restore a backup on a new server. The goal is to move clients, plans, nodes and settings in one command while keeping subscription links working."
       },
       "target": 100, "raised": 21, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6qS"
-    },
-    {
-      "id": "external-subs",
-      "title": {"ru": "Внешние подписки как ноды", "en": "External subscriptions as nodes"},
-      "about": {
-        "ru": "Добавить чужую подписку по ссылке: панель сама подтягивает её серверы, обновляет их и раздаёт клиентам под вашим названием. Для перепродажи.",
-        "en": "Add someone else's subscription by link: the panel pulls its servers, keeps them updated and hands them to your clients under your name. For resellers."
-      },
-      "target": 300, "raised": 300, "currency": "USD", "status": "done", "version": "0.5.1.1", "url": "https://t.me/tribute/app?startapp=g6qT"
-    },
-    {
-      "id": "admin-bot",
-      "title": {"ru": "Админ-бот в Telegram", "en": "Admin bot in Telegram"},
-      "about": {
-        "ru": "Команда /admin в боте: клиенты, подписки, устройства и ноды прямо из Telegram, без входа в панель.",
-        "en": "An /admin command in the bot: clients, subscriptions, devices and nodes right from Telegram, without opening the panel."
-      },
-      "target": 200, "raised": 200, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.5", "url": "https://t.me/tribute/app?startapp=g6qU"
-    },
-    {
-      "id": "device-addon",
-      "title": {"ru": "Докупка устройств в боте", "en": "Extra devices in the bot"},
-      "about": {
-        "ru": "Клиент сам докупает +1 устройство к подписке в боте и Mini App, без продления тарифа.",
-        "en": "A client buys one more device for the subscription in the bot and the Mini App, without renewing the plan."
-      },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6qV"
     },
     {
       "id": "utm",
@@ -56,40 +29,22 @@
       "target": 50, "raised": 4, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6qX"
     },
     {
-      "id": "sub-domain",
-      "title": {"ru": "Свой домен для подписки", "en": "A domain of its own for subscriptions"},
-      "about": {
-        "ru": "Отдельный домен или поддомен для ссылок подписки, отдельно от панели и серверов. Ссылки не меняются при переезде панели.",
-        "en": "A separate domain or subdomain for subscription links, apart from the panel and the servers. Links stay the same when the panel moves."
-      },
-      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.4", "url": "https://t.me/tribute/app?startapp=g6qY"
-    },
-    {
       "id": "node-clients",
-      "title": {"ru": "Клиенты на каждой ноде", "en": "Clients on each node"},
+      "title": {"ru": "Клиенты и трафик по нодам", "en": "Clients and traffic by node"},
       "about": {
-        "ru": "Кто подключается через ноду, когда был последний раз и сколько трафика. И наоборот: в карточке клиента его ноды и трафик на каждой.",
-        "en": "Who connects through a node, when they were last seen and how much traffic. And the other way round: a client's nodes and traffic on each."
+        "ru": "Панель уже показывает число активных пользователей по протоколам. На каждой ноде нужен список клиентов со временем последнего подключения и расходом трафика. В карточке клиента нужна разбивка трафика по нодам.",
+        "en": "Each node already shows active user counts by protocol. The next step is to list clients with their last connection time and traffic on each node, and show traffic by node in each client’s profile."
       },
       "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r1"
     },
     {
       "id": "inbound-copy",
-      "title": {"ru": "Копирование протоколов", "en": "Copying protocols"},
+      "title": {"ru": "Копирование протоколов внутри одной ноды", "en": "Copy protocols on the same node"},
       "about": {
-        "ru": "Скопировать настроенный протокол на ту же или другую ноду и поменять только порт или SNI, не настраивая всё заново.",
-        "en": "Copy a set-up protocol to the same or another node and change only the port or SNI, without setting it all up again."
+        "ru": "С версии 0.5.1.5-rc.2 можно копировать подключения между нодами. Осталось добавить копирование на той же ноде, чтобы создать ещё одно подключение с другим портом или SNI.",
+        "en": "Version 0.5.1.5-rc.2 added copying between nodes. We plan to let you copy a connection on the same node and change its port or SNI."
       },
       "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r0"
-    },
-    {
-      "id": "inbound-order",
-      "title": {"ru": "Порядок всех подключений", "en": "The order of all connections"},
-      "about": {
-        "ru": "Одно окно со всеми подключениями, которые получают клиенты, и их порядок перетаскиванием. Например, сгруппировать по стране выхода.",
-        "en": "One screen with every connection clients get, ordered by dragging. For example, grouped by exit country."
-      },
-      "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r2"
     },
     {
       "id": "pay-demo",
@@ -104,8 +59,8 @@
       "id": "ai-key",
       "title": {"ru": "Ключ для ИИ-агента", "en": "A key for AI agents"},
       "about": {
-        "ru": "Отдельный уровень доступа к API, при котором ИИ не может удалить или сломать важное, и MCP-сервер для подключения к ChatGPT и другим агентам.",
-        "en": "A separate API access level that keeps an AI from deleting or breaking anything important, and an MCP server to connect ChatGPT and other agents."
+        "ru": "В панели уже есть API-ключи для чтения. Планируем добавить отдельные права для ИИ-агентов с ограничениями на изменение и удаление данных, а также MCP-сервер для подключения ChatGPT и других агентов.",
+        "en": "Read-only API keys are already available. The goal is to add permissions for AI agents that restrict changes and deletions, along with an MCP server for ChatGPT and other agents."
       },
       "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6r4"
     },
@@ -138,10 +93,10 @@
     },
     {
       "id": "status-page",
-      "title": {"ru": "Страница статуса нод", "en": "Node status page"},
+      "title": {"ru": "История доступности на странице статуса", "en": "Uptime history on the public status page"},
       "about": {
-        "ru": "Публичная страница: какие серверы работают сейчас и их аптайм за последние дни, чтобы клиенты сами видели, что происходит.",
-        "en": "A public page with the servers that work right now and their uptime over the last days, so clients see for themselves what is going on."
+        "ru": "С версии 0.5.1.5-rc.3 на странице /status видно, какие ноды доступны сейчас. Историю доступности видит администратор. Хотим показывать клиентам процент доступности каждой публичной ноды за последние дни.",
+        "en": "The public /status page has shown which nodes are online since 0.5.1.5-rc.3. Admins can already view uptime history. We plan to show clients each public node’s uptime percentage over the past few days."
       },
       "target": 100, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rV"
     },
@@ -176,19 +131,10 @@
       "id": "cascade-routes",
       "title": {"ru": "Маршруты каскадов в один клик", "en": "One-click cascade routes"},
       "about": {
-        "ru": "Заранее заданные цепочки нод и быстрое переключение: заблокировали ноду, выбираете другой маршрут одной кнопкой, без перенастройки протоколов.",
-        "en": "Chains of nodes set up in advance and a quick switch: when a node is blocked, pick another route with one button instead of reconfiguring protocols."
+        "ru": "В панели можно собрать цепочку нод и проверить задержку на каждом переходе. Цель — сохранять несколько маршрутов и переключаться между ними одной кнопкой без перенастройки протоколов.",
+        "en": "You can already set up a chain of nodes and see the latency between hops. The next step is to save multiple routes and switch between them in one click without reconfiguring protocols."
       },
       "target": 50, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6rZ"
-    },
-    {
-      "id": "xray-auto",
-      "title": {"ru": "Автовыбор в Happ и приложениях на Xray", "en": "Auto choice in Happ and Xray apps"},
-      "about": {
-        "ru": "Группа автовыбора со своим названием, как в Clash-приложениях, и для Happ, v2RayTun и других приложений на Xray: приложение само держит самый быстрый рабочий сервер.",
-        "en": "An auto choice group with your own name, as in Clash apps, for Happ, v2RayTun and other Xray apps too: the app keeps the fastest working server by itself."
-      },
-      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.7", "url": "https://t.me/tribute/app?startapp=g6s0"
     },
     {
       "id": "auto-renew",
@@ -207,6 +153,60 @@
         "en": "Give a partner a shop of their own on your servers: their bot, brand, plans and prices, while you see their sales and take your share of every payment."
       },
       "target": 150, "raised": 0, "currency": "USD", "status": "open", "url": "https://t.me/tribute/app?startapp=g6tb"
+    },
+    {
+      "id": "external-subs",
+      "title": {"ru": "Внешние подписки как ноды", "en": "External subscriptions as nodes"},
+      "about": {
+        "ru": "Добавить чужую подписку по ссылке: панель сама подтягивает её серверы, обновляет их и раздаёт клиентам под вашим названием. Для перепродажи.",
+        "en": "Add someone else's subscription by link: the panel pulls its servers, keeps them updated and hands them to your clients under your name. For resellers."
+      },
+      "target": 300, "raised": 300, "currency": "USD", "status": "done", "version": "0.5.1.1", "url": "https://t.me/tribute/app?startapp=g6qT"
+    },
+    {
+      "id": "admin-bot",
+      "title": {"ru": "Админ-бот в Telegram", "en": "Admin bot in Telegram"},
+      "about": {
+        "ru": "Команда /admin в боте: клиенты, подписки, устройства и ноды прямо из Telegram, без входа в панель.",
+        "en": "An /admin command in the bot: clients, subscriptions, devices and nodes right from Telegram, without opening the panel."
+      },
+      "target": 200, "raised": 200, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.5", "url": "https://t.me/tribute/app?startapp=g6qU"
+    },
+    {
+      "id": "device-addon",
+      "title": {"ru": "Докупка устройств в боте и Mini App", "en": "Extra devices in the bot and Mini App"},
+      "about": {
+        "ru": "В боте и Mini App можно купить ещё одно место для устройства. Срок подписки и лимит трафика сохраняются.",
+        "en": "Subscribers can buy an extra device slot in the bot and Mini App. The subscription end date and traffic allowance stay the same."
+      },
+      "target": 50, "raised": 0, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.9", "url": "https://t.me/tribute/app?startapp=g6qV"
+    },
+    {
+      "id": "sub-domain",
+      "title": {"ru": "Свой домен для подписки", "en": "A domain of its own for subscriptions"},
+      "about": {
+        "ru": "Отдельный домен или поддомен для ссылок подписки, отдельно от панели и серверов. Ссылки не меняются при переезде панели.",
+        "en": "A separate domain or subdomain for subscription links, apart from the panel and the servers. Links stay the same when the panel moves."
+      },
+      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.4", "url": "https://t.me/tribute/app?startapp=g6qY"
+    },
+    {
+      "id": "inbound-order",
+      "title": {"ru": "Порядок подключений в подписке", "en": "Connection order in subscriptions"},
+      "about": {
+        "ru": "В разделе «Протоколы» можно перетаскивать подключения разных нод или менять их порядок стрелками. Внешние подписки остаются в конце списка.",
+        "en": "Under Protocols, you can drag connections from different nodes into the order you want or use the arrows. External subscriptions stay at the end of the list."
+      },
+      "target": 50, "raised": 0, "currency": "USD", "status": "done", "version": "0.5.1.5-rc.2", "url": "https://t.me/tribute/app?startapp=g6r2"
+    },
+    {
+      "id": "xray-auto",
+      "title": {"ru": "Автовыбор в Happ и приложениях на Xray", "en": "Auto choice in Happ and Xray apps"},
+      "about": {
+        "ru": "Группа автовыбора со своим названием, как в Clash-приложениях, и для Happ, v2RayTun и других приложений на Xray: приложение само держит самый быстрый рабочий сервер.",
+        "en": "An auto choice group with your own name, as in Clash apps, for Happ, v2RayTun and other Xray apps too: the app keeps the fastest working server by itself."
+      },
+      "target": 50, "raised": 50, "currency": "USD", "status": "done", "version": "0.5.1.2-rc.7", "url": "https://t.me/tribute/app?startapp=g6s0"
     },
     {
       "id": "vless-tls",
