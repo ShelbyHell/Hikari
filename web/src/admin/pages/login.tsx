@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { LoaderCircle, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, ShieldCheck } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, basePath, errorText, setCsrf, unwrap } from "../../api/client";
@@ -9,6 +9,8 @@ import { Logo } from "../../components/atmosphere";
 import { LangSwitch } from "../../components/lang";
 import { Button, Field, QR } from "../../components/ui";
 import { t } from "../../i18n";
+import { Appearance } from "../appearance";
+import "./login.css";
 import { localPath } from "../../lib/url";
 
 export function TelegramIcon({ size = 18 }: { size?: number }) {
@@ -36,6 +38,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [step, setStep] = useState<"password" | "totp" | "telegram">("password");
+  const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -154,175 +157,209 @@ export function LoginPage() {
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     if (step === "telegram" || wait > 0 || login.isPending) return;
+    setShowPassword(false);
     login.mutate();
   };
 
   const hasExternalProviders = Boolean(providers?.telegram.enabled || providers?.github.enabled);
 
   return (
-    <div className="grid min-h-screen place-items-center px-4 py-12">
-      <LangSwitch className="fixed top-4 right-4" />
-      <motion.form
-        onSubmit={submit}
-        className="glass-strong w-full max-w-[400px] rounded-[28px] p-8"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        noValidate
-      >
-        <div className="mb-8 flex items-center gap-3">
-          <Logo size={40} />
-          <div>
-            <div className="font-display text-[22px] leading-7 font-semibold tracking-tight">Hikari</div>
-            <div className="text-[13px] text-[var(--ink-500)]">{t("login.subtitle")}</div>
-          </div>
-        </div>
+    <div className="login-page">
+      <header>
+        <Logo size={36} />
+        <strong>Hikari</strong>
+        <LangSwitch />
+        <Appearance />
+      </header>
+      <main className="login-panel">
+        <LoginArt />
+        <motion.form
+          onSubmit={submit}
+          className="login-form"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          noValidate
+        >
+          <h1>{t("login.subtitle")}</h1>
+          {step === "password" ? (
+            <>
+              <Field label={t("login.username")} htmlFor="login-user">
+                <input id="login-user" className="input" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
+              </Field>
+              <Field label={t("login.password")} htmlFor="login-pass">
+                <div className="login-secret">
+                  <input id="login-pass" className="input" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <button type="button" className="icon-btn" aria-label={showPassword ? t("material.hidePassword") : t("material.showPassword")} onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+              </Field>
+            </>
+          ) : step === "totp" ? (
+            <>
+              <div className="panel-soft mb-4 flex gap-3 p-3 text-[13px] text-[var(--ink-600)]">
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[var(--leaf-500)]" aria-hidden />
+                {t("login.totpHint")}
+              </div>
+              <Field label={t("login.code")} htmlFor="login-code">
+                <input
+                  id="login-code"
+                  ref={codeRef}
+                  className="input mono text-center text-lg tracking-[0.3em]"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={16}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.trim())}
+                />
+              </Field>
+            </>
+          ) : (
+            <div className="text-center">
+              <h2 className="mb-1 text-base font-semibold text-[var(--ink-800)]">{t("login.telegramLoginTitle")}</h2>
+              <p className="mb-5 text-xs text-[var(--ink-500)]">{t("login.telegramLoginHint")}</p>
 
-        {step === "password" ? (
-          <>
-            <Field label={t("login.username")} htmlFor="login-user">
-              <input id="login-user" className="input" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
-            </Field>
-            <Field label={t("login.password")} htmlFor="login-pass">
-              <input id="login-pass" className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-            </Field>
-          </>
-        ) : step === "totp" ? (
-          <>
-            <div className="panel-soft mb-4 flex gap-3 p-3 text-[13px] text-[var(--ink-600)]">
-              <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[var(--leaf-500)]" aria-hidden />
-              {t("login.totpHint")}
+              {startTelegram.isPending || !tgData ? (
+                <div className="flex h-[200px] w-full items-center justify-center">
+                  <LoaderCircle className="animate-spin text-[var(--mikan-500)]" size={32} />
+                </div>
+              ) : (
+                <div>
+                  <div className="mx-auto my-3 flex w-fit justify-center rounded-2xl bg-white p-3.5 shadow-sm">
+                    <QR value={tgData.link} size={180} />
+                  </div>
+                  <a
+                    href={tgData.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary mt-4 flex w-full items-center justify-center gap-2"
+                  >
+                    <TelegramIcon size={18} />
+                    <span>{t("login.telegramOpenBot")}</span>
+                  </a>
+                  <div className="mt-4 flex items-center justify-center gap-2 text-[13px] text-[var(--ink-500)]">
+                    <LoaderCircle className="animate-spin" size={14} />
+                    <span>{t("login.telegramWaiting")}</span>
+                  </div>
+                </div>
+              )}
             </div>
-            <Field label={t("login.code")} htmlFor="login-code">
-              <input
-                id="login-code"
-                ref={codeRef}
-                className="input mono text-center text-lg tracking-[0.3em]"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={16}
-                value={code}
-                onChange={(e) => setCode(e.target.value.trim())}
-              />
-            </Field>
-          </>
-        ) : (
-          <div className="text-center">
-            <h2 className="mb-1 text-base font-semibold text-[var(--ink-800)]">{t("login.telegramLoginTitle")}</h2>
-            <p className="mb-5 text-xs text-[var(--ink-500)]">{t("login.telegramLoginHint")}</p>
+          )}
 
-            {startTelegram.isPending || !tgData ? (
-              <div className="flex h-[200px] w-full items-center justify-center">
-                <LoaderCircle className="animate-spin text-[var(--mikan-500)]" size={32} />
-              </div>
-            ) : (
-              <div>
-                <div className="mx-auto my-3 flex w-fit justify-center rounded-2xl bg-white p-3.5 shadow-sm">
-                  <QR value={tgData.link} size={180} />
-                </div>
-                <a
-                  href={tgData.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary mt-4 flex w-full items-center justify-center gap-2"
-                >
-                  <TelegramIcon size={18} />
-                  <span>{t("login.telegramOpenBot")}</span>
-                </a>
-                <div className="mt-4 flex items-center justify-center gap-2 text-[13px] text-[var(--ink-500)]">
-                  <LoaderCircle className="animate-spin" size={14} />
-                  <span>{t("login.telegramWaiting")}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {error ? (
-          <p className="mt-3 mb-4 text-[13px] text-[var(--berry-600)]" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {wait > 0 ? (
-          <p className="mt-3 mb-4 text-[13px] text-[var(--honey-600)]" role="alert">
-            {t("login.tooMany", { s: wait })}
-          </p>
-        ) : null}
-
-        {step !== "telegram" ? (
-          <Button type="submit" variant="primary" block loading={login.isPending} disabled={wait > 0 || !username || !password || (step === "totp" && code.length < 6)}>
-            {step === "password" ? t("login.submit") : t("login.confirm")}
-          </Button>
-        ) : null}
-
-        {step === "totp" ? (
-          <button
-            type="button"
-            className="link-btn mt-4 block w-full text-center text-[13px]"
-            onClick={() => {
-              setStep("password");
-              setCode("");
-              setError("");
-            }}
-          >
-            {t("login.back")}
-          </button>
-        ) : step === "telegram" ? (
-          <button
-            type="button"
-            className="link-btn mt-4 block w-full text-center text-[13px]"
-            onClick={() => {
-              setStep("password");
-              setError("");
-              setTgData(null);
-            }}
-          >
-            {t("login.back")}
-          </button>
-        ) : (
-          <>
-            {hasExternalProviders ? (
-              <>
-                <div className="my-5 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-                  <span className="text-xs uppercase text-[var(--ink-400)]">{t("login.orDivider")}</span>
-                  <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-                </div>
-                <div className="flex flex-col gap-2.5">
-                  {providers?.telegram.enabled ? (
-                    <Button
-                      type="button"
-                      variant="glass"
-                      block
-                      onClick={() => {
-                        setError("");
-                        setStep("telegram");
-                        startTelegram.mutate();
-                      }}
-                      className="flex items-center justify-center gap-2"
-                    >
-                      <TelegramIcon size={18} />
-                      <span>{t("login.loginWithTelegram")}</span>
-                    </Button>
-                  ) : null}
-                  {providers?.github.enabled ? (
-                    <a
-                      href={`${basePath}/api/v1/auth/github/start${next ? "?next=" + encodeURIComponent(next) : ""}`}
-                      className="btn btn-glass flex w-full items-center justify-center gap-2"
-                    >
-                      <GitHubIcon size={18} />
-                      <span>{t("login.loginWithGitHub")}</span>
-                    </a>
-                  ) : null}
-                </div>
-              </>
-            ) : null}
-            <p className="mt-6 text-center text-xs text-[var(--ink-500)]">
-              {t("login.forgot")} <span className="mono">hikari reset-password</span>
+          {error ? (
+            <p className="mt-3 mb-4 text-[13px] text-[var(--berry-600)]" role="alert">
+              {error}
             </p>
-          </>
-        )}
-      </motion.form>
+          ) : null}
+          {wait > 0 ? (
+            <p className="mt-3 mb-4 text-[13px] text-[var(--honey-600)]" role="alert">
+              {t("login.tooMany", { s: wait })}
+            </p>
+          ) : null}
+
+          {step !== "telegram" ? (
+            <Button type="submit" variant="primary" block loading={login.isPending} disabled={wait > 0 || !username || !password || (step === "totp" && code.length < 6)}>
+              {step === "password" ? t("login.submit") : t("login.confirm")}
+            </Button>
+          ) : null}
+
+          {step === "totp" ? (
+            <button
+              type="button"
+              className="link-btn mt-4 block w-full text-center text-[13px]"
+              onClick={() => {
+                setStep("password");
+                setCode("");
+                setError("");
+              }}
+            >
+              {t("login.back")}
+            </button>
+          ) : step === "telegram" ? (
+            <button
+              type="button"
+              className="link-btn mt-4 block w-full text-center text-[13px]"
+              onClick={() => {
+                setStep("password");
+                setError("");
+                setTgData(null);
+              }}
+            >
+              {t("login.back")}
+            </button>
+          ) : (
+            <>
+              {hasExternalProviders ? (
+                <>
+                  <div className="my-5 flex items-center gap-3">
+                    <div className="h-px flex-1 bg-[var(--hairline)]" />
+                    <span className="text-xs uppercase text-[var(--ink-500)]">{t("login.orDivider")}</span>
+                    <div className="h-px flex-1 bg-[var(--hairline)]" />
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    {providers?.telegram.enabled ? (
+                      <Button
+                        type="button"
+                        variant="glass"
+                        block
+                        onClick={() => {
+                          setError("");
+                          setStep("telegram");
+                          startTelegram.mutate();
+                        }}
+                        className="flex items-center justify-center gap-2"
+                      >
+                        <TelegramIcon size={18} />
+                        <span>{t("login.loginWithTelegram")}</span>
+                      </Button>
+                    ) : null}
+                    {providers?.github.enabled ? (
+                      <a
+                        href={`${basePath}/api/v1/auth/github/start${next ? "?next=" + encodeURIComponent(next) : ""}`}
+                        className="btn btn-glass flex w-full items-center justify-center gap-2"
+                      >
+                        <GitHubIcon size={18} />
+                        <span>{t("login.loginWithGitHub")}</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+              <p className="mt-6 text-center text-xs text-[var(--ink-500)]">
+                {t("login.forgot")} <span className="mono inline-block">hikari reset-password</span>
+              </p>
+            </>
+          )}
+        </motion.form>
+      </main>
     </div>
+  );
+}
+
+function LoginArt() {
+  return (
+    <svg viewBox="0 0 500 500" className="login-art" aria-hidden="true">
+      <g fill="none" stroke="var(--md-primary)" opacity=".35" strokeWidth="1.4" transform="rotate(-31 250 250)">
+        <ellipse cx="250" cy="250" rx="259" ry="145" />
+        <ellipse cx="250" cy="250" rx="238" ry="217" strokeDasharray="2 9" strokeLinecap="round" />
+      </g>
+      <path d="M82 305a154 154 0 0 0 203 133" stroke="#68d4b2" strokeWidth="66" fill="none" strokeLinecap="round"/>
+      <g fill="var(--md-primary)" className="sun">
+        <circle cx="250" cy="250" r="153" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <circle key={i} cx="250" cy="123" r="54" transform={`rotate(${i * 30} 250 250)`} />
+        ))}
+      </g>
+      <g transform="rotate(-11 250 250)">
+        <path d="M196 180v125m108-125v125M196 242h108" stroke="var(--md-on-primary)" strokeWidth="41" strokeLinecap="round" fill="none" />
+        <path d="M219 347h62" stroke="var(--mark-line,#95efcf)" strokeWidth="17" strokeLinecap="round" />
+      </g>
+      <path d="M387 13Q395 83 464 91Q395 99 387 169Q379 99 310 91Q379 83 387 13Z" fill="#ffb582" />
+      <path d="M65 69Q70 107 110 114Q70 120 65 159Q59 120 20 114Q59 107 65 69Z" fill="var(--md-primary)" />
+      <circle cx="425" cy="359" r="24" fill="#ffb582"/>
+      <circle cx="96" cy="59" r="9" fill="#68d4b2"/>
+      <circle cx="294" cy="476" r="7" fill="var(--md-primary)"/>
+    </svg>
   );
 }
