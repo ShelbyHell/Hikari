@@ -1,18 +1,18 @@
-"""Draws the README banners: .github/assets/banner-{en,ru}-{light,dark}.svg.
+"""Build the four self-contained Hikari README banners.
 
-The wordmark and the captions are real glyph outlines of the panel's fonts (Unbounded,
-Onest), shaped by HarfBuzz, so GitHub shows them the same everywhere without fonts.
-The light is the panel's "dawn"; it drifts slowly.
+Run pnpm install in web/ first, then from the repository root:
 
-    docker run --rm -v "$PWD:/src" -w /src python:3.13-slim sh -c \
-      "pip install -q fonttools brotli uharfbuzz && python scripts/banner/banner.py"
+    python -m pip install fonttools brotli uharfbuzz
+    python scripts/banner/banner.py
 
-Needs the fonts from web/node_modules (pnpm install in web/ first).
+HarfBuzz shapes the project's Onest fonts. Outlines keep the same lettering in
+GitHub's image proxy and in viewers without Onest or support for web fonts.
 """
 
 import glob
 import io
 import os
+from html import escape
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -54,8 +54,7 @@ class Face:
             self.fonts.append((static, font, static.getBestCmap(), static.getGlyphOrder(), face.upem))
 
     def segments(self, text):
-        """Splits text into runs each file covers (fontsource splits Latin and Cyrillic);
-        a space stays with the run it is in."""
+        """Split Latin and Cyrillic runs, keeping spaces with the preceding run."""
         runs = []
         for ch in text:
             covering = next((f for f in self.fonts if ord(ch) in f[2]), None)
@@ -78,7 +77,7 @@ class Face:
             glyphs = static.getGlyphSet()
             k = size / upem
             for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
-                pen = SVGPathPen(glyphs)
+                pen = SVGPathPen(glyphs, ntos=num)
                 glyphs[order[info.codepoint]].draw(TransformPen(pen, (k, 0, 0, -k, x + pos.x_offset * k, -pos.y_offset * k)))
                 cmd = pen.getCommands()
                 if cmd:
@@ -88,119 +87,132 @@ class Face:
 
 
 def num(v):
-    return f"{v:.1f}".rstrip("0").rstrip(".")
+    return f"{v:.2f}".rstrip("0").rstrip(".") if abs(v) >= 0.005 else "0"
 
 
 THEMES = {
     "light": {
-        "base": "#fbf1e8",
-        "edge": "rgba(255,255,255,.85)",
-        "glows": [
-            ("#ff8a48", 0.78, 170, 30, 330),
-            ("#ff7696", 0.42, 640, -40, 300),
-            ("#9888ff", 0.40, 1060, 110, 330),
-            ("#5cb4e8", 0.48, 1170, 390, 310),
-            ("#ffc260", 0.52, 380, 430, 300),
-        ],
-        "ink": "#161a24",
-        "sub": "#5c6474",
-        "pill": "rgba(255,255,255,.66)",
-        "pillEdge": "rgba(255,255,255,.95)",
-        "pillInk": "#252b38",
-        "shadow": "rgba(140,60,10,.20)",
+        "paper": "#f2efff", "ink": "#221c34", "text": "#433b56",
+        "chip": "#e0d7ff", "on_chip": "#43248a",
+        "sky": "#e2d8ff", "halo": "#d1c0ff", "orbit": "#8056dc",
+        "sun": "#6842cc", "letter": "#ffffff", "underline": "#95efcf",
+        "spark": "#6842cc", "node": "#5631b4",
     },
     "dark": {
-        "base": "#131119",
-        "edge": "rgba(255,255,255,.10)",
-        "glows": [
-            ("#ff7a3a", 0.55, 170, 30, 330),
-            ("#ff5c86", 0.30, 640, -40, 300),
-            ("#7f6cff", 0.34, 1060, 110, 330),
-            ("#3f9fe0", 0.30, 1170, 390, 310),
-            ("#ffae3c", 0.26, 380, 430, 300),
-        ],
-        "ink": "#f7efe6",
-        "sub": "#b7b0c4",
-        "pill": "rgba(255,255,255,.07)",
-        "pillEdge": "rgba(255,255,255,.14)",
-        "pillInk": "#ece5f3",
-        "shadow": "rgba(0,0,0,.35)",
+        "paper": "#211c30", "ink": "#f8f5ff", "text": "#ded6ee",
+        "chip": "#453368", "on_chip": "#e5dbff",
+        "sky": "#322452", "halo": "#493572", "orbit": "#bea0ff",
+        "sun": "#c4abff", "letter": "#321569", "underline": "#146851",
+        "spark": "#cbb7ff", "node": "#d4c0ff",
     },
 }
 
 COPY = {
-    "en": {"tagline": "VPN panel on the mihomo core", "pills": ["15 protocols", "Telegram bot & Mini App", "Auto-updates"]},
-    "ru": {"tagline": "VPN-панель на ядре mihomo", "pills": ["15 протоколов", "Бот и Mini App", "Автообновления"]},
+    "en": {
+        "tagline": "VPN panel on the mihomo core",
+        "fork": "Unofficial fork of mikan",
+        "notice": "Hikari is an unofficial fork of mikan. The mikan project is not affiliated with Hikari and does not support it.",
+    },
+    "ru": {
+        "tagline": "VPN-панель на ядре mihomo",
+        "fork": "Неофициальный форк mikan",
+        "notice": "Hikari — неофициальный форк mikan. Hikari не связан с проектом mikan и не поддерживается им.",
+    },
 }
 
 
-def banner(lang, theme, display, ui, ui_bold):
+SPARK = "M0-32Q3-3 32 0Q3 3 0 32Q-3 3-32 0Q-3-3 0-32Z"
+
+
+def illustration(t):
+    """The login screen's scalloped H, with the site's server and shield."""
+    petals = "\n".join(
+        f'      <circle cy="-100" r="43" transform="rotate({angle})"/>'
+        for angle in range(0, 360, 30)
+    )
+    return f"""<g transform="translate(984 180)">
+  <circle cx="44" r="321" fill="{t['sky']}"/>
+  <circle r="201" fill="{t['halo']}"/>
+  <g fill="none" stroke="{t['orbit']}" stroke-width="2.5">
+    <ellipse rx="272" ry="94" transform="rotate(-24)"/>
+    <ellipse rx="246" ry="90" transform="rotate(23)" stroke-dasharray="3 11" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-11)">
+    <g fill="{t['sun']}">
+      <circle r="120"/>
+{petals}
+    </g>
+    <path d="M-42-55V42M42-55V42M-42-7H42" fill="none" stroke="{t['letter']}" stroke-width="32" stroke-linecap="round"/>
+    <rect x="-31" y="69" width="62" height="14" rx="7" fill="{t['underline']}"/>
+  </g>
+  <g transform="translate(-198 -81) rotate(-14)">
+    <rect x="-52" y="-48" width="104" height="96" rx="34" fill="#95efcf"/>
+    <g fill="none" stroke="#134f43" stroke-width="5">
+      <rect x="-26" y="-23" width="52" height="18" rx="6"/>
+      <rect x="-26" y="5" width="52" height="18" rx="6"/>
+    </g>
+    <path d="M-15-14h1M-15 14h1" stroke="#134f43" stroke-linecap="round" stroke-width="6"/>
+  </g>
+  <g transform="translate(194 81) rotate(13)">
+    <rect x="-53" y="-53" width="106" height="106" rx="39" fill="#ffc59a"/>
+    <path d="M0-30 25-20V-2Q25 18 0 31Q-25 18-25-2V-20ZM-11-1l8 8L12-9" fill="none" stroke="#63301f" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.5"/>
+  </g>
+  <path transform="translate(184 -90)" d="{SPARK}" fill="{t['spark']}"/>
+  <path transform="translate(-165 88) scale(.86)" d="{SPARK}" fill="{t['spark']}"/>
+  <circle cx="-234" cy="127" r="11" fill="#ffac76"/>
+  <circle cx="237" cy="-57" r="9" fill="{t['node']}"/>
+  <circle cx="130" cy="-137" r="7" fill="#32bf9a"/>
+</g>"""
+
+
+def banner(lang, theme, display, ui, label):
     t, c = THEMES[theme], COPY[lang]
-    word, word_w = display.run("Hikari", 150, tracking=-0.05)
-    tag, _ = ui.run(c["tagline"], 36)
-    x0 = 380
-    pills, px = [], x0
-    for label in c["pills"]:
-        path, w = ui_bold.run(label, 22)
-        pw = w + 34 + 26
-        pills.append((px, pw, path))
-        px += pw + 12
-    glows = "".join(
-        f'<radialGradient id="g{i}"><stop offset="0" stop-color="{col}" stop-opacity="{op}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
-        for i, (col, op, *_rest) in enumerate(t["glows"])
-    )
-    circles = "".join(
-        f'<circle class="d{i % 3}" cx="{cx}" cy="{cy}" r="{r}" fill="url(#g{i})"/>'
-        for i, (_c, _o, cx, cy, r) in enumerate(t["glows"])
-    )
-    pill_svg = "".join(
-        f'<g transform="translate({num(x)} 286)"><rect width="{num(w)}" height="40" rx="20" fill="{t["pill"]}" stroke="{t["pillEdge"]}"/>'
-        f'<circle cx="20" cy="20" r="5" fill="#f07a2e"/><path transform="translate(34 28)" d="{p}" fill="{t["pillInk"]}"/></g>'
-        for x, w, p in pills
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Hikari — {c['tagline']}">
-<title>Hikari — {c['tagline']}</title>
+    title = escape(f"Hikari — {c['tagline']}")
+    word, word_width = display.run("Hikari", 150, tracking=-0.038)
+    tag, _ = ui.run(c["tagline"], 41, tracking=-0.018)
+    fork, width = label.run(c["fork"], 27, tracking=-0.008)
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" lang="{lang}" role="img" aria-labelledby="title" aria-describedby="desc">
+<title id="title">{title}</title>
+<desc id="desc">{escape(c['notice'])}</desc>
 <defs>
-{glows}
-<clipPath id="card"><rect width="{W}" height="{H}" rx="32"/></clipPath>
+  <clipPath id="bounds"><rect width="{W}" height="{H}" rx="44"/></clipPath>
 </defs>
-<style>
-.d0{{animation:a 17s ease-in-out infinite alternate}}
-.d1{{animation:b 21s ease-in-out infinite alternate}}
-.d2{{animation:a 24s ease-in-out infinite alternate-reverse}}
-.float{{animation:f 6s ease-in-out infinite}}
-.shade{{transform-box:fill-box;transform-origin:50% 50%;animation:s 6s ease-in-out infinite}}
-.leaf{{transform-box:fill-box;transform-origin:0% 100%;animation:l 5s ease-in-out infinite}}
-@keyframes a{{to{{transform:translate(60px,26px)}}}}
-@keyframes b{{to{{transform:translate(-54px,30px)}}}}
-@keyframes f{{50%{{transform:translateY(-9px)}}}}
-@keyframes s{{50%{{transform:scale(.88);opacity:.75}}}}
-@keyframes l{{50%{{transform:rotate(-7deg)}}}}
-@media (prefers-reduced-motion:reduce){{.d0,.d1,.d2,.float,.shade,.leaf{{animation:none}}}}
-</style>
-<g clip-path="url(#card)">
-<rect width="{W}" height="{H}" fill="{t['base']}"/>
-{circles}
+<g clip-path="url(#bounds)">
+<rect width="{W}" height="{H}" fill="{t['paper']}"/>
+{illustration(t)}
 </g>
-<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="31.5" fill="none" stroke="{t['edge']}"/>
-<path transform="translate({x0 - 6} 196)" d="{word}" fill="{t['ink']}"/>
-<path transform="translate({x0} 252)" d="{tag}" fill="{t['sub']}"/>
-{pill_svg}
+<g transform="translate(68 0)">
+  <path transform="translate(-9 155)" fill="{t['ink']}" d="{word}"/>
+  <g transform="translate({num(word_width + 40)} 81)">
+    <path d="{SPARK}" fill="{t['spark']}"/>
+    <circle cx="30" cy="32" r="7" fill="#36bf9b"/>
+  </g>
+  <path transform="translate(0 222)" fill="{t['text']}" d="{tag}"/>
+  <g transform="translate(0 254)">
+    <rect width="{num(width + 84)}" height="56" rx="28" fill="{t['chip']}"/>
+    <g transform="translate(33 28)" fill="none" stroke="{t['on_chip']}" stroke-width="2.8">
+      <circle cx="-10" cy="-10" r="4"/>
+      <circle cx="10" cy="-10" r="4"/>
+      <circle cy="11" r="4"/>
+      <path d="M-10-6V-3Q-10 1-6 1H6Q10 1 10-3V-6M0 1V7"/>
+    </g>
+    <path transform="translate(59 37)" fill="{t['on_chip']}" d="{fork}"/>
+  </g>
+</g>
 </svg>
 """
 
 
 def main():
-    onest = [("onest", "onest-latin-wght-normal.woff2"), ("onest", "onest-cyrillic-wght-normal.woff2")]
-    display = Face([("unbounded", "unbounded-latin-wght-normal.woff2")], 800)
-    ui = Face(onest, 600)
-    ui_bold = Face(onest, 700)
+    onest = [("onest", f"onest-{script}-wght-normal.woff2") for script in ("latin", "cyrillic")]
+    display, ui, label = (Face(onest, weight) for weight in (770, 540, 590))
     os.makedirs(OUT, exist_ok=True)
     for lang in COPY:
         for theme in THEMES:
             path = os.path.join(OUT, f"banner-{lang}-{theme}.svg")
             with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(banner(lang, theme, display, ui, ui_bold))
+                f.write(banner(lang, theme, display, ui, label))
             print(path, os.path.getsize(path), "bytes")
 
 
