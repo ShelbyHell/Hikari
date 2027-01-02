@@ -118,7 +118,7 @@ function UserBody({ u, onDeleted, onRename }: { u: User; onDeleted: () => void; 
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 py-4">
+      <div className="people-actions flex flex-wrap gap-2 py-4">
         <Button variant="primary" loading={extend.isPending} onClick={() => extend.mutate({ id: u.id, ...onePeriod(u) }, { onSuccess: (r) => toast.ok(t("userDrawer.extendedUntil", { date: dateShort(r.expires_at!) })), onError: fail })}>
           <CalendarPlus size={18} aria-hidden /> {u.billing_day != null ? t("userDrawer.extendMonth") : t("userDrawer.extend30")}
         </Button>

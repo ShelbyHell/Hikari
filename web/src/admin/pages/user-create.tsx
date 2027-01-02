@@ -90,7 +90,7 @@ export function CreateUserDrawer({ open, onOpenChange, onCreated }: { open: bool
               <Skeleton style={{ height: 76, borderRadius: 16 }} />
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("userCreate.tariff")}>
+            <div className="people-plans grid grid-cols-1 gap-1.5 sm:grid-cols-2" role="radiogroup" aria-label={t("userCreate.tariff")}>
               {(tariffs.data ?? []).map((tr) => (
                 <button key={tr.id} type="button" role="radio" aria-checked={tariffId === tr.id} className={clsx("opt")} onClick={() => setTariffId(tr.id)}>
                   <span className="font-semibold">{tr.name}</span>

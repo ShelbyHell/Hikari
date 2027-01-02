@@ -2,7 +2,7 @@
 
 export function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="dr-sec">
+    <section className="dr-sec people-section">
       <h3>
         {title}
         {aside ? <span className="font-normal text-[var(--ink-500)]">{aside}</span> : null}

@@ -1,13 +1,14 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import clsx from "clsx";
-import { CalendarPlus, Check, ChevronRight, Eye, EyeOff, FolderCog, FolderInput, Plus, Power, RotateCcw, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { CalendarPlus, CalendarX2, Check, ChevronRight, Eye, EyeOff, FolderCog, FolderInput, Gauge, Hourglass, Plus, Power, RotateCcw, Search, SlidersHorizontal, Trash2, UserRoundCheck, UserRoundMinus, UsersRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorText, type Tariff, type User } from "../../api/client";
 import { userActions, useFolders, useOverview, useSettings, useTariffs, useUserMutation, useUsers } from "../../api/hooks";
 import { Confirm } from "../../components/overlay";
 import { QueryBoundary } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { useToast } from "../../components/toast";
 import { Avatar, Bar, Button, EmptyState, PageHeader, Skeleton, StatePill } from "../../components/ui";
 import { t, useLocale } from "../../i18n";
@@ -17,9 +18,10 @@ import { USER_HIDDEN, USER_SOURCES, USER_STATES, type UsersSearch } from "../sea
 import { CreateUserDrawer } from "./user-create";
 import { UserDrawer } from "./user-drawer";
 import { FolderBadge, FolderMark, FolderMenuItems, FoldersDrawer, type Folder } from "./user-folders";
+import "./fleet.css";
+import "./users.css";
 
-/** A row of chips: one line to scroll sideways on a phone, wrapping on a wide screen. */
-const CHIP_ROW = "-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0";
+const stateIcon = { all: UsersRound, active: UserRoundCheck, expiring: Hourglass, limited: Gauge, expired: CalendarX2, disabled: UserRoundMinus };
 
 /** One choice of the filters menu: a tick when chosen, how many users it holds. */
 function FilterItem({ value, label, count, mark }: { value: string; label: string; count?: number; mark?: React.ReactNode }) {
@@ -94,7 +96,7 @@ export function UsersPage() {
   const overview = useOverview({ poll: false });
   const [managing, setManaging] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
-  const narrow = useMediaQuery("(max-width: 767px)");
+  const narrow = useMediaQuery("(max-width: 959px)");
   // With binding a place is a bound device, else an address online (see the drawer). Read
   // once here: a row of its own would be one more subscriber to the settings per user.
   const binding = !!useSettings().data?.device_binding;
@@ -178,32 +180,36 @@ export function UsersPage() {
               <FolderCog size={18} aria-hidden />
               <span className="max-[760px]:hidden">{t("users.manageFolders")}</span>
             </Button>
-            <Button variant="primary" onClick={() => void navigate({ search: (s) => ({ ...s, create: true, user: undefined }) })}>
-              <Plus size={18} aria-hidden />
+            <Button variant="primary" className="fleet-create" aria-label={t("dashboard.newUser")} onClick={() => void navigate({ search: (s) => ({ ...s, create: true, user: undefined }) })}>
+              <SymbolIcon name="person_add" size={22} />
               <span className="max-[760px]:hidden">{t("dashboard.newUser")}</span>
             </Button>
           </>
         }
       />
-      <div className="reveal flex flex-col gap-3">
-        <div className="flex flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-center">
-          <div className={CHIP_ROW} role="group" aria-label={t("users.filter")}>
-            {USER_STATES.map((f) => (
-              <button key={f} type="button" className="chip shrink-0" aria-pressed={search.state === f} onClick={() => setFilter({ state: f })}>
-                {t(`users.filters.${f}`)}
-                {counts ? <span className="chip-count num">{num(counts[f])}</span> : null}
-              </button>
-            ))}
+      <div className="people-filters reveal">
+        <div className="grid min-w-0 gap-4">
+          <div className="people-states" role="group" aria-label={t("users.filter")}>
+            {USER_STATES.map((f) => {
+              const Icon = stateIcon[f];
+              return (
+                <button key={f} type="button" data-state={f} aria-pressed={search.state === f} onClick={() => setFilter({ state: f })}>
+                  <span className="people-symbol"><Icon size={18} aria-hidden /></span>
+                  <span className="people-filter-name">{t(`users.filters.${f}`)}</span>
+                  <span className="num">{counts ? num(counts[f]) : "—"}</span>
+                </button>
+              );
+            })}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="people-search">
             <label className="search-field">
-              <Search size={16} aria-hidden />
+              <Search size={20} aria-hidden />
               <input type="search" placeholder={t("users.searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("users.searchLabel")} />
             </label>
             {showFolders || showSources || showHidden ? (
               <Menu.Root>
                 <Menu.Trigger asChild>
-                  <button type="button" className="chip h-10 shrink-0" aria-pressed={extra > 0}>
+                  <button type="button" className="chip shrink-0" aria-pressed={extra > 0}>
                     <SlidersHorizontal size={16} aria-hidden />
                     <span className="max-[480px]:sr-only">{t("users.moreFilters")}</span>
                     {extra ? <span className="chip-count num">{extra}</span> : null}
@@ -267,8 +273,8 @@ export function UsersPage() {
           </div>
         ) : null}
       </div>
-      <section className="card glass reveal overflow-hidden !p-2 md:!pb-0" style={{ "--i": 1 } as React.CSSProperties} aria-label={t("users.listLabel")} aria-busy={users.isPlaceholderData}>
-        <QueryBoundary query={users} pending={<TableSkeleton />} title={t("users.loadFailed")}>
+      <section className="people-list card reveal" style={{ "--i": 1 } as React.CSSProperties} aria-label={t("users.listLabel")} aria-busy={users.isPlaceholderData}>
+        <QueryBoundary query={users} pending={<TableSkeleton narrow={narrow} />} title={t("users.loadFailed")}>
           {(data) =>
             data.users_total === 0 ? (
               <EmptyState title={t("users.emptyTitle")} text={t("users.emptyText")}>
@@ -284,9 +290,13 @@ export function UsersPage() {
             ) : (
               <>
                 {narrow ? (
-                  <div className="flex flex-col gap-2">
+                  <div className="people-compact">
+                    <label className="people-all">
+                      <input type="checkbox" className="check" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(data.items.map((u) => u.id)))} />
+                      {t("users.selectAll")}
+                    </label>
                     {data.items.map((u) => (
-                      <UserCard key={u.id} u={u} tariff={u.tariff_id ? tariffById.get(u.tariff_id) : undefined} folder={u.folder_id ? folderById.get(u.folder_id) : undefined} onOpen={openUser} />
+                      <UserCard key={u.id} u={u} tariff={u.tariff_id ? tariffById.get(u.tariff_id) : undefined} folder={u.folder_id ? folderById.get(u.folder_id) : undefined} selected={selected.has(u.id)} binding={binding} onToggle={toggle} onOpen={openUser} />
                     ))}
                   </div>
                 ) : (
@@ -314,7 +324,7 @@ export function UsersPage() {
                     </tbody>
                   </table>
                 )}
-                <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] p-3 text-[13px] text-[var(--ink-500)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 text-[13px] text-[var(--ink-500)]">
                   <span>{t("users.shown", { n: num(data.items.length), total: num(data.total) })}</span>
                   <span className="max-md:hidden">{t("users.keyboardHint")}</span>
                 </div>
@@ -394,10 +404,12 @@ function openLink(id: number, onOpen: (id: number) => void) {
   };
 }
 
+type UserItemProps = { u: User; tariff?: Tariff; folder?: Folder; selected: boolean; binding: boolean; onToggle: (id: number) => void; onOpen: (id: number) => void };
+
 // Rows are memoized: a poll hands back the same objects for users that did not change, and
 // a tick in one checkbox then redraws that one row. Text is read at render time, so a row
 // subscribes to the language itself.
-const UserRow = memo(function UserRow({ u, tariff, folder, selected, binding, onToggle, onOpen }: { u: User; tariff?: Tariff; folder?: Folder; selected: boolean; binding: boolean; onToggle: (id: number) => void; onOpen: (id: number) => void }) {
+const UserRow = memo(function UserRow({ u, tariff, folder, selected, binding, onToggle, onOpen }: UserItemProps) {
   useLocale();
   // The online mode counts the addresses online at once, not the places taken.
   const devices = binding && u.device_mode !== "online" ? u.bound_devices : u.online_ips.length;
@@ -409,11 +421,11 @@ const UserRow = memo(function UserRow({ u, tariff, folder, selected, binding, on
         <input type="checkbox" className="check" checked={selected} onChange={() => onToggle(u.id)} aria-label={t("users.select", { name: u.name })} />
       </td>
       <td>
-        <div className="flex min-w-[200px] items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Avatar name={u.name} seed={u.id} />
           <div className="min-w-0">
             <div className="truncate font-medium">
-              <a className="row-link" {...openLink(u.id, onOpen)}>
+              <a className="row-link" title={u.name} {...openLink(u.id, onOpen)}>
                 {u.name}
               </a>
               {u.online ? <span className="online-dot" title={t("users.onlineNow")} role="img" aria-label={t("users.onlineNow")} /> : null}
@@ -458,35 +470,44 @@ const UserRow = memo(function UserRow({ u, tariff, folder, selected, binding, on
   );
 });
 
-const UserCard = memo(function UserCard({ u, tariff, folder, onOpen }: { u: User; tariff?: Tariff; folder?: Folder; onOpen: (id: number) => void }) {
+const UserCard = memo(function UserCard({ u, tariff, folder, selected, binding, onToggle, onOpen }: UserItemProps) {
   useLocale();
   const e = expiryText(u.expires_at);
+  const devices = binding && u.device_mode !== "online" ? u.bound_devices : u.online_ips.length;
   return (
-    <a {...openLink(u.id, onOpen)} className="panel-soft cv-auto grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 text-left">
-      <Avatar name={u.name} seed={u.id} />
-      <div className="min-w-0">
-        <div className="truncate font-medium">
-          {u.name}
-          {u.online ? <span className="online-dot" role="img" aria-label={t("users.onlineNow")} /> : null}
-        </div>
-        <div className="truncate text-xs text-[var(--ink-500)]">
-          {tariff?.name ?? t("users.noTariff")} · {e.text}
-        </div>
-        {u.source !== "admin" || folder || u.hidden ? (
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-            <Labels u={u} folder={folder} />
+    <div className="people-item cv-auto" data-selected={selected}>
+      <label className="people-select">
+        <input type="checkbox" className="check" checked={selected} onChange={() => onToggle(u.id)} aria-label={t("users.select", { name: u.name })} />
+      </label>
+      <a {...openLink(u.id, onOpen)}>
+        <div className="people-name">
+          <Avatar name={u.name} seed={u.id} />
+          <div className="min-w-0">
+            <div className="font-semibold">
+              {u.name}
+              {u.online ? <span className="online-dot" role="img" aria-label={t("users.onlineNow")} /> : null}
+            </div>
+            <div className="text-xs text-[var(--ink-600)]">{tariff?.name ?? t("users.noTariff")}</div>
           </div>
-        ) : null}
-      </div>
-      <StatePill state={u.state} />
-      <div className="col-span-3">
+        </div>
+        <div className="people-meta">
+          <StatePill state={u.state} />
+          <span className={clsx("exp-days", e.tone)}>{e.text}</span>
+          <span className="num">{t("users.colDevices")} · {devices}/{u.device_limit ?? "∞"}</span>
+          <Labels u={u} folder={folder} />
+        </div>
         <Usage u={u} />
-      </div>
-    </a>
+      </a>
+    </div>
   );
 });
 
-function TableSkeleton() {
+function TableSkeleton({ narrow }: { narrow: boolean }) {
+  if (narrow) return (
+    <div role="status" aria-busy aria-label={t("users.loadingList")} className="grid gap-1.5">
+      {[0, 1, 2].map((i) => <Skeleton key={i} style={{ height: 130, borderRadius: 20 }} />)}
+    </div>
+  );
   return (
     <div role="status" aria-busy aria-label={t("users.loadingList")}>
       {Array.from({ length: 8 }, (_, i) => (
@@ -551,7 +572,7 @@ function BulkBar({ chosen, clear, folders }: { chosen: User[]; clear: () => void
       <AnimatePresence>
         {n > 0 ? (
           <motion.div
-            className="bulk-bar glass-strong"
+            className="bulk-bar people-bulk"
             role="region"
             aria-label={t("users.bulkLabel")}
             initial={{ opacity: 0, y: 24 }}
@@ -560,7 +581,7 @@ function BulkBar({ chosen, clear, folders }: { chosen: User[]; clear: () => void
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
           >
             <span className="num mr-2 font-semibold whitespace-nowrap">{t("users.selected", { n })}</span>
-            <Button size="sm" loading={running("extend")} disabled={busy} onClick={() => run("extend")} title={t("users.extendPeriodHint")}>
+            <Button size="sm" loading={running("extend")} disabled={busy} onClick={() => run("extend")} aria-label={t("users.extendPeriod")} title={t("users.extendPeriodHint")}>
               <CalendarPlus size={16} aria-hidden />
               <span className="max-sm:hidden">{t("users.extendPeriod")}</span>
             </Button>

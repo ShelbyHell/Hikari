@@ -1,0 +1,52 @@
+/* Used by the client, protocol, node and monitoring screens. */
+.btn.fleet-create {
+  min-height: 50px;
+  padding-inline: 18px 22px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 650;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--md-primary) 18%, transparent);
+}
+.btn.fleet-create:hover { background: color-mix(in srgb, var(--md-primary), var(--md-on-primary) 9%); }
+@media (max-width: 760px) {
+  .btn.fleet-create { width: 46px; height: 46px; padding: 0; min-height: 46px; border-radius: 16px; }
+}
+
+.fleet-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  color: var(--md-on-container);
+  background: var(--md-container);
+  border-radius: 50% 50% 14px 50%;
+}
+.fleet-mark[data-shape="mint"] {
+  background: var(--leaf-50);
+  color: var(--leaf-700);
+  border-radius: 16px 50% 50% 16px;
+}
+.fleet-mark[data-shape="warm"] {
+  background: color-mix(in srgb, var(--honey-500) 18%, var(--md-surface));
+  color: var(--honey-700, var(--honey-600));
+  border-radius: 50% 16px;
+}
+.fleet-mark[data-shape="muted"] { color: var(--ink-600); background: var(--md-high); border-radius: 16px; }
+.fleet-mark[data-shape="error"] { color: var(--berry-600); background: var(--berry-50); border-radius: 16px; }
+.fleet-list { display: grid; gap: 6px; }
+.fleet-list > li {
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--md-low);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.fleet-list > li:first-child { border-start-start-radius: 22px; border-start-end-radius: 22px; }
+.fleet-list > li:last-child { border-end-start-radius: 22px; border-end-end-radius: 22px; }
+@media (max-width: 480px) {
+  .fleet-mark { width: 42px; height: 42px; }
+  .fleet-list > li { padding: 12px; }
+}
