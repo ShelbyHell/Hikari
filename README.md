@@ -57,6 +57,13 @@ curl -fsSL https://github.com/ShelbyHell/Hikari/releases/latest/download/install
 
 Without questions, for scripts: `… | sudo bash -s -- --yes --lang en --domain vpn.example.com --email you@example.com` (all flags: `hikari install --help`).
 
+## Admin panel
+
+- On **Overview**, select the sliders next to **New client**. Hide widgets, drag them into place or move them with the arrow buttons, then select **Save**.
+- Press `Ctrl+K` or `⌘K` and type `>` for quick actions. On a phone, tap the magnifying glass and choose **Actions only**. Open a form to create a client, plan, node or protocol, or view expiring subscriptions.
+- The bell shows current node and protocol issues, expiring subscriptions and updates. Select a notification to open the relevant page. The browser saves each administrator’s layout and read status separately.
+- To open the panel from your home screen, visit it over HTTPS with a trusted certificate and choose **Install Hikari** from the profile menu. On iPhone or iPad, use **Share** → **Add to Home Screen** in Safari. The app needs a connection to the server.
+
 ## Why Hikari
 
 <table>
