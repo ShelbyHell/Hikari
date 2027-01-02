@@ -1,6 +1,7 @@
 import "../styles/app.css";
 import "../styles/fonts-mono.css";
 import "./look.css";
+import { CircleUserRound, WifiOff } from "lucide-react";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "../components/error-boundary";
@@ -316,8 +317,9 @@ function SubPage() {
   if (tg.state === "none" && (plansForNew || trialShop || freePlan)) {
     return (
       <Shell>
-        <section className="glass sub-card p-6 text-center">
-          <h1 className="font-display text-xl font-medium">{t("sub.tgNoSubTitle")}</h1>
+        <section className="glass sub-card sub-message">
+          <CircleUserRound size={32} aria-hidden />
+          <h1>{t("sub.tgNoSubTitle")}</h1>
           <p className="mt-2 text-[13px] text-[var(--ink-500)]">{t("sub.tgNoSubText")}</p>
         </section>
         {trialShop}
@@ -334,8 +336,9 @@ function SubPage() {
   if (tg.state === "none" || tg.state === "failed") {
     return (
       <Shell>
-        <section className="glass sub-card p-6 text-center" role={tg.state === "failed" ? "alert" : undefined}>
-          <h1 className="font-display text-xl font-medium">{tg.state === "none" ? t("sub.tgNoSubTitle") : t("sub.loadFailed")}</h1>
+        <section className="glass sub-card sub-message" role={tg.state === "failed" ? "alert" : undefined}>
+          {tg.state === "none" ? <CircleUserRound size={32} aria-hidden /> : <WifiOff size={32} aria-hidden />}
+          <h1>{tg.state === "none" ? t("sub.tgNoSubTitle") : t("sub.loadFailed")}</h1>
           <p className="mt-2 text-[13px] text-[var(--ink-500)]">{tg.state === "none" ? t("sub.tgNoSubText") : t("sub.tgFailed")}</p>
           {tg.state === "failed" ? (
             <Button variant="primary" className="mt-4" onClick={() => void session()}>
@@ -349,8 +352,9 @@ function SubPage() {
   if (failed) {
     return (
       <Shell>
-        <section className="glass sub-card p-6 text-center" role="alert">
-          <h1 className="font-display text-xl font-medium">{t("sub.loadFailed")}</h1>
+        <section className="glass sub-card sub-message" role="alert">
+          <WifiOff size={32} aria-hidden />
+          <h1>{t("sub.loadFailed")}</h1>
           <p className="mt-2 text-[13px] text-[var(--ink-500)]">{t("sub.loadFailedText")}</p>
           <Button
             variant="primary"
@@ -398,14 +402,13 @@ function SubPage() {
   return (
     <Shell brand={current.brand}>
       {tg.subs.length > 1 ? (
-        <div className="flex gap-1 overflow-x-auto rounded-[14px] bg-[var(--hover)] p-1" role="group" aria-label={t("sub.link")}>
+        <div className="sub-tabs sub-accounts" role="group" aria-label={t("sub.link")}>
           {tg.subs.map((s) => (
             <button
               key={s.token}
               type="button"
               aria-pressed={subURL.endsWith("/" + s.token)}
               onClick={() => setSubURL(subRoot + "/" + s.token)}
-              className="h-8 shrink-0 rounded-[10px] px-3 text-xs font-semibold text-[var(--ink-600)] aria-pressed:bg-[var(--surface-solid)] aria-pressed:text-[var(--ink-900)] aria-pressed:shadow-sm"
             >
               {s.name}
             </button>

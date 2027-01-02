@@ -1,11 +1,12 @@
 // The Mini App's shop: the plans on sale and a way to pay for them. Stars open Telegram's
 // own payment sheet; the marketplace's adapters (YooKassa, CryptoBot…) open their pages. The subscription itself is
 // issued or renewed by the panel once the provider confirms the payment.
-import { Check, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, CreditCard, Gift, PackagePlus, RefreshCw, Smartphone, Sparkles } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "../components/ui";
 import { t, type Key } from "../i18n";
 import { money, rubles } from "../lib/format";
+import { SectionTitle } from "./section";
 import { okData, postJSON } from "./net";
 
 /** A term of a plan sold for several: its own price; label is "30 days", "3 months". */
@@ -78,16 +79,17 @@ export function Shop({
   onRefresh: () => void;
   promoCode?: string;
 }) {
+  const name = useId();
   const [picked, setPicked] = useState<number | null>(offers.length === 1 ? offers[0]!.id : null);
   // The chosen term of a plan sold for several; the first until another is chosen.
   const [termDays, setTermDays] = useState<number | null>(null);
-  const [busy, setBusy] = useState<Provider | null>(null);
+  const [busy, setBusy] = useState<{ id: Provider; device: boolean } | null>(null);
   const [error, setError] = useState("");
   const [promoPreview, setPromoPreview] = useState<{ discount: number; final_amount: number; currency: string } | null>(null);
   const [opened, setOpened] = useState(false);
   // The payment page of a ruble provider, ready to open. Telegram opens a link only for a tap
   // it sees, and the requests that made this link took that tap, so the buyer taps again.
-  const [ready, setReady] = useState<{ url: string; provider: Provider } | null>(null);
+  const [ready, setReady] = useState<{ url: string; provider: Provider; device: boolean } | null>(null);
   useEffect(() => { setError(""); setPromoPreview(null); setReady(null); }, [picked, termDays, promoCode]);
   useEffect(() => setTermDays(null), [picked]);
   const offer = offers.find((o) => o.id === picked);
@@ -101,13 +103,14 @@ export function Shop({
   const order = field === "trial" ? { trial: true } : { [field]: offer?.id, ...(sold ? { term_days: sold.days } : {}) };
   const failText = (code: string) => (field === "package_id" && code === "not_for_sale" ? t("sub.packageNotForSale") : t(FAIL[code] ?? "sub.shopFail"));
 
-  const pay = async (provider: Provider) => {
-    if (!offer) return;
-    setBusy(provider);
+  const pay = async (provider: Provider, device = false) => {
+    if (busy || (!offer && !device)) return;
+    setBusy({ id: provider, device });
+    setOpened(false);
     setError("");
     setReady(null);
     try {
-      if (promoCode) {
+      if (promoCode && !device) {
         const preview = await postJSON<{ code: string; discount: number; final_amount: number; currency: string }>(subRoot + "/tg/promo", {
           init_data: initData,
           token,
@@ -125,7 +128,8 @@ export function Shop({
           setPromoPreview({ discount: result.discount, final_amount: result.final_amount, currency: result.currency });
         }
       }
-      const r = await postJSON<{ url: string; code: string }>(subRoot + "/tg/pay", { init_data: initData, ...order, provider, token, promo_code: promoCode });
+      const selection = device ? { device: true } : { ...order, promo_code: promoCode };
+      const r = await postJSON<{ url: string; code: string }>(subRoot + "/tg/pay", { init_data: initData, ...selection, provider, token });
       const body = r.data;
       if (!r.ok || !body.url) {
         setError(failText(body.code ?? ""));
@@ -136,7 +140,7 @@ export function Shop({
       if (provider === "stars" && slug) {
         openInvoice(slug);
         setOpened(true);
-      } else setReady({ url: body.url, provider });
+      } else setReady({ url: body.url, provider, device });
     } catch {
       setError(t("sub.shopFail"));
     } finally {
@@ -144,144 +148,103 @@ export function Shop({
     }
   };
 
-  const payDevice = async (provider: Provider) => {
-    setBusy(provider);
-    setError("");
-    setReady(null);
-    try {
-      const r = await postJSON<{ url: string; code: string }>(subRoot + "/tg/pay", {
-        init_data: initData,
-        device: true,
-        provider,
-        token,
-      });
-      const body = r.data;
-      if (!r.ok || !body.url) {
-        setError(failText(body.code ?? ""));
-        return;
-      }
-      const slug = /^https:\/\/t\.me\/\$(.+)$/.exec(body.url)?.[1];
-      if (provider === "stars" && slug) {
-        openInvoice(slug);
-        setOpened(true);
-      } else setReady({ url: body.url, provider });
-    } catch {
-      setError(t("sub.shopFail"));
-    } finally {
-      setBusy(null);
+  const paymentOptions = (amount: { stars?: number; rub?: number }, device = false) => {
+    const methods: { id: Provider; label: string; price: string }[] = [];
+    if (amount.stars && data.providers.stars) methods.push({ id: "stars", label: t("sub.shopStars"), price: `⭐ ${amount.stars}` });
+    if (amount.rub) {
+      const adapters = [...(data.addons ?? [])].sort((a, b) => rank(a.provider) - rank(b.provider) || a.provider.localeCompare(b.provider));
+      for (const a of adapters) methods.push({ id: a.provider, label: !device && KNOWN[a.provider] ? t(KNOWN[a.provider]!) : a.name, price: rubles(amount.rub) });
     }
-  };
-
-  const methods: { id: Provider; label: string; price?: string }[] = [];
-  if (price?.stars && data.providers.stars) methods.push({ id: "stars", label: t("sub.shopStars"), price: `⭐ ${price.stars}` });
-  if (price?.rub) {
-    const adapters = [...(data.addons ?? [])].sort((a, b) => rank(a.provider) - rank(b.provider) || a.provider.localeCompare(b.provider));
-    for (const a of adapters) methods.push({ id: a.provider, label: KNOWN[a.provider] ? t(KNOWN[a.provider]!) : a.name, price: rubles(price.rub) });
-  }
-
-  const goName = ready ? data.addons?.find((a) => a.provider === ready.provider)?.name : undefined;
-
-  return (
-    <section className="glass sub-card p-4" aria-label={title}>
-      <h2 className="mb-1 text-[15px] font-semibold">{title}</h2>
-      {offers.length > 0 && pick ? <p className="mb-3 text-xs text-[var(--ink-500)]">{pick}{promoCode ? ` · ${t("sub.promoSelected", { code: promoCode })}` : ""}</p> : null}
-      {promoPreview ? <p className="mb-3 text-xs text-[var(--leaf-600)]">{t("sub.promoCheckoutDiscount", { discount: money(promoPreview.discount, promoPreview.currency), total: money(promoPreview.final_amount, promoPreview.currency) })}</p> : null}
-      {offers.length > 0 ? (
-        <div className="flex flex-col gap-2" role="radiogroup" aria-label={pick}>
-          {offers.map((o) => (
-            <button key={o.id} type="button" role="radio" aria-checked={picked === o.id} className="opt" onClick={() => setPicked(o.id)}>
-              <span className="flex items-center justify-between gap-2">
-                <span className="font-semibold">{o.name}</span>
-                <span className="num text-[13px] text-[var(--ink-700)]">{listPrice(o)}</span>
-              </span>
-              <span className="text-xs text-[var(--ink-500)]">{o.description}</span>
-              {o.note ? <span className="whitespace-pre-line text-xs text-[var(--ink-700)]">{o.note}</span> : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {terms ? (
-        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("sub.shopPickTerm")}>
-          {terms.map((x) => (
-            <button key={x.days} type="button" role="radio" aria-checked={term?.days === x.days} className="opt flex-1" style={{ minWidth: 96 }} onClick={() => setTermDays(x.days)}>
-              <span className="font-semibold">{x.label}</span>
-              <span className="num text-xs text-[var(--ink-600)]">{x.rub ? rubles(x.rub) : `⭐ ${x.stars}`}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {offer ? (
-        <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, methods.length))}, minmax(0, 1fr))` }}>
+    if (!methods.length) return null;
+    const goName = ready && data.addons?.find((a) => a.provider === ready.provider)?.name;
+    return (
+      <div className={device ? "sub-extra-device" : "mt-3"}>
+        {device && (
+          <p className="mb-3 flex items-center gap-2 text-[13px] font-medium">
+            <Smartphone size={18} className="shrink-0" aria-hidden />{t("sub.deviceBuyHint")}
+          </p>
+        )}
+        <div className="sub-methods">
           {methods.map((m, i) => (
-            <Button key={m.id} variant={i === 0 ? "primary" : "glass"} className="flex-col gap-0 py-2" style={{ height: "auto" }} loading={busy === m.id} disabled={!!busy} onClick={() => void pay(m.id)}>
-              <span className="text-[13px] font-semibold">{m.price}</span>
-              <span className="text-[11px] opacity-80">{m.label}</span>
+            <Button
+              key={m.id}
+              variant={!device && i === 0 ? "primary" : "glass"}
+              loading={busy?.id === m.id && busy.device === device}
+              disabled={!!busy}
+              onClick={() => void pay(m.id, device)}
+            >
+              <b className="num">{m.price}</b>
+              <span>{m.label}</span>
             </Button>
           ))}
         </div>
-      ) : null}
-      {ready && !busy && !error ? (
-        <div className="mt-3 flex flex-col gap-2">
-          <Button
-            variant="primary"
-            block
-            onClick={() => {
-              // Straight from the tap: no await between it and the bridge call.
-              openLink(ready.url);
-              setOpened(true);
-            }}
-          >
-            {goName ? t("sub.shopGoVia", { name: goName }) : t("sub.shopGo")}
-          </Button>
-          {opened ? null : <p className="text-xs text-[var(--ink-500)]">{t("sub.shopGoHint")}</p>}
-        </div>
-      ) : null}
-      {data.device && token ? (() => {
-        const rub = data.device.rub ?? 0;
-        const stars = data.device.stars ?? 0;
-        const hasStars = stars > 0 && !!data.providers.stars;
-        const addons = rub > 0 && data.addons ? data.addons : [];
-        if (!hasStars && addons.length === 0) return null;
-        return (
-          <div className={offers.length > 0 ? "mt-4 border-t border-[var(--hairline)] pt-3" : "mt-2"}>
-            <p className="mb-2 text-xs font-medium text-[var(--ink-700)]">{t("sub.deviceBuyHint")}</p>
-            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(2, (hasStars ? 1 : 0) + addons.length)}, minmax(0, 1fr))` }}>
-              {hasStars && (
-                <Button
-                  variant="primary"
-                  disabled={busy !== null}
-                  className="flex-col gap-0 py-2"
-                  style={{ height: "auto" }}
-                  onClick={() => void payDevice("stars")}
-                >
-                  <span className="text-[13px] font-semibold">⭐ {stars}</span>
-                  <span className="text-[11px] opacity-80">{t("sub.shopStars")}</span>
-                </Button>
-              )}
-              {addons.map((a) => (
-                <Button
-                  key={a.provider}
-                  variant="glass"
-                  disabled={busy !== null}
-                  className="flex-col gap-0 py-2"
-                  style={{ height: "auto" }}
-                  onClick={() => void payDevice(a.provider as Provider)}
-                >
-                  <span className="text-[13px] font-semibold">{rubles(rub)}</span>
-                  <span className="text-[11px] opacity-80">{a.name}</span>
-                </Button>
-              ))}
-            </div>
+        {ready && ready.device === device && !busy && !error && (
+          <div className="mt-3 flex flex-col gap-2">
+            <Button
+              variant="primary"
+              block
+              onClick={() => {
+                // Straight from the tap: no await between it and the bridge call.
+                openLink(ready.url);
+                setOpened(true);
+              }}
+            >
+              {goName ? t("sub.shopGoVia", { name: goName }) : t("sub.shopGo")}
+            </Button>
+            {!opened && <p className="sub-detail">{t("sub.shopGoHint")}</p>}
           </div>
-        );
-      })() : null}
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <section className="glass sub-card sub-shop" aria-label={title}>
+      <SectionTitle icon={field === "package_id" ? PackagePlus : field === "trial" ? Sparkles : CreditCard}>{title}</SectionTitle>
+      {offers.length > 0 && pick && <p className="sub-detail mb-3">{pick}{promoCode ? ` · ${t("sub.promoSelected", { code: promoCode })}` : ""}</p>}
+      {offers.length > 0 && (
+        <div className="sub-group" role="radiogroup" aria-label={pick}>
+          {offers.map((o) => (
+            <label key={o.id} className="sub-choice" data-selected={picked === o.id}>
+              <input name={name} type="radio" checked={picked === o.id} disabled={!!busy} onChange={() => setPicked(o.id)} />
+              <span>
+                <span className="sub-offer">
+                  <b>{o.name}</b>
+                  <strong className="num">{listPrice(o)}</strong>
+                </span>
+                {o.description && <span className="sub-detail block">{o.description}</span>}
+                {o.note && <span className="mt-1 block text-xs whitespace-pre-line text-[var(--ink-700)]">{o.note}</span>}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+      {terms && (
+        <fieldset className="sub-terms">
+          <legend>{t("sub.shopPickTerm")}</legend>
+          {terms.map((x) => (
+            <label key={x.days} className="sub-choice" data-selected={term?.days === x.days}>
+              <input className="sr-only" type="radio" name={name + "-term"} disabled={!!busy} checked={term?.days === x.days} onChange={() => setTermDays(x.days)} />
+              <b>{x.label}</b>
+              <span className="num sub-detail">{x.rub ? rubles(x.rub) : `⭐ ${x.stars}`}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {promoPreview && (
+        <p className="sub-promo-active" role="status">
+          {t("sub.promoCheckoutDiscount", { discount: money(promoPreview.discount, promoPreview.currency), total: money(promoPreview.final_amount, promoPreview.currency) })}
+        </p>
+      )}
+      {price && paymentOptions(price)}
+      {data.device && token && paymentOptions(data.device, true)}
       {error ? (
         <p className="mt-3 text-xs text-[var(--berry-600)]" role="alert">
           {error}
         </p>
       ) : null}
       {opened && !error ? (
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[var(--ink-600)]" role="status">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-600)]" role="status">
           <span className="flex items-center gap-2">
             <Check size={14} className="shrink-0 text-[var(--leaf-500)]" aria-hidden /> {t("sub.shopDone")}
           </span>
@@ -337,8 +300,8 @@ export function FreePlan({
     }
   };
   return (
-    <section className="glass sub-card p-4" aria-label={t("sub.freeTitle")}>
-      <h2 className="mb-1 text-[15px] font-semibold">{t("sub.freeTitle")}</h2>
+    <section className="glass sub-card" aria-label={t("sub.freeTitle")}>
+      <SectionTitle icon={Gift}>{t("sub.freeTitle")}</SectionTitle>
       <p className="mb-3 text-xs text-[var(--ink-500)]">{t("sub.freeAgain")}</p>
       <div className="mb-3">
         <div className="font-semibold">{offer.name}</div>

@@ -4,6 +4,7 @@ import { Button } from "../components/ui";
 import { t } from "../i18n";
 import { dateShort, time } from "../lib/format";
 import { initData, postJSON, subRoot, tokenOf } from "./net";
+import { SectionTitle } from "./section";
 import type { Info } from "./types";
 
 /** The reissue window in words: "сутки", "неделю", "10 дней". */
@@ -55,13 +56,8 @@ export function ReissueSection({ info, subURL, title, onDone }: { info: Info; su
   };
 
   return (
-    <section className="glass sub-card p-4" aria-labelledby="reissue-title">
-      <div className="mb-2 flex items-center gap-2">
-        <RefreshCw size={16} className="text-[var(--ink-600)]" aria-hidden />
-        <h2 id="reissue-title" className="text-[15px] font-semibold">
-          {title || t("sub.reissueTitle")}
-        </h2>
-      </div>
+    <section className="glass sub-card" aria-labelledby="reissue-title">
+      <SectionTitle icon={RefreshCw} id="reissue-title">{title || t("sub.reissueTitle")}</SectionTitle>
       <p className="text-[13px] text-[var(--ink-600)]">{off ? t("sub.reissueOff") : t("sub.reissueText")}</p>
       {waiting ? (
         <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[var(--hover)] p-3" role="status">
@@ -70,9 +66,9 @@ export function ReissueSection({ info, subURL, title, onDone }: { info: Info; su
         </div>
       ) : null}
       {off || waiting ? null : confirm ? (
-        <div className="mt-3 rounded-2xl bg-[var(--hover)] p-3" role="group" aria-label={title || t("sub.reissueTitle")}>
+        <div className="sub-inline-form" role="group" aria-label={title || t("sub.reissueTitle")}>
           <p className="text-[13px] text-[var(--ink-700)]">{t("sub.reissueWarn")}</p>
-          <div className="mt-2 flex justify-end gap-2">
+          <div className="mt-2 flex flex-wrap justify-end gap-2">
             <Button
               variant="ghost"
               size="sm"

@@ -1,10 +1,13 @@
 // The subscription page's body as the admin set it up (page.ts): its header, backdrop and
 // blocks in their order. The page (main.tsx) gives it the subscriber's data; the admin's
 // preview gives it a sample, so both show the same thing.
-import { Check, ChevronLeft, ChevronRight, Copy, FileText, LifeBuoy, MapPin, QrCode, Send } from "lucide-react";
+import {
+  BookOpen, ChartPie, Check, ChevronLeft, ChevronRight, Clock3, Copy, FileText, Gauge, Globe2, LifeBuoy, Link2, MapPin, Megaphone,
+  MonitorSmartphone, Plus, QrCode, Route, Send, ShieldCheck, ShieldOff, ShieldX,
+} from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Atmosphere } from "../components/atmosphere";
-import { Bar, Button, Pill, QR, Ring, Skeleton } from "../components/ui";
+import { Bar, Button, Pill, QR, Skeleton } from "../components/ui";
 import { t } from "../i18n";
 import { bytes, dateLong, dateShort, days, daysUntil } from "../lib/format";
 import { Markdown } from "../lib/markdown";
@@ -13,11 +16,12 @@ import { APPS, detect, enc, type Platform } from "./apps";
 import { Devices } from "./devices";
 import { outside } from "./net";
 import { backdropStyle, blockTitle, MINI_APP_ONLY, orderApps, PLATFORMS, type DocItem, type DocView, type PageBlock, type PageConfig, type PageLook } from "./page";
+import { SectionTitle } from "./section";
 import type { Info } from "./types";
 
 const PLATFORM_LABEL: Record<Platform, string> = { ios: "iPhone", android: "Android", windows: "Windows", macos: "Mac", linux: "Linux" };
 
-/** What is behind the cards: the theme's dawn, or the admin's colour, gradient or picture. */
+/** What is behind the cards: the theme, or the admin's colour, gradient or picture. */
 export function PageBackdrop({ look, image }: { look: PageLook; image?: string }) {
   const style = backdropStyle(look, image);
   if (!style) return <Atmosphere calm />;
@@ -29,35 +33,27 @@ export function PageBackdrop({ look, image }: { look: PageLook; image?: string }
   );
 }
 
-/** The column the page lives in, with the brand on top. */
+/** One reading order across the public page, Telegram and the editor preview. */
 export function PageShell({ config, brand, logo, right, children }: { config: PageConfig; brand: string; logo?: string; right?: ReactNode; children: ReactNode }) {
   const b = config.brand;
   const mark =
     b.logo === "image" && logo ? (
-      <img src={logo} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-[9px] object-cover" decoding="async" />
+      <img src={logo} alt="" width={44} height={44} className="sub-logo" decoding="async" />
     ) : b.logo === "emoji" && b.emoji ? (
-      <span className="grid h-7 w-7 shrink-0 place-items-center text-[20px] leading-none" aria-hidden>
-        {b.emoji}
-      </span>
+      <span className="sub-logo emoji" aria-hidden>{b.emoji}</span>
     ) : b.logo === "none" ? null : (
-      <span className="font-display grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-[var(--fill)] text-[13px] font-semibold text-[var(--on-fill)]" aria-hidden>
-        {(brand || "V")[0]}
-      </span>
+      <span className="sub-logo letter" aria-hidden>{Array.from(brand || "V")[0]}</span>
     );
   return (
-    <main className="calm-glass mx-auto flex max-w-[440px] flex-col gap-3 px-4 pt-[calc(24px+max(env(safe-area-inset-top),var(--tg-top,0px)))] pb-[calc(40px+max(env(safe-area-inset-bottom),var(--tg-bottom,0px)))]">
-      <div className="flex items-center gap-2 px-1 pb-1">
+    <main className="sub-shell">
+      <header className="sub-brand" data-backdrop={config.look.background.kind}>
         {mark}
-        {b.subtitle ? (
-          <span className="flex min-w-0 flex-col">
-            <span className="font-display truncate text-[15px] leading-5 font-semibold tracking-tight">{brand}</span>
-            <span className="truncate text-xs text-[var(--ink-500)]">{b.subtitle}</span>
-          </span>
-        ) : (
-          <span className="font-display text-[15px] font-semibold tracking-tight">{brand}</span>
-        )}
+        <div className="min-w-0">
+          <div className="sub-name">{brand}</div>
+          {b.subtitle && <div className="sub-subtitle">{b.subtitle}</div>}
+        </div>
         {right}
-      </div>
+      </header>
       {children}
     </main>
   );
@@ -122,7 +118,7 @@ function block(b: PageBlock, p: BlocksProps): ReactNode {
     case "telegram": {
       const telegram = safeHref(info.telegram);
       return telegram && !p.tgMode ? (
-        <a className="btn btn-glass btn-block h-12 rounded-2xl" href={telegram} target="_blank" rel="noreferrer noopener">
+        <a className="btn btn-glass btn-block sub-action" href={telegram} target="_blank" rel="noreferrer noopener">
           <Send size={18} aria-hidden /> {blockTitle(b, t("sub.openTelegram"))}
         </a>
       ) : null;
@@ -130,7 +126,7 @@ function block(b: PageBlock, p: BlocksProps): ReactNode {
     case "support": {
       const support = safeHref(info.support_url, { tg: true });
       return support ? (
-        <a className="btn btn-glass btn-block h-12 rounded-2xl" href={support} target="_blank" rel="noreferrer noopener" {...outside(support)}>
+        <a className="btn btn-glass btn-block sub-action" href={support} target="_blank" rel="noreferrer noopener" {...outside(support)}>
           <LifeBuoy size={18} aria-hidden /> {blockTitle(b, t("sub.support"))}
         </a>
       ) : null;
@@ -143,30 +139,69 @@ function block(b: PageBlock, p: BlocksProps): ReactNode {
   return null;
 }
 
-/** A block's heading: the admin's own, or its usual one. */
-function Heading({ children, className = "mb-3" }: { children: ReactNode; className?: string }) {
-  return <h2 className={`${className} text-[15px] font-semibold`}>{children}</h2>;
+/** The badge changes with the state. The heading always carries the meaning in text. */
+function StatusArt({ state }: { state: Info["state"] }) {
+  const Icon = { active: ShieldCheck, expiring: Clock3, expired: ShieldX, limited: Gauge, disabled: ShieldOff }[state];
+  return (
+    <div className="sub-status-art" aria-hidden>
+      <svg viewBox="0 0 164 148" fill="none">
+        <ellipse cx="82" cy="74" rx="81" ry="36" transform="rotate(-32 82 74)" stroke="currentColor" strokeWidth="1.5" opacity=".46" />
+        <g fill="currentColor">
+          {Array.from({ length: 6 }, (_, i) => <rect key={i} x="64" y="16" width="36" height="116" rx="18" transform={`rotate(${i * 30 + 8} 82 74)`} />)}
+          <circle cx="82" cy="74" r="47" />
+          <path d="M24 9Q25 22 38 23Q25 24 24 37Q23 24 10 23Q23 22 24 9Z" />
+          <path d="M141 100Q142 110 152 111Q142 112 141 122Q140 112 130 111Q140 110 141 100Z" />
+          <circle cx="27" cy="125" r="4" />
+          <circle cx="139" cy="23" r="5" />
+        </g>
+      </svg>
+      <Icon strokeWidth={1.85} />
+    </div>
+  );
 }
 
 function Status({ info, selling }: { info: Info; selling: boolean }) {
   const d = info.expires_at ? daysUntil(info.expires_at) : null;
   const firstName = info.name.split(/\s+/)[0] ?? "";
   const tone = ({ active: "ok", expiring: "warn", limited: "bad", expired: "bad", disabled: "off" } as const)[info.state];
-  // Links from the server are followed only when they are http(s) (or Telegram's own).
   const support = safeHref(info.support_url, { tg: true });
   return (
-    <section className="glass sub-card reveal p-4">
-      <h1 className="font-display text-xl leading-7 font-medium tracking-tight">{t(`sub.status.${info.state}`, { name: firstName })}</h1>
-      <div className="mt-2 flex items-center justify-between gap-2 text-[13px] text-[var(--ink-600)]">
-        <span>{info.expires_at ? t("sub.until", { date: dateLong(info.expires_at) }) : t("sub.forever")}</span>
-        {d !== null && d >= 0 ? <Pill tone={tone}>{days(d)}</Pill> : null}
+    <section className="glass sub-card sub-status" data-state={tone}>
+      <div>
+        <h1>{t(`sub.status.${info.state}`, { name: firstName })}</h1>
+        <div className="sub-period">
+          <span>{info.expires_at ? t("sub.until", { date: dateLong(info.expires_at) }) : t("sub.forever")}</span>
+          {d !== null && d >= 0 && <Pill tone={tone}>{days(d)}</Pill>}
+        </div>
       </div>
-      {(info.state === "expired" || info.state === "limited" || info.state === "disabled") && support && !selling ? (
-        <a className="btn btn-primary btn-block mt-4" href={support} target="_blank" rel="noreferrer noopener" {...outside(support)}>
-          {t("sub.renew")}
+      <StatusArt state={info.state} />
+      {(tone === "bad" || tone === "off") && support && !selling && (
+        <a className="btn btn-primary btn-block col-span-full" href={support} target="_blank" rel="noreferrer noopener" {...outside(support)}>
+          <LifeBuoy size={18} aria-hidden />{t("sub.renew")}
         </a>
-      ) : null}
+      )}
     </section>
+  );
+}
+
+/** The arc and its label both represent the amount remaining, including packages. */
+function Remaining({ left, cap }: { left: number | null; cap: number }) {
+  const ratio = left === null ? 1 : cap > 0 ? left / cap : 0;
+  const [value, unit] = left !== null ? bytes(left).split(" ") : ["∞"];
+  return (
+    <div className="sub-quota" data-tone={ratio === 0 ? "empty" : ratio < 0.15 ? "low" : undefined}>
+      <svg viewBox="0 0 144 144" fill="none" strokeWidth="10" aria-hidden>
+        <circle cx="72" cy="72" r="66" stroke="var(--sub-muted)" />
+        {ratio > 0 && (
+          <circle cx="72" cy="72" r="66" stroke="currentColor" strokeLinecap="round" pathLength="100"
+            transform="rotate(-90 72 72)" strokeDasharray={`${ratio * 100} 100`} />
+        )}
+      </svg>
+      <div>
+        <b className="num">{value}</b>
+        <span>{left !== null ? t("sub.left", { unit: unit ?? "" }) : t("sub.unlimited")}</span>
+      </div>
+    </div>
   );
 }
 
@@ -176,51 +211,32 @@ function Traffic({ block: b, info }: { block: PageBlock; info: Info }) {
   // Traffic packages are spent after the tariff's traffic: they add to what is left.
   const left = info.limit != null ? Math.max(0, info.limit - used) + extra : null;
   const cap = info.limit != null ? Math.max(info.limit, used) + extra : 0;
-  const pct = cap ? (used / cap) * 100 : 0;
   const ofTotal = (limit: number, more: number) => t("sub.of", { total: more > 0 ? t("sub.plusPackages", { limit: bytes(limit), extra: bytes(more) }) : bytes(limit) });
-  const [leftValue, leftUnit] = left != null ? bytes(left).split(" ") : ["∞", ""];
-  const numbers = (
-    <>
-      <Ring size={104} pct={info.limit != null ? pct : 100} label={leftValue} sub={left != null ? t("sub.left", { unit: leftUnit ?? "" }) : t("sub.unlimited")} />
-      <div className="flex flex-col gap-2 text-xs text-[var(--ink-500)]">
-        <div>
-          {t("sub.used")}
-          <b className="num block text-base font-medium text-[var(--ink-900)]">{info.limit != null ? `${bytes(used)} ${ofTotal(info.limit, extra)}` : bytes(used)}</b>
-        </div>
-        {info.resets_at ? (
-          <div>
-            {t("sub.resets")}
-            <b className="block text-base font-medium text-[var(--ink-900)]">{dateShort(info.resets_at)}</b>
-          </div>
-        ) : null}
-        {info.device_limit ? (
-          <div>
-            {t("sub.devices")}
-            <b className="num block text-base font-medium text-[var(--ink-900)]">{t(info.device_mode === "online" ? "sub.upToOnline" : "sub.upTo", { n: info.device_limit })}</b>
-          </div>
-        ) : null}
-        {info.speed_limit ? (
-          <div>
-            {t("sub.speed")}
-            <b className="num block text-base font-medium text-[var(--ink-900)]">{t("sub.speedUpTo", { n: info.speed_limit })}</b>
-          </div>
-        ) : null}
-      </div>
-    </>
-  );
   return (
     <>
-      {b.title ? (
-        <section className="glass sub-card p-4">
-          <Heading>{b.title}</Heading>
-          <div className="grid grid-cols-[104px_1fr] items-center gap-4">{numbers}</div>
-        </section>
-      ) : (
-        <section className="glass sub-card grid grid-cols-[104px_1fr] items-center gap-4 p-4">{numbers}</section>
-      )}
+      <section className="glass sub-card">
+        {b.title && <SectionTitle icon={ChartPie}>{b.title}</SectionTitle>}
+        <div className="sub-traffic">
+          <Remaining left={left} cap={cap} />
+          <dl>
+            <div>
+              <dt>{t("sub.used")}</dt>
+              <dd className="num">{bytes(used)} {info.limit != null && <span>{ofTotal(info.limit, extra)}</span>}</dd>
+            </div>
+            {info.resets_at && <div><dt>{t("sub.resets")}</dt><dd>{dateShort(info.resets_at)}</dd></div>}
+            {info.device_limit > 0 && (
+              <div>
+                <dt>{t("sub.devices")}</dt>
+                <dd>{t(info.device_mode === "online" ? "sub.upToOnline" : "sub.upTo", { n: info.device_limit })}</dd>
+              </div>
+            )}
+            {!!info.speed_limit && <div><dt>{t("sub.speed")}</dt><dd>{t("sub.speedUpTo", { n: info.speed_limit })}</dd></div>}
+          </dl>
+        </div>
+      </section>
       {info.pools?.length ? (
-        <section className="glass sub-card p-4">
-          <Heading>{t("sub.pools")}</Heading>
+        <section className="glass sub-card">
+          <SectionTitle icon={ChartPie}>{t("sub.pools")}</SectionTitle>
           <ul className="flex flex-col gap-3">
             {info.pools.map((pool) => (
               <li key={pool.name}>
@@ -228,7 +244,7 @@ function Traffic({ block: b, info }: { block: PageBlock; info: Info }) {
                   <span className="font-medium">{pool.name}</span>
                   <span className="num text-xs text-[var(--ink-600)]">{pool.limit != null ? `${bytes(pool.used)} ${ofTotal(pool.limit, pool.extra ?? 0)}` : bytes(pool.used)}</span>
                 </div>
-                {pool.limit != null ? <Bar label={pool.name} pct={Math.min(100, (pool.used / (Math.max(pool.limit, pool.used) + (pool.extra ?? 0))) * 100)} /> : null}
+                {pool.limit != null ? <Bar label={pool.name} pct={Math.min(100, (pool.used / (Math.max(pool.limit, pool.used, 1) + (pool.extra ?? 0))) * 100)} /> : null}
                 {pool.limit != null && pool.used >= pool.limit && !pool.extra ? <p className="mt-1 text-xs text-[var(--berry-600)]">{t("sub.poolOut")}</p> : null}
               </li>
             ))}
@@ -252,47 +268,41 @@ function Apps({ block: b, config, subURL, brand, happ, tgMode, platform }: { blo
   if (shown.length === 0) return null;
   const tab = shown.includes(current) ? current : shown[0]!;
   return (
-    <section className="glass sub-card p-4">
-      <Heading>{blockTitle(b, t("sub.connect"))}</Heading>
-      {shown.length > 1 ? (
-        <div className="mb-3 flex gap-1 overflow-x-auto rounded-[14px] bg-[var(--hover)] p-1" role="group" aria-label={t("sub.platform")}>
+    <section className="glass sub-card">
+      <SectionTitle icon={MonitorSmartphone}>{blockTitle(b, t("sub.connect"))}</SectionTitle>
+      {shown.length > 1 && (
+        <div className="sub-tabs" role="group" aria-label={t("sub.platform")}>
           {shown.map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={tab === k}
-              onClick={() => setCurrent(k)}
-              className="h-8 flex-auto shrink-0 rounded-[10px] px-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ink-600)] aria-pressed:bg-[var(--surface-solid)] aria-pressed:text-[var(--ink-900)] aria-pressed:shadow-sm"
-            >
+            <button key={k} type="button" aria-pressed={tab === k} onClick={() => setCurrent(k)}>
               {PLATFORM_LABEL[k]}
             </button>
           ))}
         </div>
-      ) : null}
-      <div className="row-list">
+      )}
+      <ul className="sub-group sub-apps">
         {lists[tab].map((a, i) => (
-          <div key={a.name} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 py-2">
-            <span className="font-display grid h-10 w-10 place-items-center rounded-xl border border-[var(--hairline)] bg-[var(--surface-solid)] text-sm font-semibold text-[var(--ink-700)]" aria-hidden>
-              {a.name[0]}
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">{a.name}</div>
-              <div className="text-xs text-[var(--ink-500)]">
-                {i === 0 ? <span className="font-medium text-[var(--mikan-700)]">{t("sub.recommended")} · </span> : null}
-                {t(`sub.notes.${a.note}`)}
+          <li key={a.name} className="sub-row">
+            <span className="sub-avatar" aria-hidden>{a.name[0]}</span>
+            <div>
+              <div className="sub-row-name">
+                <span>{a.name}</span>
+                {i === 0 && <span className="sub-recommend">{t("sub.recommended")}</span>}
               </div>
+              <div className="sub-detail">{t(`sub.notes.${a.note}`)}</div>
             </div>
             <a
               className={i === 0 ? "btn btn-primary btn-sm" : "btn btn-glass btn-sm"}
               href={a.link(subURL, brand, happ)}
               title={tgMode ? t("sub.tgBrowser") : undefined}
+              aria-label={`${t("common.add")} ${a.name}`}
               {...outside(subURL + "#open=" + enc(a.name))}
             >
-              {t("common.add")}
+              <Plus size={16} aria-hidden />
+              <span>{t("common.add")}</span>
             </a>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
@@ -303,12 +313,12 @@ const detectOnce = (): Platform => (detected ??= detect());
 
 function Guide({ block: b }: { block: PageBlock }) {
   return (
-    <section className="glass sub-card p-4">
-      <Heading>{blockTitle(b, t("sub.howTo"))}</Heading>
-      <ol className="flex flex-col gap-3 text-[13px] text-[var(--ink-600)]">
+    <section className="glass sub-card">
+      <SectionTitle icon={Route}>{blockTitle(b, t("sub.howTo"))}</SectionTitle>
+      <ol className="sub-steps">
         {([1, 2, 3] as const).map((n) => (
-          <li key={n} className="grid grid-cols-[28px_1fr] items-start gap-3">
-            <span className="font-display grid h-7 w-7 place-items-center rounded-full border border-[var(--hairline)] bg-[var(--surface-solid)] text-xs font-semibold">{n}</span>
+          <li key={n}>
+            <span aria-hidden>{n}</span>
             <div>
               <b className="block font-semibold text-[var(--ink-900)]">{t(`sub.steps.${n}.title`)}</b>
               {t(`sub.steps.${n}.text`)}
@@ -322,17 +332,17 @@ function Guide({ block: b }: { block: PageBlock }) {
 
 function Instructions({ block: b, docs, onOpen }: { block: PageBlock; docs: DocItem[]; onOpen: (id: number) => void }) {
   return (
-    <section className="glass sub-card p-4">
-      <Heading className="mb-1">{blockTitle(b, t("sub.docs"))}</Heading>
-      <ul className="row-list">
+    <section className="glass sub-card">
+      <SectionTitle icon={BookOpen}>{blockTitle(b, t("sub.docs"))}</SectionTitle>
+      <ul className="sub-group">
         {docs.map((d) => (
           <li key={d.id}>
-            <button type="button" id={`doc-${d.id}`} className="grid w-full grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 py-3 text-left" onClick={() => onOpen(d.id)}>
-              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-[var(--hover)] text-base leading-none text-[var(--ink-600)]" aria-hidden>
+            <button type="button" id={`doc-${d.id}`} className="sub-row w-full text-left" onClick={() => onOpen(d.id)}>
+              <span className="sub-avatar" aria-hidden>
                 {d.emoji || <FileText size={16} />}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{d.title}</span>
+                <span className="block text-sm font-semibold">{d.title}</span>
                 {d.platform ? <span className="block text-xs text-[var(--ink-500)]">{PLATFORM_LABEL[d.platform as Platform] ?? d.platform}</span> : null}
               </span>
               <ChevronRight size={18} className="text-[var(--ink-400)]" aria-hidden />
@@ -360,8 +370,8 @@ function SubLink({ block: b, subURL, qr }: { block: PageBlock; subURL: string; q
     }
   };
   return (
-    <section className="glass sub-card p-4">
-      <Heading>{blockTitle(b, t("sub.link"))}</Heading>
+    <section className="glass sub-card">
+      <SectionTitle icon={Link2}>{blockTitle(b, t("sub.link"))}</SectionTitle>
       <div className="link-field">
         <span ref={field} className="mono">
           {subURL}
@@ -372,12 +382,12 @@ function SubLink({ block: b, subURL, qr }: { block: PageBlock; subURL: string; q
       </div>
       {qr ? (
         <>
-          <button type="button" className="btn btn-glass btn-sm mt-2" onClick={() => setShowQR((v) => !v)} aria-expanded={showQR}>
+          <button type="button" className="btn btn-glass btn-block sub-qr-toggle" onClick={() => setShowQR((v) => !v)} aria-expanded={showQR}>
             <QrCode size={16} aria-hidden /> {t("sub.qrOther")}
           </button>
           {showQR ? (
-            <div className="mt-3 flex justify-center">
-              <QR value={subURL} size={200} />
+            <div className="sub-qr">
+              <QR value={subURL} size={200} label={blockTitle(b, t("sub.link"))} />
             </div>
           ) : null}
         </>
@@ -389,8 +399,9 @@ function SubLink({ block: b, subURL, qr }: { block: PageBlock; subURL: string; q
 function Announce({ block: b, text, url }: { block: PageBlock; text: string; url?: string }) {
   const href = safeHref(url, { tg: true });
   return (
-    <section className="glass sub-card p-4" role="note">
-      {b.title ? <Heading className="mb-1">{b.title}</Heading> : null}
+    <section className="glass sub-card sub-announce" role="note">
+      <Megaphone size={20} aria-hidden />
+      {b.title && <h2>{b.title}</h2>}
       <p className="break-words whitespace-pre-wrap text-[13px] leading-5 text-[var(--ink-700)]">{text}</p>
       {href ? (
         <a className="btn btn-glass btn-sm mt-3" href={href} target="_blank" rel="noreferrer noopener" {...outside(href)}>
@@ -403,11 +414,11 @@ function Announce({ block: b, text, url }: { block: PageBlock; text: string; url
 
 function Locations({ block: b, names }: { block: PageBlock; names: string[] }) {
   return (
-    <section className="glass sub-card p-4">
-      <Heading>{blockTitle(b, t("sub.locations"))}</Heading>
+    <section className="glass sub-card">
+      <SectionTitle icon={Globe2}>{blockTitle(b, t("sub.locations"))}</SectionTitle>
       <ul className="flex flex-wrap gap-2">
         {names.map((n) => (
-          <li key={n} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-soft)] px-3 text-[13px] font-medium text-[var(--ink-700)]">
+          <li key={n} className="sub-place">
             <MapPin size={14} className="text-[var(--mikan-600)]" aria-hidden />
             {n}
           </li>
@@ -422,8 +433,8 @@ const mdLink = (tgMode: boolean) => (tgMode ? (href: string) => outside(href) : 
 
 function TextBlock({ block: b, tgMode }: { block: PageBlock; tgMode: boolean }) {
   return (
-    <section className="glass sub-card p-4">
-      {b.title ? <Heading>{b.title}</Heading> : null}
+    <section className="glass sub-card">
+      {b.title ? <h2 className="mb-3">{b.title}</h2> : null}
       <Markdown text={b.text ?? ""} link={mdLink(tgMode)} />
     </section>
   );
@@ -433,7 +444,7 @@ function Links({ block: b }: { block: PageBlock }) {
   const buttons = (b.links ?? []).map((l, i) => {
     const href = safeHref(l.url, { tg: true });
     return href ? (
-      <a key={i} className="btn btn-glass btn-block h-12 rounded-2xl" href={href} target="_blank" rel="noreferrer noopener" {...outside(href)}>
+      <a key={i} className="btn btn-glass btn-block sub-action" href={href} target="_blank" rel="noreferrer noopener" {...outside(href)}>
         {l.emoji ? (
           <span className="text-base leading-none" aria-hidden>
             {l.emoji}
@@ -445,8 +456,8 @@ function Links({ block: b }: { block: PageBlock }) {
   });
   if (!b.title) return <>{buttons}</>;
   return (
-    <section className="glass sub-card p-4">
-      <Heading>{b.title}</Heading>
+    <section className="glass sub-card">
+      <h2 className="mb-3">{b.title}</h2>
       <div className="flex flex-col gap-2">{buttons}</div>
     </section>
   );
@@ -481,7 +492,7 @@ export function DocScreen({ item, load, onBack, tgMode }: { item?: DocItem; load
           <ChevronLeft size={16} aria-hidden /> {t("sub.docsBack")}
         </Button>
       </div>
-      <article className="glass sub-card p-4" aria-busy={doc === "loading" || undefined}>
+      <article className="glass sub-card" aria-busy={doc === "loading" || undefined}>
         {shown ? (
           <div className="mb-3 flex items-start gap-3">
             {shown.emoji ? (

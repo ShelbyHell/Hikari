@@ -1,10 +1,11 @@
-import { Hourglass, Laptop, Layers, Pencil, Smartphone } from "lucide-react";
+import { MonitorSmartphone, Hourglass, Laptop, Layers, Pencil, Smartphone } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button, Pill } from "../components/ui";
 import { t, tMaybe } from "../i18n";
 import { DEVICE_NAME_MAX, desktopOS, deviceDetails, deviceLabel, reportedName } from "../lib/devices";
 import { ago, bytes, dateShort, time } from "../lib/format";
 import { postJSON } from "./net";
+import { SectionTitle } from "./section";
 import type { Device, Info } from "./types";
 
 function deviceName(d: Device): string {
@@ -41,13 +42,13 @@ function RenameForm({ d, subURL, onDone }: { d: Device; subURL: string; onDone: 
     }
   };
   return (
-    <form className="mt-2 rounded-2xl bg-[var(--hover)] p-3" onSubmit={(e) => void save(e)} noValidate>
+    <form className="sub-inline-form" onSubmit={(e) => void save(e)} noValidate>
       <label htmlFor={id} className="text-[13px] font-medium text-[var(--ink-700)]">
         {t("sub.renameField")}
       </label>
       <input
         id={id}
-        className="input mt-1"
+        className="input mt-2"
         value={name}
         maxLength={DEVICE_NAME_MAX}
         placeholder={(d.shared ? t("sub.sharedPlace") : reportedName(d)) || t("sub.device")}
@@ -67,7 +68,7 @@ function RenameForm({ d, subURL, onDone }: { d: Device; subURL: string; onDone: 
           {t("sub.renameHint")}
         </p>
       )}
-      <div className="mt-2 flex justify-end gap-2">
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
         <Button variant="ghost" size="sm" disabled={busy} onClick={() => onDone(false)}>
           {t("common.cancel")}
         </Button>
@@ -164,16 +165,19 @@ export function Devices({ info, subURL, reload, title }: { info: Info; subURL: s
   };
 
   return (
-    <section className="glass sub-card p-4" aria-labelledby="devices-title">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="devices-title" tabIndex={-1} className="text-[15px] font-semibold">
-          {title || t("sub.devicesTitle")}
-        </h2>
-        {info.device_limit > 0 ? (
-          <Pill tone={full ? "warn" : "ok"}>{online ? t("sub.devicesOnline", { limit: info.device_limit }) : t("sub.devicesCount", { n: list.length, limit: info.device_limit })}</Pill>
-        ) : null}
-      </div>
-      {full ? <p className="mb-3 rounded-2xl bg-[var(--hover)] p-3 text-[13px] text-[var(--ink-700)]">{t("sub.devicesFull")}</p> : null}
+    <section className="glass sub-card" aria-labelledby="devices-title">
+      <SectionTitle
+        icon={MonitorSmartphone}
+        id="devices-title"
+        aside={info.device_limit > 0 && (
+          <Pill tone={full ? "warn" : "ok"}>
+            {online ? t("sub.devicesOnline", { limit: info.device_limit }) : t("sub.devicesCount", { n: list.length, limit: info.device_limit })}
+          </Pill>
+        )}
+      >
+        {title || t("sub.devicesTitle")}
+      </SectionTitle>
+      {full ? <p className="sub-warning">{t("sub.devicesFull")}</p> : null}
       {wait && list.length > 0 ? (
         <div className="mb-3 flex items-start gap-2 rounded-2xl bg-[var(--hover)] p-3" role="status">
           <Hourglass size={18} className="mt-0.5 shrink-0 text-[var(--mikan-600)]" aria-hidden />
@@ -186,26 +190,26 @@ export function Devices({ info, subURL, reload, title }: { info: Info; subURL: s
       {list.length === 0 ? (
         <p className="text-[13px] text-[var(--ink-500)]">{t("sub.devicesEmpty")}</p>
       ) : (
-        <ul className="row-list">
+        <ul className="sub-group sub-devices">
           {list.map((d) => {
             const name = deviceName(d);
             const meta = deviceDetails(d, !d.shared);
             return (
-              <li key={d.id} className="py-2">
-                <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--hairline)] bg-[var(--surface-solid)] text-[var(--ink-600)]" aria-hidden>
-                    {d.shared ? <Layers size={18} /> : desktopOS.test(d.os) ? <Laptop size={18} /> : <Smartphone size={18} />}
+              <li key={d.id}>
+                <div className="sub-row">
+                  <span className="sub-avatar" aria-hidden>
+                    {d.shared ? <Layers size={21} /> : desktopOS.test(d.os) ? <Laptop size={21} /> : <Smartphone size={21} />}
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">{name}</div>
-                    <div className="text-xs break-words text-[var(--ink-500)]">
+                    <div className="sub-row-name">{name}</div>
+                    <div className="sub-detail">
                       {meta ? `${meta} · ` : ""}
                       {d.used ? `${bytes(d.used)} · ` : ""}
                       {ago(d.last_seen)}
                     </div>
                   </div>
                   {confirm === d.id ? null : (
-                    <div className="flex items-center gap-1">
+                    <div className="sub-device-actions">
                       <button
                         id={`rename-${d.id}`}
                         type="button"
@@ -230,14 +234,14 @@ export function Devices({ info, subURL, reload, title }: { info: Info; subURL: s
                 </div>
                 {renaming === d.id ? <RenameForm d={d} subURL={subURL} onDone={(saved) => void doneRenaming(d.id, saved)} /> : null}
                 {confirm === d.id ? (
-                  <div className="mt-2 rounded-2xl bg-[var(--hover)] p-3" role="group" aria-label={t("sub.unbindLabel", { name })}>
+                  <div className="sub-inline-form" role="group" aria-label={t("sub.unbindLabel", { name })}>
                     <p className="text-[13px] text-[var(--ink-700)]">{t("sub.unbindWarn")}</p>
                     {returnHours !== 0 && !d.shared ? (
                       <p className="mt-1 text-[13px] font-medium text-[var(--ink-800)]">
                         {returnHours < 0 ? t("sub.unbindWarnNever") : t("sub.unbindWarnReturn", { pause: pause(returnHours) })}
                       </p>
                     ) : null}
-                    <div className="mt-2 flex justify-end gap-2">
+                    <div className="mt-3 flex flex-wrap justify-end gap-2">
                       <Button variant="ghost" size="sm" disabled={busy} autoFocus onClick={() => setConfirm(null)}>
                         {t("common.cancel")}
                       </Button>
@@ -257,7 +261,7 @@ export function Devices({ info, subURL, reload, title }: { info: Info; subURL: s
           {error}
         </p>
       ) : null}
-      <p className="mt-2 text-xs text-[var(--ink-500)]">{note}</p>
+      <p className="sub-detail mt-3">{note}</p>
     </section>
   );
 }
