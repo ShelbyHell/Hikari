@@ -13,8 +13,6 @@ for (const mobile of [false, true]) {
         const lang = info.project.name;
         if (dashboard && !mobile) await page.setViewportSize({ width: 1440, height: 890 });
         const errors = await openPanel(page, { lang, dark, path: dashboard ? "" : "users" });
-        // Even with reduced motion, Chromium briefly composites the entrance transform.
-        await page.addStyleTag({ content: ".reveal { animation: none !important }" });
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expect(page.locator("html")).toHaveAttribute("data-tone", dark ? "dark" : "light");
         await expect(page.locator(mobile ? ".mnav" : ".sidebar")).toBeInViewport({ ratio: 0.99 });
@@ -24,6 +22,7 @@ for (const mobile of [false, true]) {
 
         if (dashboard) {
           await expect(page.locator(".kpi-value")).toHaveCount(4);
+          await expect(page.locator(".kpi").first()).toHaveCSS("animation-name", "none");
           await expect(page.locator(".overview-traffic [role=slider]")).toHaveAttribute("aria-valuemax", "24");
           await expect(page.locator(".resource-caption")).toContainText("mihomo");
           await expect(page.getByText("VLESS Reality", { exact: true })).toBeVisible();

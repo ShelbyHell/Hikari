@@ -417,7 +417,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-delay: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-delay: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
-  .glow { animation: none; }
+  .glow, .reveal { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-strong { background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
