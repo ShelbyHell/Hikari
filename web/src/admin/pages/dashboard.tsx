@@ -1,7 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { errorText, type Overview, type User } from "../../api/client";
-import { onePeriod, useInbounds, useNode, useNodes, useNodeShares, useOverview, userActions, useServerTraffic, useUserMutation, useUsers } from "../../api/hooks";
+import { meQuery, onePeriod, useInbounds, useNode, useNodes, useNodeShares, useOverview, userActions, useServerTraffic, useUserMutation, useUsers } from "../../api/hooks";
 import { buckets, TrafficChart, type Range } from "../../components/chart";
 import { QueryBoundary, StaleNotice } from "../../components/query";
 import { SymbolIcon } from "../../components/symbol";
@@ -10,10 +11,27 @@ import { Avatar, Bar, Button, ErrorState, PageHeader, Pill, Segmented, Skeleton,
 import { getLocale, t } from "../../i18n";
 import { bits, bytes, dateShort, expiryText, maskedAs, num, uptime } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
+import { useDashboardLayout } from "./dashboard-layout";
 import "./dashboard.css";
 
 export function Dashboard() {
+  const admin = useQuery(meQuery).data?.admin;
+  return admin ? <OverviewPage key={admin.id} adminId={admin.id} /> : null;
+}
+
+function OverviewPage({ adminId }: { adminId: number }) {
   const node = useNode();
+  const nodes = useNodes();
+  const { visible, customize, reset } = useDashboardLayout(adminId, (nodes.data?.length ?? 0) >= 2);
+  const widgets = {
+    summary: <Kpis />,
+    traffic: <TrafficCard />,
+    resources: <ServerCard />,
+    attention: <AttentionCard />,
+    top: <TopCard />,
+    protocols: <ProtocolsCard />,
+    nodes: <NodeTrafficCard />,
+  };
   const status = node.isError ? t("errors.network") : node.data ? (node.data.ok ? t("dashboard.statusOk") : t("dashboard.statusDown")) : t("dashboard.statusChecking");
   const today = new Intl.DateTimeFormat(getLocale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   return (
@@ -27,23 +45,24 @@ export function Dashboard() {
           </span>
         }
         actions={
-          <Link to="/users" search={{ state: "all", q: "", create: true }} className="btn btn-primary new-client" aria-label={t("dashboard.newUser")}>
-            <SymbolIcon name="add" />
-            <span>{t("dashboard.newUser")}</span>
-          </Link>
+          <div className="dashboard-actions">
+            {customize}
+            <Link to="/users" search={{ state: "all", q: "", create: true }} className="btn btn-primary new-client" aria-label={t("dashboard.newUser")}>
+              <SymbolIcon name="add" />
+              <span>{t("dashboard.newUser")}</span>
+            </Link>
+          </div>
         }
       />
-      <Kpis />
-      <div className="overview-main">
-        <TrafficCard />
-        <ServerCard />
+      <div className="dashboard-widgets">
+        {visible.map(id => <div key={id} data-widget={id}>{widgets[id]}</div>)}
+        {!visible.length && (nodes.isPending ? <Skeleton style={{ height: 140 }} /> : (
+          <div className="card glass state-box w-full">
+            <h2>{t("dashboardLayout.empty")}</h2>
+            <Button className="mt-3" onClick={reset}>{t("dashboardLayout.reset")}</Button>
+          </div>
+        ))}
       </div>
-      <div className="overview-detail">
-        <AttentionCard />
-        <TopCard />
-        <ProtocolsCard />
-      </div>
-      <NodeTrafficCard />
     </>
   );
 }
@@ -283,11 +302,8 @@ function ProtocolsCard() {
  * compare, and the card is not there.
  */
 function NodeTrafficCard() {
-  const nodes = useNodes();
   const [range, setRange] = useState<Range>("24h");
-  const several = (nodes.data?.length ?? 0) >= 2;
-  const shares = useNodeShares(range, several);
-  if (!several) return null;
+  const shares = useNodeShares(range);
   const total = shares.data?.total ?? 0;
   return (
     <section className="card glass reveal" style={{ "--i": 8 } as React.CSSProperties} aria-labelledby="node-traffic-title">
@@ -389,7 +405,7 @@ function AttentionCard() {
               <div key={u.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3">
                 <Avatar name={u.name} seed={u.id} />
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-[13px]">
+                  <div className="attention-name">
                     <b className="truncate font-semibold">{u.name}</b>
                     <StatePill state={u.state} />
                   </div>
