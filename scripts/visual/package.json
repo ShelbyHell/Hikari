@@ -1,0 +1,12 @@
+{
+  "name": "hikari-visual",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "update": "playwright test panel.spec.mjs --update-snapshots=all"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
