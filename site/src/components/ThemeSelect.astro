@@ -1,5 +1,5 @@
 ---
-// Three icon buttons (system, light, dark) in one 36px pill instead of Starlight's select.
+// Use the same three theme choices in the header and mobile navigation.
 // The choice is stored under Starlight's own key, so its ThemeProvider applies it before paint.
 import { Icon } from '@astrojs/starlight/components';
 
@@ -22,7 +22,8 @@ const options = [
 
 <script is:inline>
 	(() => {
-		const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		let stored;
+		try { stored = localStorage.getItem('starlight-theme'); } catch { /* private mode */ }
 		const value = stored === 'light' || stored === 'dark' ? stored : 'auto';
 		document.querySelectorAll('mk-theme-select:not([data-ready]) .seg-item').forEach((b) => {
 			b.setAttribute('aria-pressed', String(b.dataset.value === value));

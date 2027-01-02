@@ -16,7 +16,7 @@ export default defineConfig({
 			title: 'Hikari',
 			description:
 				'Hikari — неофициальный форк mikan: VPN-панель на ядре mihomo, установка одной командой, ноды и каскады, Telegram-бот с оплатой. Свободная, GPL-3.0.',
-			logo: { src: './src/assets/logo.svg', alt: '' },
+			logo: { light: './src/assets/logo.svg', dark: './src/assets/mark.svg', alt: '' },
 			favicon: '/favicon.png',
 			defaultLocale: 'root',
 			locales: {
@@ -28,7 +28,6 @@ export default defineConfig({
 			credits: false,
 			customCss: [
 				'@fontsource-variable/onest',
-				'@fontsource-variable/unbounded',
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/theme.css',
 			],
@@ -48,7 +47,7 @@ export default defineConfig({
 				// Plain blocks for shell commands too: no fake window bar with dots.
 				defaultProps: { frame: 'code' },
 				styleOverrides: {
-					borderRadius: '12px',
+					borderRadius: '18px',
 					borderColor: 'var(--mk-code-line)',
 					codeBackground: 'var(--mk-code-bg)',
 					codeForeground: '#e7e9ed',

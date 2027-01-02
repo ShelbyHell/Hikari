@@ -1,8 +1,4 @@
 ---
-// The site header: logo, search from the content column on, then one row of 36px controls:
-// theme, language, GitHub and Support. Phones keep GitHub and Support as icon buttons; the
-// theme and language move to the menu (on the landing, which has no menu, a language link
-// stays in the header).
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import Search from 'virtual:starlight/components/Search';
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
@@ -21,6 +17,13 @@ const other = lang === 'en' ? 'ru' : 'en';
 	<div class="title-wrapper sl-flex">
 		<SiteTitle />
 	</div>
+	{
+		!hasSidebar && (
+			<a class="docs" href={`${import.meta.env.BASE_URL}${lang === 'en' ? 'en/' : ''}start/overview/`}>
+				{lang === 'en' ? 'Documentation' : 'Документация'}
+			</a>
+		)
+	}
 	<div class="search sl-flex print:hidden">
 		<Search />
 	</div>
@@ -31,195 +34,131 @@ const other = lang === 'en' ? 'ru' : 'en';
 		</div>
 		{
 			!hasSidebar && (
+				<button class="hbtn hbtn-theme" type="button" popovertarget="mobile-themes" aria-label={Astro.locals.t('themeSelect.accessibleLabel')}>
+					<Icon name="sun" size="1.15rem" />
+				</button>
+			)
+		}
+		{
+			!hasSidebar && (
+				<div id="mobile-themes" popover="auto"><ThemeSelect /></div>
+			)
+		}
+		{
+			!hasSidebar && (
 				<a class="hbtn hbtn-ghost hbtn-lang" href={otherLocaleUrl(Astro.url.pathname, other)} hreflang={other} lang={other} aria-label={t.otherLanguage}>
 					{other.toUpperCase()}
 				</a>
 			)
 		}
 		<a class="hbtn hbtn-ghost hbtn-github" href={links.github} aria-label={t.githubLabel}>
-			<Icon name="github" size="1rem" />
+			<Icon name="github" size="1.125rem" />
 			<span class="hbtn-text">GitHub</span>
 		</a>
 		<a class="hbtn hbtn-accent hbtn-support" href={links.sponsor} aria-label={t.supportLabel}>
-			<Icon name="heart" size="1rem" />
+			<Icon name="heart" size="1.125rem" />
 			<span class="hbtn-text">{t.support}</span>
 		</a>
 	</div>
 </div>
 
 <style>
+	.header, .controls, .prefs {
+		display: flex;
+		gap: .5rem;
+		align-items: center;
+	}
+
 	.header {
-		display: flex;
-		gap: 0.5rem;
-		justify-content: space-between;
-		align-items: center;
 		height: 100%;
+		max-width: 112rem;
+		margin-inline: auto;
 	}
 
-	.title-wrapper {
-		overflow: clip;
-		padding: 0.25rem;
-		margin: -0.25rem;
-		min-width: 0;
+	:global([data-has-hero]) .header {
+		max-width: var(--sl-content-width);
 	}
 
-	.search {
-		margin-inline-start: auto;
-	}
-
-	.controls,
-	.prefs {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.prefs {
-		display: none;
-	}
-
-	/* One family of buttons: 36px, 10px radius, the same type. */
-	.hbtn {
+	.title-wrapper { flex: none }
+	.docs, .hbtn-text, .prefs { display: none }
+	.search { margin-inline-start: auto }
+	.hbtn, .search :global(button[data-open-modal]) {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: .5rem;
 		box-sizing: border-box;
-		height: 2.25rem;
-		min-width: 2.25rem;
-		padding-inline: 0;
-		border: 1px solid transparent;
-		border-radius: 10px;
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1;
+		height: 2.625rem;
+		min-width: 2.625rem;
+		padding: 0;
+		border: none;
+		border-radius: 3rem;
+		background: var(--mk-surface);
+		color: var(--mk-ink);
+		font: 620 .875rem/1 var(--sl-font);
 		text-decoration: none;
 		white-space: nowrap;
-		transition:
-			background-color 0.15s var(--mk-ease),
-			border-color 0.15s var(--mk-ease);
+		cursor: pointer;
+		transition: background-color .2s var(--mk-ease), border-radius .2s var(--mk-ease);
 	}
-
-	.hbtn :global(svg) {
-		flex: none;
-	}
-
-	.hbtn:focus-visible {
-		outline: 2px solid var(--mk-accent);
-		outline-offset: 2px;
-	}
-
-	.hbtn-text {
-		display: none;
-	}
-
-	.hbtn-ghost {
-		border-color: var(--mk-hairline-strong);
+	.search :global(button[data-open-modal]) { width: 2.625rem }
+	.hbtn:hover, .search :global(button[data-open-modal]:hover) { background: var(--mk-accent-soft) }
+	.hbtn:active { border-radius: .875rem }
+	.hbtn-accent { background: var(--mk-fill); color: var(--mk-on-fill) }
+	.hbtn-accent:hover { background: var(--mk-fill-hover) }
+	#mobile-themes {
+		position: fixed;
+		margin: 0;
+		inset: var(--sl-nav-height) 1rem auto auto;
+		padding: .5rem;
+		border-radius: 2rem;
+		border: 1px solid var(--mk-hairline);
 		background: var(--mk-surface);
-		color: var(--mk-ink);
 	}
 
-	.hbtn-ghost:hover {
-		border-color: color-mix(in srgb, var(--mk-ink) 32%, transparent);
+	@media (max-width: 25rem) {
+		.header, .controls { gap: .25rem }
+		.hbtn-github { display: none }
+		.title-wrapper :global(.site-title) { gap: .375rem; font-size: 1.25rem }
+		.title-wrapper :global(.site-title img) { height: 2rem }
 	}
-
-	.hbtn-accent {
-		background: var(--mk-orange);
-		color: var(--mk-on-orange);
-	}
-
-	.hbtn-accent:hover {
-		background: var(--mk-orange-hover);
-	}
-
-	/* Phones: the search is an icon button of the same size. */
-	.search :global(button[data-open-modal]) {
-		box-sizing: border-box;
-		justify-content: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border: 1px solid var(--mk-hairline-strong);
-		border-radius: 10px;
-		background: var(--mk-surface);
-		color: var(--mk-ink);
-		font-size: 1rem;
-	}
-
-	.hbtn-lang {
-		padding-inline: 0.5rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.8125rem;
-	}
-
 	@media (min-width: 50rem) {
-		/* Starlight's grid: the search starts where the content column starts. */
-		:global(:root[data-has-sidebar]) {
-			--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
-		}
-		:global(:root:not([data-has-toc])) {
-			--__toc-width: 0rem;
-		}
-		.header {
-			--__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
-			--__main-column-fr: calc(
-				(
-						100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
-							(2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) -
-							var(--sl-content-width)
-					) / 2
-			);
-			display: grid;
-			grid-template-columns:
-				minmax(calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))), auto)
-				minmax(0, 1fr)
-				auto;
-			gap: var(--sl-nav-gap);
-			align-content: center;
-		}
-		.search {
-			margin-inline-start: 0;
-		}
-		/* The search starts at the content column and fills the room up to the controls. */
+		.header { gap: 1.25rem }
+		.prefs { display: flex }
+		.hbtn-lang, .hbtn-theme, #mobile-themes { display: none }
+		.search { flex: 1; max-width: 24rem }
 		.search :global(button[data-open-modal]) {
 			justify-content: flex-start;
 			width: 100%;
 			max-width: none;
-			font-size: var(--sl-text-sm);
+			padding: 0 1rem;
 			color: var(--mk-muted);
-			border-radius: 10px;
-			border-color: var(--mk-hairline-strong);
-			background: var(--mk-surface);
+			font-weight: 500;
 		}
-		.prefs {
-			display: flex;
+		:global([data-has-sidebar]) .title-wrapper {
+			width: calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x) - 1.25rem);
 		}
-		.hbtn-lang {
-			display: none;
-		}
+		:global([data-has-sidebar]) .search { margin-inline: 0 auto }
 	}
-
-	/* Between tablet and a laptop the search needs the room: no shortcut hint. */
-	@media (min-width: 50rem) and (max-width: 63.99rem) {
-		.search :global(button[data-open-modal] kbd) {
-			display: none;
-		}
+	@media (min-width: 50rem) and (max-width: 64rem) {
+		.search :global(button[data-open-modal] kbd) { display: none }
+		:global([data-has-sidebar]) .title-wrapper { width: auto }
 	}
-
-	@media (min-width: 64rem) {
-		.hbtn-support {
-			padding-inline: 0.875rem;
+	@media (min-width: 60rem) {
+		.hbtn-support { padding-inline: 1.125rem }
+		.hbtn-support .hbtn-text { display: inline }
+		.docs {
+			display: inline-flex;
+			padding: .5rem;
+			color: var(--mk-text);
+			font-size: .9375rem;
+			font-weight: 580;
+			text-decoration: none;
 		}
-		.hbtn-support .hbtn-text {
-			display: inline;
-		}
+		.docs:hover { color: var(--mk-accent-text) }
 	}
-
 	@media (min-width: 72rem) {
-		.hbtn-github {
-			padding-inline: 0.875rem;
-		}
-		.hbtn-github .hbtn-text {
-			display: inline;
-		}
+		.hbtn-github { padding-inline: 1rem }
+		.hbtn-github .hbtn-text { display: inline }
 	}
 </style>

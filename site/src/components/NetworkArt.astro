@@ -1,0 +1,45 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+---
+
+<svg viewBox="0 0 540 456" role="img" aria-label={label} fill="none" stroke-linejoin="round" stroke-linecap="round">
+	<!-- Globe and two routes that pass in front of it. -->
+	<g transform="rotate(23 270 228)" stroke="#ac8bf5" stroke-width="2">
+		<circle cx="270" cy="228" r="162" fill="#d9c9ff" stroke="none"/>
+		<ellipse cx="270" cy="228" rx="72" ry="162"/>
+		<ellipse cx="270" cy="228" rx="131" ry="162"/>
+		<path d="M270 66v324M108 228h324M125 155Q270 103 415 155M125 301Q270 353 415 301"/>
+	</g>
+	<path d="M65 336C-6 287 228 198 355 132S565 95 487 161S135 404 65 336Z" stroke="#fff3eb" stroke-width="3"/>
+	<path d="M44 141C69 58 510 244 484 327C456 415 15 231 44 141Z" stroke="#fcfaff" stroke-width="2.5" stroke-dasharray="6 10"/>
+	<circle cx="403" cy="255" r="10" fill="#4927a0" stroke="#95efcf" stroke-width="6"/>
+	<circle cx="179" cy="329" r="9" fill="#482891" stroke="#fff" stroke-width="5"/>
+	<circle cx="462" cy="178" r="10" fill="#ffc799"/>
+	<circle cx="54" cy="183" r="6" fill="#fff2df"/>
+
+	<!-- Hikari monogram. -->
+	<g transform="rotate(-10 268 223)">
+		<rect x="186" y="151" width="170" height="170" rx="52" fill="#36187b"/>
+		<rect x="183" y="140" width="170" height="170" rx="52" fill="#fff"/>
+		<path fill="#6842cc" d="M229 183q0-6 6-6h11q6 0 6 6v26h32v-26q0-6 6-6h11q6 0 6 6v75q0 6-6 6h-11q-6 0-6-6v-26h-32v26q0 6-6 6h-11q-6 0-6-6Z"/>
+		<rect x="241" y="275" width="54" height="11" rx="5.5" fill="#2ac294"/>
+	</g>
+	<g transform="translate(104 122) rotate(-14)">
+		<path fill="#95efcf" d="M0-47Q18-65 28-42Q55-49 49-21Q72-7 51 9Q66 34 36 36Q30 62 7 48Q-13 69-26 43Q-53 52-48 23Q-73 9-51-9Q-66-34-37-36Q-31-62 0-47"/>
+		<g stroke="#173e37" stroke-width="4">
+			<rect x="-24" y="-21" width="48" height="18" rx="6"/>
+			<rect x="-24" y="3" width="48" height="18" rx="6"/>
+			<path d="M-14-12h.1M-14 12h.1" stroke-width="6"/>
+		</g>
+	</g>
+	<g transform="translate(431 324) rotate(14)">
+		<rect x="-52" y="-52" width="104" height="104" rx="39" fill="#ffca9e"/>
+		<path stroke="#532839" stroke-width="4.5" d="M0-28L23-19V-2Q23 16 0 29Q-23 16-23-2V-19ZM-10 0l7 7L11-7"/>
+	</g>
+	<path fill="#fff0da" d="M417 25Q417 54 445 54Q417 54 417 83Q417 54 389 54Q417 54 417 25M91 358Q91 383 116 383Q91 383 91 408Q91 383 66 383Q91 383 91 358"/>
+	<path fill="#95efcf" d="M470 214Q470 231 487 231Q470 231 470 248Q470 231 453 231Q470 231 470 214M220 22Q220 39 237 39Q220 39 220 56Q220 39 203 39Q220 39 220 22"/>
+	<circle cx="137" cy="411" r="6" fill="#95efcf"/>
+	<circle cx="459" cy="47" r="5" fill="#95efcf"/>
+	<circle cx="364" cy="387" r="7" fill="#fff0da"/>
+</svg>

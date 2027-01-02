@@ -126,7 +126,7 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 
 	@media (min-width: 50rem) {
 		.grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		}
 	}
 
@@ -144,30 +144,32 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.25rem;
+		padding: 1.5rem;
 		border-radius: var(--mk-radius-lg);
 		background: var(--mk-surface);
-		border: 1px solid var(--mk-hairline);
 	}
+
+	.goals:not(.compact) .goal { background: var(--mk-bg) }
 
 	.head {
 		display: flex;
+		flex-direction: column-reverse;
 		align-items: flex-start;
-		justify-content: space-between;
-		gap: 0.75rem;
+		gap: 1rem;
 	}
 
 	h3 {
 		margin: 0;
-		font-size: 1.0625rem;
-		font-weight: 650;
+		font-size: 1.25rem;
+		letter-spacing: -.03em;
+		font-weight: 670;
 		line-height: 1.35;
 		color: var(--mk-ink);
 	}
 
 	.pill {
 		flex: none;
-		padding: 0.125rem 0.625rem;
+		padding: .25rem .75rem;
 		border-radius: 999px;
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -176,19 +178,23 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 		color: var(--mk-accent-text);
 	}
 
+	.compact li:nth-child(3n+2) .pill { background: var(--mk-honey-soft); color: var(--mk-honey) }
+
+	.compact li:nth-child(3n) .pill,
 	.pill.working {
 		background: var(--mk-leaf-soft);
 		color: var(--mk-leaf);
 	}
 
 	.about {
-		margin: 0;
-		font-size: 0.9375rem;
+		margin: 0 0 .5rem;
+		font-size: .9375rem;
 		color: var(--mk-text);
 	}
 
 	.bar {
-		height: 0.5rem;
+		height: .625rem;
+		margin-top: auto;
 		border-radius: 999px;
 		background: var(--mk-hairline);
 		overflow: hidden;
@@ -198,11 +204,11 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 		display: block;
 		height: 100%;
 		border-radius: inherit;
-		background: var(--mk-orange);
+		background: var(--mk-fill);
 	}
 
 	.foot {
-		margin-top: auto;
+		margin-top: .25rem;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -222,9 +228,9 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 2.25rem;
+		min-height: 2.75rem;
 		padding: 0 1rem;
-		border-radius: var(--mk-radius);
+		border-radius: 2rem;
 		font-size: 0.875rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -232,22 +238,22 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 	}
 
 	.give {
-		background: var(--mk-orange);
-		color: var(--mk-on-orange);
+		background: var(--mk-fill);
+		color: var(--mk-on-fill);
 	}
 
 	.give:hover {
-		background: var(--mk-orange-hover);
+		background: var(--mk-fill-hover);
 	}
 
 	.any {
 		align-self: flex-start;
-		border: 1px solid var(--mk-hairline-strong);
-		color: var(--mk-ink);
+		background: var(--mk-accent-soft);
+		color: var(--mk-accent-text);
 	}
 
 	.any:hover {
-		border-color: var(--mk-accent);
+		background: var(--mk-surface-2);
 	}
 
 	.give:focus-visible,
@@ -283,7 +289,8 @@ const pct = (g: Goal) => Math.min(100, Math.round((g.raised / g.target) * 100));
 	}
 
 	.ver {
-		flex: none;
+		text-align: end;
+		min-width: 6rem;
 		color: var(--mk-muted);
 	}
 </style>

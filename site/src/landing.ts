@@ -10,10 +10,7 @@ export const links = {
 	mihomo: 'https://github.com/MetaCubeX/mihomo',
 };
 
-// Two lines, so the command fits the hero without wrapping in odd places; bash reads the
-// trailing backslash as one command when it is pasted.
-export const installCommand =
-	'curl -fsSL https://github.com/ShelbyHell/Hikari/releases/latest/download/install.sh \\\n  | sudo bash';
+export const installCommand = 'curl -fsSL https://github.com/ShelbyHell/Hikari/releases/latest/download/install.sh | sudo bash';
 
 export type Lang = 'ru' | 'en';
 export type Screen = 'dashboard' | 'users' | 'inbounds' | 'telegram' | 'settings';
