@@ -1,0 +1,66 @@
+.watch-panel { display: grid; min-width: 0; gap: 16px; container-type: inline-size; }
+.watch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 26px;
+  background: var(--md-surface);
+}
+.watch-target { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.watch-target > .md-symbol { margin-left: 6px; color: var(--md-primary); }
+.watch-target select.input { background-color: var(--md-low); border-color: transparent; border-radius: 18px; font-weight: 580; }
+.watch-controls .seg button { min-height: 42px; }
+.watch-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.watch-grid > .card { min-width: 0; border-radius: 28px; background: var(--md-surface); }
+.watch-grid .card-title { display: flex; gap: 12px; align-items: center; line-height: 1.25; }
+.watch-grid .card-sub { margin-top: 12px; }
+.watch-grid .fleet-mark { width: 42px; height: 42px; }
+.watch-live, .watch-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; }
+.watch-live { padding: 12px 16px; background: var(--md-low); border-radius: 18px; }
+.watch-live span:first-child, .watch-legend span:last-child { font-size: 12px; color: var(--ink-600); }
+.watch-point {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  border: 2px solid var(--md-surface);
+}
+.watch-uptime { display: flex; flex-direction: row-reverse; flex-wrap: wrap; justify-content: start; align-items: baseline; gap: 8px; margin-block: 18px 10px; }
+.watch-uptime span { font-size: 13px; font-weight: 550; color: var(--ink-600); }
+.watch-uptime b { font-size: clamp(32px, 4cqi, 50px); line-height: 1.05; letter-spacing: -.05em; font-weight: 590; color: var(--md-on-container); }
+.watch-checks { height: 48px; }
+/* Keep each observation at its actual position. Separate groups by hour,
+   six hours or day so a 168-point history stays readable on phones. */
+.watch-checks[data-range="30d"] i:nth-child(4n),
+.watch-checks:not([data-range="30d"]) i:nth-child(6n) { border-radius: 0 5px 5px 0; margin-right: 2px; }
+.watch-checks[data-range="30d"] i:nth-child(4n+1),
+.watch-checks:not([data-range="30d"]) i:nth-child(6n+1) { border-radius: 5px 0 0 5px; }
+.watch-checks [data-selected="true"] { outline: 2px solid var(--ink-900); position: relative; }
+.watch-detail { background: var(--md-low); border-radius: 14px; padding: 10px 12px; flex-basis: 100%; }
+.watch-protocols .fleet-list > li:first-child { background: var(--md-container); color: var(--md-on-container); }
+.watch-protocols .fleet-list > li:first-child :is(dt, dd) { color: inherit; }
+.watch-protocols .fleet-list > li { padding-block: 12px; }
+@container (min-width: 970px) {
+  .watch-grid { grid-template-columns: minmax(340px, .86fr) minmax(0, 1.5fr); }
+  .watch-availability { display: flex; flex-direction: column; }
+  .watch-checks { flex: 1; min-height: 50px; max-height: 64px; }
+}
+@container (max-width: 610px) {
+  .watch-controls { padding: 12px; gap: 10px; }
+  .watch-target { width: 100%; gap: 8px; }
+  .watch-target > .md-symbol { display: none; }
+  .watch-target select.input { flex: 1; max-width: none; }
+  .watch-controls .seg { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .watch-controls .seg button { padding-inline: 5px; }
+  .watch-grid .card-title { font-size: 18px; }
+  .watch-live > span:first-child { width: 100%; }
+}
+@container (max-width: 355px) {
+  .watch-grid > .card { padding: 16px; }
+  .watch-protocols .fleet-list > li dl { grid-template-columns: 1fr; gap: 4px; }
+  .watch-protocols .fleet-list > li dl > div { display: flex; align-items: baseline; justify-content: space-between; }
+}

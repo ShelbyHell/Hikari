@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { useId } from "react";
 import { api, unwrap, type Schemas } from "../../api/client";
 import { QueryBoundary } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { Button, Pill, Skeleton } from "../../components/ui";
 import { getLocale, t } from "../../i18n";
 import { time } from "../../lib/format";
@@ -22,9 +23,9 @@ export function NodeProtocolStats({ nodeId }: { nodeId: number }) {
     enabled: nodeId > 0,
   });
   return (
-    <section className="card glass @container" aria-labelledby={title}>
+    <section className="card watch-protocols @container" aria-labelledby={title}>
       <div className="card-head flex-wrap gap-2">
-        <h2 id={title} className="card-title">{t("nodeProtocols.title")}</h2>
+        <h2 id={title} className="card-title"><span className="fleet-mark"><SymbolIcon name="settings_ethernet" /></span><span>{t("nodeProtocols.title")}</span></h2>
         <div className="flex items-center gap-2">
           {query.data?.at && <time className="num text-xs text-[var(--ink-500)]" dateTime={query.data.at}>{time(query.data.at)}</time>}
           <Button size="sm" disabled={nodeId <= 0} loading={query.isFetching} onClick={() => void query.refetch()}>
@@ -50,7 +51,7 @@ function ProtocolList({ data }: { data: Schemas["NodeProtocolStatsOutputBody"] }
       <p className="text-[13px] text-[var(--ink-600)]">
         {t(data.status === "recent_only" ? "nodeProtocols.legacy" : "nodeProtocols.hint", { minutes: data.window_seconds / 60 })}
       </p>
-      <ul className="row-list my-3">
+      <ul className="fleet-list my-3">
         <Counts name={t("nodeProtocols.total")} counts={data.total} total />
         {data.items.map((p) => <Counts key={p.protocol} name={names[p.protocol] ?? p.protocol} counts={p} shared={p.shared} />)}
       </ul>
@@ -65,7 +66,7 @@ function ProtocolList({ data }: { data: Schemas["NodeProtocolStatsOutputBody"] }
 
 function Counts({ name, counts, shared, total }: { name: string; counts: Schemas["ProtocolCounts"]; shared?: boolean; total?: boolean }) {
   return (
-    <li className="grid items-center gap-2 py-3 @min-[30rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <li className="grid items-center gap-2 @min-[30rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="flex flex-wrap items-center gap-2 font-medium">
         {name}
         {shared && <Pill tone="warn">{t("inbounds.sharedKey")}</Pill>}

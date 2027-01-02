@@ -5,12 +5,15 @@ import { api, unwrap, type Schemas } from "../../api/client";
 import { useNodes } from "../../api/hooks";
 import type { Range } from "../../components/chart";
 import { QueryBoundary } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { PageHeader, Segmented, Skeleton } from "../../components/ui";
 import { t } from "../../i18n";
 import { ago, bytes, dateShort, num, time } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
 import { NodeProtocolStats } from "./node-protocol-stats";
 import { NodeStatus } from "./node-status";
+import "./fleet.css";
+import "./monitoring.css";
 
 type Point = Schemas["NodeHistoryPoint"];
 type Node = Schemas["NodeInfo"];
@@ -29,11 +32,12 @@ export function MonitoringPage() {
       <QueryBoundary query={nodes} pending={<Skeleton style={{ height: 100 }} />}>
         {(list) => {
           const node = list.find((n) => n.id === search.node) ?? list[0];
-          if (!node) return <p className="card glass">{t("monitoring.none")}</p>;
+          if (!node) return <p className="card">{t("monitoring.none")}</p>;
           return (
-            <div className="grid min-w-0 gap-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
+            <div className="watch-panel">
+              <div className="watch-controls">
+                <div className="watch-target">
+                  <SymbolIcon name="dns" size={22} />
                   <select
                     className="input min-w-0 max-w-[340px]"
                     value={node.id}
@@ -51,8 +55,10 @@ export function MonitoringPage() {
                 ]} />
               </div>
               <NodeHistory key={node.id + range} node={node} range={range} />
-              <RelayLatencies source={node} nodes={list} />
-              <NodeProtocolStats nodeId={node.id} />
+              <div className="watch-grid">
+                <RelayLatencies source={node} nodes={list} />
+                <NodeProtocolStats nodeId={node.id} />
+              </div>
             </div>
           );
         }}
@@ -71,28 +77,24 @@ function NodeHistory({ node, range }: { node: Node; range: Range }) {
   return (
     <QueryBoundary query={history} pending={<Skeleton style={{ height: 320 }} />}>
       {(data) => (
-        <>
+        <div className="watch-grid">
           <Availability data={data} range={range} />
-          <section className="card glass min-w-0">
-            <div className="card-head flex-wrap gap-3">
-              <div>
-                <h2 className="card-title">{t("monitoring.title")}</h2>
-                <div className="card-sub">{t("monitoring.interval")} · {t(`monitoring.step${range}`)}</div>
+          <section className="card watch-load">
+            <h2 className="card-title"><span className="fleet-mark"><SymbolIcon name="monitoring" /></span><span>{t("monitoring.title")}</span></h2>
+            <div className="card-sub">{t("monitoring.interval")} · {t(`monitoring.step${range}`)}</div>
+            {live && (
+              <div className="watch-live num">
+                <span>{t("monitoring.current")}{node.checked_at && ` · ${dateShort(node.checked_at)} ${time(node.checked_at)}`}</span>
+                <span>CPU <b>{percent(node.cpu_percent)}</b></span>
+                <span>RAM <b>{bytes(node.mem_used)}</b> / {bytes(node.mem_total)}</span>
               </div>
-              {live && (
-                <div className="num flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-                  <span className="text-[var(--ink-500)]">{t("monitoring.current")}{node.checked_at && ` · ${dateShort(node.checked_at)} ${time(node.checked_at)}`}</span>
-                  <span>CPU <b>{percent(node.cpu_percent)}</b></span>
-                  <span>RAM <b>{bytes(node.mem_used)}</b> / {bytes(node.mem_total)}</span>
-                </div>
-              )}
-            </div>
+            )}
             {data.points.some((p) => p.measurements > 0) ? (
               <LoadGraph points={data.points} range={range} />
             ) : <p className="py-10 text-center text-sm">{t("monitoring.empty")}</p>}
             <p className="mt-4 text-xs text-[var(--ink-500)]">{t("monitoring.note")}</p>
           </section>
-        </>
+        </div>
       )}
     </QueryBoundary>
   );
@@ -117,12 +119,12 @@ function line(points: Point[], key: keyof typeof colors) {
 function LoadGraph({ points, range }: { points: Point[]; range: Range }) {
   const [selected, select] = useState<number>();
   const count = points.length;
-  const index = selected ?? count - 1;
+  const index = Math.min(selected ?? count - 1, count - 1);
   const point = points[index]!;
   const stamp = `${dateShort(point.t)} · ${time(point.t)}`;
   return (
     <>
-      <div className="num flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+      <div className="watch-legend num">
         <span>{stamp}</span>
         {(["cpu", "ram"] as const).map((key) => (
           <span key={key} className="inline-flex items-center gap-2">
@@ -144,6 +146,9 @@ function LoadGraph({ points, range }: { points: Point[]; range: Range }) {
           ))}
         </svg>
         <div className="absolute h-full border-l border-dashed border-current" style={{ left: (index + 0.5) / count * 100 + "%" }} />
+        {(["cpu", "ram"] as const).map((key) => point[key] == null ? null : (
+          <span key={key} aria-hidden className="watch-point" style={{ left: (index + .5) / count * 100 + "%", bottom: point[key] + "%", background: colors[key] }} />
+        ))}
         <IntervalPicker index={index} count={count} select={select} label={t("monitoring.interval")} detail={`${stamp}, CPU ${percent(point.cpu)}, RAM ${percent(point.ram)}`} />
       </div>
       <div className="ml-10"><TimeAxis points={points} range={range} /></div>
@@ -168,30 +173,37 @@ const states = { all: "var(--leaf-500)", partial: "var(--honey-500)", down: "var
 function Availability({ data, range }: { data: Schemas["NodeHistoryOutputBody"]; range: Range }) {
   const [selected, select] = useState<number>();
   const { points, uptime, successes, checks, missing } = data;
-  const index = selected ?? points.length - 1;
+  const index = Math.min(selected ?? points.length - 1, points.length - 1);
+  if (!points.length) return (
+    <section className="card">
+      <h2 className="card-title">{t("monitoring.availability")}</h2>
+      <p className="card-sub">{t("monitoring.missing")}</p>
+    </section>
+  );
   const current = points[index]!;
   const summary = (ok: number, total: number) => total
     ? t("monitoring.checks", { ok: num(ok), total: num(total) })
     : t("monitoring.missing");
   const detail = `${dateShort(current.t)} · ${time(current.t)} · ${summary(current.successes, current.checks)}`;
   return (
-    <section className="card glass min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="card-title">{t("monitoring.availability")}</h2>
-        <span className="num text-[13px]">Uptime <b className="ml-2 text-xl">{uptime == null ? "—" : uptime.toFixed(3) + "%"}</b></span>
+    <section className="card watch-availability">
+      <h2 className="card-title"><span className="fleet-mark" data-shape="mint"><SymbolIcon name="network_check" /></span><span>{t("monitoring.availability")}</span></h2>
+      <div className="watch-uptime">
+        <span>Uptime</span>
+        <b className="num">{uptime == null ? "—" : uptime.toFixed(3) + "%"}</b>
       </div>
       <div className="num mt-1 flex flex-wrap gap-x-5 text-[13px] text-[var(--ink-600)]">
         <span>{summary(successes, checks)}</span><span>{t("monitoring.missed", { n: num(missing) })}</span>
       </div>
-      <div className="relative mt-4 mb-2 flex h-9 gap-px rounded focus-within:outline-2">
+      <div className="watch-checks relative mt-4 mb-2 flex rounded focus-within:outline-2" data-range={range}>
         {points.map((p, i) => {
           const state = !p.checks ? "missing" : !p.successes ? "down" : p.successes === p.checks ? "all" : "partial";
-          return <i key={i} className="flex-1 rounded-sm" style={{ background: states[state], outline: selected === i ? "2px solid var(--ink-900)" : undefined }} />;
+          return <i key={i} className="flex-1" data-selected={selected === i} style={{ background: states[state] }} />;
         })}
         <IntervalPicker index={index} count={points.length} select={select} label={t("monitoring.availability")} detail={detail} />
       </div>
       <TimeAxis points={points} range={range} />
-      <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[var(--ink-600)]">
+      <div className="mt-3 flex flex-wrap justify-between gap-3 text-xs text-[var(--ink-600)]">
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {(["all", "partial", "down", "missing"] as const).map((key) => (
             <span key={key} className="inline-flex items-center gap-1.5">
@@ -199,7 +211,7 @@ function Availability({ data, range }: { data: Schemas["NodeHistoryOutputBody"];
             </span>
           ))}
         </div>
-        <span className="num">{detail}</span>
+        <span className="watch-detail num">{detail}</span>
       </div>
       <p className="mt-3 text-xs text-[var(--ink-500)]">{t("monitoring.uptimeNote")}</p>
     </section>
@@ -237,21 +249,21 @@ function RelayLatencies({ source, nodes }: { source: Node; nodes: Node[] }) {
   });
   const labels = new Map(nodes.map((n) => [n.id, nodeLabel(n)]));
   return (
-    <section className="card glass min-w-0">
-      <h2 className="card-title">{t("monitoring.latency")}</h2>
+    <section className="card watch-relays">
+      <h2 className="card-title"><span className="fleet-mark" data-shape="warm"><SymbolIcon name="hub" /></span><span>{t("monitoring.latency")}</span></h2>
       <p className="card-sub mb-3">{t("monitoring.latencyNote")}</p>
       <QueryBoundary query={latencies} pending={<Skeleton style={{ height: 48 }} />}>
         {({ state, items }) => {
           if (state !== "ok") return <p className="text-sm">{t(`monitoring.latencySource.${state}`)}</p>;
           if (!items.length) return <p className="text-sm">{t("monitoring.latencyEmpty")}</p>;
           return (
-            <ul className="grid gap-3 text-sm">
+            <ul className="fleet-list text-sm">
               {items.map((r) => (
                 <li key={r.node_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span className="min-w-0 break-words">{nodeLabel(source)} → {labels.get(r.node_id) ?? `#${r.node_id}`}</span>
                   <span className="num flex flex-wrap items-center gap-x-3">
                     {r.checked_at && <span className="text-xs text-[var(--ink-500)]">{ago(r.checked_at)}</span>}
-                    <b>{r.milliseconds != null ? t("monitoring.ms", { n: r.milliseconds.toFixed(2) })
+                  <b className={r.state === "failed" ? "text-[var(--berry-600)]" : undefined}>{r.milliseconds != null ? t("monitoring.ms", { n: r.milliseconds.toFixed(2) })
                       : r.state === "failed" ? t("monitoring.failed") : t("monitoring.missing")}</b>
                   </span>
                 </li>
