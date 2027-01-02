@@ -256,6 +256,9 @@ func build(p Profile) ([]proxy, error) {
 		if (typ == "naive" || typ == "sudoku-v2") && !p.App.Supports(proto.Needs{Type: typ}) {
 			continue
 		}
+		if typ == "hysteria2" && es.Mihomo["obfs"] == proto.ObfsGecko && !p.App.Supports(proto.Needs{Type: typ, Gecko: true}) {
+			continue
+		}
 		// External Snell proxies already use the outbound format. A YAML version
 		// may arrive as a string or as a JSON number from the store.
 		if es.Mihomo["type"] == "snell" && p.App.Family != "" {

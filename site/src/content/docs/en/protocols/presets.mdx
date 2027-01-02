@@ -106,6 +106,19 @@ Open **Protocols → Subscription order**. Drag connections across nodes or use 
 
 With manual ordering, new connections appear at the end of the list before external subscriptions. To follow the node order again, select **Restore node order** and save.
 
+## Import Hysteria2 from an external subscription
+
+Hikari reads `hy2://` and `hysteria2://` links in plain text and Base64 lists. Put IPv6 addresses in square brackets. List ports and ranges after the address or pass them in the `mport` parameter.
+
+```text
+hy2://password@[2001:db8::1]:443,5000-6000/?sni=edge.example.com#Office
+hysteria2://password@[2001:db8::1]:443/?mport=443,5000-6000&sni=edge.example.com#Office
+```
+
+Both examples produce `port: 443` and `ports: "443,5000-6000"` in the mihomo profile. The default port for a link is `443`. A list in the address takes precedence over `mport`. If an external Clash profile specifies only `ports`, Hikari uses the first port in the list. Apps that accept share links receive the original link unchanged.
+
+Use up to 28 ports or ranges per list. Port numbers must be between 1 and 65535, with ranges in ascending order. If an entry has an invalid range, Hikari skips it and keeps the other valid connections.
+
 ## Connection settings
 
 The **Configure** button opens the tabs "Main", "Masking" (XHTTP only) and "Config (YAML)".

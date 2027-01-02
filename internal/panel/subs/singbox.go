@@ -146,7 +146,12 @@ func singboxOutbound(m map[string]any) (map[string]any, bool) {
 		if ports := str(m["ports"]); ports != "" {
 			var list []string
 			for _, p := range strings.Split(ports, ",") {
-				list = append(list, strings.ReplaceAll(strings.TrimSpace(p), "-", ":"))
+				// sing-box 1.12 requires a range even for an individual port.
+				span := strings.ReplaceAll(strings.TrimSpace(p), "-", ":")
+				if !strings.Contains(span, ":") {
+					span += ":" + span
+				}
+				list = append(list, span)
 			}
 			o["server_ports"] = list
 			delete(o, "server_port")

@@ -80,6 +80,9 @@ func clashProxies(body []byte) ([]Server, bool) {
 	for _, m := range cfg.Proxies {
 		name, _ := m["name"].(string)
 		typ, _ := m["type"].(string)
+		if typ == "hysteria2" && !hysteria2Endpoint(m) {
+			continue
+		}
 		if name == "" || typ == "" || m["server"] == nil || m["port"] == nil {
 			continue // a proxy without the minimum is not a server; the rest still go
 		}
@@ -303,31 +306,6 @@ func ssLink(link string) (Server, bool) {
 		m["plugin"] = p["plugin"]
 		m["plugin-opts"] = p["opts"]
 	}
-	return Server{Name: name, Link: link, Enabled: true, Mihomo: m}, true
-}
-
-// hysteria2Link reads hysteria2://password@host:port?sni=&insecure=.
-func hysteria2Link(link string) (Server, bool) {
-	u, err := url.Parse(link)
-	if err != nil || u.Host == "" {
-		return Server{}, false
-	}
-	host, portS := splitHostPort(u.Host)
-	port, _ := strconv.Atoi(portS)
-	if port <= 0 || port > 65535 {
-		return Server{}, false
-	}
-	auth := ""
-	if u.User != nil {
-		auth = u.User.Username()
-	}
-	if auth == "" {
-		return Server{}, false
-	}
-	q := u.Query()
-	name := nameOf(u, host+":"+portS)
-	m := map[string]any{"name": name, "type": "hysteria2", "server": host, "port": port, "password": auth}
-	applyQueryTLS(m, q)
 	return Server{Name: name, Link: link, Enabled: true, Mihomo: m}, true
 }
 
