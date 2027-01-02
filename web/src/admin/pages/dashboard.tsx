@@ -1,16 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { SymbolIcon } from "../../components/symbol";
-import "./dashboard.css";
 import { useMemo, useState } from "react";
 import { errorText, type Overview, type User } from "../../api/client";
 import { onePeriod, useInbounds, useNode, useNodes, useNodeShares, useOverview, userActions, useServerTraffic, useUserMutation, useUsers } from "../../api/hooks";
 import { buckets, TrafficChart, type Range } from "../../components/chart";
 import { QueryBoundary, StaleNotice } from "../../components/query";
+import { SymbolIcon } from "../../components/symbol";
 import { useToast } from "../../components/toast";
 import { Avatar, Bar, Button, ErrorState, PageHeader, Pill, Segmented, Skeleton, StatePill } from "../../components/ui";
 import { getLocale, t } from "../../i18n";
 import { bits, bytes, dateShort, expiryText, maskedAs, num, uptime } from "../../lib/format";
 import { nodeLabel } from "../../lib/node-label";
+import "./dashboard.css";
 
 export function Dashboard() {
   const node = useNode();

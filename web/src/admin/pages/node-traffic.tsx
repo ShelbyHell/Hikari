@@ -22,7 +22,7 @@ export function NodeTrafficDrawer({ node, onClose }: { node: { id: number; name:
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-4 text-[13px] text-[var(--ink-600)]">
             <span className="inline-flex items-center gap-2">
-              <i className="h-2 w-2 rounded-full bg-[var(--mikan-500)]" /> {t("chart.down")}
+              <i className="h-2 w-2 rounded-full bg-[var(--md-primary)]" /> {t("chart.down")}
             </span>
             <span className="inline-flex items-center gap-2">
               <i className="h-2 w-2 rounded-full bg-[var(--lagoon-500)]" /> {t("chart.up")}
@@ -41,9 +41,9 @@ export function NodeTrafficDrawer({ node, onClose }: { node: { id: number; name:
         </div>
         <div className="mt-4" aria-busy={traffic.isPlaceholderData}>
           <QueryBoundary query={traffic} pending={<Skeleton style={{ height: 220, borderRadius: 16 }} />}>
-            {() => (
+            {() => traffic.isPlaceholderData ? <Skeleton style={{ height: 220 }} /> : (
               <>
-                <TrafficChart points={points} range={range} />
+                <TrafficChart key={range} points={points} range={range} />
                 <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[var(--ink-500)]">
                   <span>
                     {t("chart.down")} <b className="num font-semibold text-[var(--ink-900)]">{bytes(down)}</b>
